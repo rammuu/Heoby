@@ -1,0 +1,8 @@
+name: hybrid_sort
+max_age: 30
+min_hits: 3
+iou_match_thresh: 0.3
+reid_match_thresh: 0.4
+motion_model: kalman
+embedder: cosine
+scene_cut_reset: true

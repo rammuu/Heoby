@@ -1,0 +1,9 @@
+name: wildlife_default
+label_map: src/config/dataset/labels.yaml
+image_size: [1280, 720]
+frame_rate: 25
+train_split: data/processed/train
+val_split: data/processed/val
+test_split: data/processed/test
+tracking_annotations: data/processed/annotations/tracking
+pose_annotations: data/processed/annotations/pose

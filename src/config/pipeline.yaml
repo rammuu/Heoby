@@ -1,0 +1,25 @@
+defaults:
+  - model: yolo
+  - model@model.pose: rtmpose
+  - model@model.tracker: tracker
+  - reid: default
+  - dataset: base_dataset
+  - runtime: default
+
+pipeline:
+  enable_pose: true
+  enable_reid: true
+  enable_actuator: true
+  nms_agnostic: false
+  iou_threshold: 0.5
+  order:
+    - detect
+    - pose
+    - track
+    - postprocess
+    - act
+
+postprocess:
+  risk_threshold: 0.6
+  dwell_time_frames: 15
+  classes_of_interest: [0, 1, 2]  # edit per dataset mapping

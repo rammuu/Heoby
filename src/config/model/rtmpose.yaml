@@ -1,0 +1,7 @@
+name: rtm_pose
+weights: artifacts/rtmpose_animal.pth
+input_size: [256, 192]
+flip_test: false
+oks_thr: 0.7
+device: "cuda:0"
+max_instances: 50

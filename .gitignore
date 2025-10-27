@@ -1,0 +1,22 @@
+# Python venv and build artifacts
+venv/
+*.pyc
+__pycache__/
+dist/
+build/
+
+# IDE/editor settings
+.idea/
+.vscode/
+*.code-workspace
+
+# Dataset and artifacts (handled outside git)
+data/raw/
+data/interim/
+data/processed/
+artifacts/
+mlruns/
+
+# System files
+.DS_Store
+Thumbs.db

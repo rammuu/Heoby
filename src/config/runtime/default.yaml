@@ -1,0 +1,14 @@
+device: "cuda:0"
+num_workers: 2
+prefetch_frames: 4
+batch_size: 1
+precision: "fp16"
+seed: 42
+save_dir: runs/
+mlflow:
+  enabled: true
+  tracking_uri: ${env:MLFLOW_TRACKING_URI, "http://localhost:5000"}
+logging:
+  level: ${env:LOG_LEVEL, "INFO"}
+  rich_tracebacks: true
+input_source: data/raw/sample.mp4

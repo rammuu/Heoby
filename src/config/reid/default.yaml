@@ -1,0 +1,4 @@
+weights: artifacts/reid_head.pt
+embedding_dim: 256
+device: "cuda:0"
+half: false

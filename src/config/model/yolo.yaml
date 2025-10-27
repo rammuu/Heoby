@@ -1,0 +1,9 @@
+name: yolo_v11
+weights: artifacts/yolo_v11_wildlife.pt
+img_size: 1280
+conf: 0.25
+iou: 0.5
+max_det: 300
+device: "cuda:0"
+half: true
+classes: null  # detect all classes; override by list of indices when needed
