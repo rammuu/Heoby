@@ -137,7 +137,6 @@ export default function Map() {
             padding: "15px",
             borderRadius: "8px",
             boxShadow: "0 2px 6px rgba(0,0,0,0.3)",
-            zIndex: 1000,
           }}
         >
           <h3 style={{ margin: "0 0 10px 0", fontSize: "16px" }}>
