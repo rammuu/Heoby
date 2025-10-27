@@ -1,9 +1,11 @@
-import { DUMMY_HEOBY_DATA } from "../../../features/heoby/dummy/dummy";
+import { useHeobyList } from "../../../features/heoby/hooks/useHeoby";
 import { TableBox } from "../../../shared/components/Box/TableBox";
 import { useHeobyStore } from "../../../store/heobyStore";
 
 export function HeobyTable() {
   const setSelectedHeoby = useHeobyStore((state) => state.setSelectedHeoby);
+  const { data: heobyList, isLoading } = useHeobyList();
+
   const tableHead = (
     <tr>
       <th className="border-b border-gray-200 px-2 py-3 text-center text-sm md:text-base">
@@ -21,11 +23,23 @@ export function HeobyTable() {
     </tr>
   );
 
-  const tableBody = (
+  const tableBody = isLoading ? (
+    <tr>
+      <td colSpan={4} className="px-2 py-8 text-center text-sm text-gray-500">
+        로딩 중...
+      </td>
+    </tr>
+  ) : !heobyList || heobyList.length === 0 ? (
+    <tr>
+      <td colSpan={4} className="px-2 py-8 text-center text-sm text-gray-500">
+        등록된 허수아비가 없습니다.
+      </td>
+    </tr>
+  ) : (
     <>
-      {DUMMY_HEOBY_DATA.map((data, index) => (
+      {heobyList.map((data) => (
         <tr
-          key={index}
+          key={data.id}
           onClick={() => setSelectedHeoby(data)}
           className="cursor-pointer hover:bg-gray-100 transition-colors"
         >
@@ -39,8 +53,12 @@ export function HeobyTable() {
             {data.master}
           </td>
           <td className="border-b border-gray-200 px-2 py-3 text-center text-sm md:text-base">
-            {data.updatedAt.getDate()}-{data.updatedAt.getHours()}:
-            {data.updatedAt.getMinutes()}
+            {new Date(data.updatedAt).toLocaleDateString("ko-KR", {
+              month: "short",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
           </td>
         </tr>
       ))}
