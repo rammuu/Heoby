@@ -8,10 +8,9 @@ export function NotificationSummary() {
   if (!notificationSummary) return null;
 
   return (
-    <ul className="text-[#000000]">
+    <ul className="text-[#000000] m-3 p-3">
       <li>🔴 긴급: {notificationSummary.EMERGENCY}건</li>
       <li>🟡 주의: {notificationSummary.WARNING}건</li>
-      <li>🟢 정상: {notificationSummary.NORMAL}건</li>
     </ul>
   );
 }

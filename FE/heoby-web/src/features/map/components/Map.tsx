@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { useHeobyStore } from "../../../store/heobyStore";
 
 export default function Map() {
   const mapRef = useRef<naver.maps.Map | null>(null);
   const markerRef = useRef<naver.maps.Marker | null>(null);
   const infoRef = useRef<naver.maps.InfoWindow | null>(null);
+
+  const selectedHeoby = useHeobyStore((state) => state.selectedHeoby);
 
   const [address, setAddress] = useState("");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
@@ -118,6 +121,44 @@ export default function Map() {
     };
   }, []);
 
+  // 선택된 허수아비 위치로 지도 이동
+  useEffect(() => {
+    if (!selectedHeoby || !mapRef.current || !markerRef.current) return;
+
+    const { latitude, longitude } = selectedHeoby;
+    const latlng = new naver.maps.LatLng(latitude, longitude);
+
+    // 지도 중심 이동 (부드러운 애니메이션)
+    mapRef.current.panTo(latlng, {
+      duration: 500,
+      easing: "easeOutCubic",
+    });
+
+    // 마커 위치 업데이트
+    markerRef.current.setPosition(latlng);
+
+    // 좌표 상태 업데이트
+    setCoords({ lat: latitude, lng: longitude });
+
+    // InfoWindow 업데이트 (허수아비 정보 표시)
+    if (infoRef.current) {
+      infoRef.current.setContent(`
+        <div style="padding: 10px; min-width: 200px;">
+          <h4 style="margin: 0 0 5px 0;">${selectedHeoby.name}</h4>
+          <p style="margin: 0; font-size: 12px;">주인: ${selectedHeoby.master}</p>
+          <p style="margin: 5px 0 0 0; font-size: 11px; color: #666;">
+            온도: ${selectedHeoby.temperature}°C | 습도: ${selectedHeoby.humidity}%<br/>
+            배터리: ${selectedHeoby.battery}% | 상태: ${selectedHeoby.status}
+          </p>
+        </div>
+      `);
+      infoRef.current.open(mapRef.current, latlng);
+    }
+
+    // 주소 검색
+    searchCoordinateToAddress(latlng);
+  }, [selectedHeoby]);
+
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <div
@@ -137,7 +178,6 @@ export default function Map() {
             padding: "15px",
             borderRadius: "8px",
             boxShadow: "0 2px 6px rgba(0,0,0,0.3)",
-            zIndex: 1000,
           }}
         >
           <h3 style={{ margin: "0 0 10px 0", fontSize: "16px" }}>
