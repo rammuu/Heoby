@@ -2,7 +2,6 @@ pipeline {
   agent any
 
   options {
-    ansiColor('xterm')
     timestamps()
     disableConcurrentBuilds()
     skipDefaultCheckout(false)
@@ -46,8 +45,10 @@ pipeline {
       steps {
         dir('BE/heoby') {
           sh 'chmod +x gradlew'
-          docker.image('gradle:8.10.2-jdk17-alpine').inside('-e SPRING_PROFILES_ACTIVE=test') {
-            sh './gradlew clean test'
+          script {
+            docker.image('gradle:8.10.2-jdk17-alpine').inside('-e SPRING_PROFILES_ACTIVE=test') {
+              sh './gradlew clean test'
+            }
           }
           sh 'rm -rf build'
         }
@@ -60,9 +61,11 @@ pipeline {
       }
       steps {
         dir('FE/heoby-web') {
-          docker.image('node:20-alpine').inside {
-            sh 'npm ci'
-            sh 'npm run build'
+          script {
+            docker.image('node:20-alpine').inside {
+              sh 'npm ci'
+              sh 'npm run build'
+            }
           }
           sh 'rm -rf node_modules'
         }
@@ -95,10 +98,9 @@ pipeline {
           sh "rm -f ${ARCHIVE_FILE}"
           sh """
             ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
-              'if [ ! -d ${CONFIG_PATH}/${DEPLOY_ENV} ]; then \\
-                   echo "Missing config set: ${CONFIG_PATH}/${DEPLOY_ENV}" >&2; exit 1; \\
+              'if [ ! -f ${CONFIG_PATH}/${DEPLOY_ENV}/.env.backend ] || [ ! -f ${CONFIG_PATH}/${DEPLOY_ENV}/.env.frontend ]; then \\
+                   echo "Missing env files under ${CONFIG_PATH}/${DEPLOY_ENV}" >&2; exit 1; \\
                  fi && \\
-                 cp ${CONFIG_PATH}/${DEPLOY_ENV}/.env.common ${CONFIG_PATH}/.env.common && \\
                  cp ${CONFIG_PATH}/${DEPLOY_ENV}/.env.backend ${CONFIG_PATH}/.env.backend && \\
                  cp ${CONFIG_PATH}/${DEPLOY_ENV}/.env.frontend ${CONFIG_PATH}/.env.frontend'
           """
