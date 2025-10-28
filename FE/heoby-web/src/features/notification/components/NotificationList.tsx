@@ -1,5 +1,5 @@
-import { NotificationItem } from "./NotificationItem";
 import type { Notification } from "../types/notification";
+import { NotificationItem } from "./NotificationItem";
 
 interface NotificationListProps {
   notifications: Notification[];
@@ -7,7 +7,7 @@ interface NotificationListProps {
   onDelete?: (id: number) => void;
   onMarkAllAsRead?: () => void;
   isLoading?: boolean;
-  error?: string;
+  error: string | null;
 }
 
 export function NotificationList({

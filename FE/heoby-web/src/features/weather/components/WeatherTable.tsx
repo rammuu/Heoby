@@ -1,3 +1,4 @@
+import { getWeatherIcon } from "@/shared/constants/weather";
 import { TableBox } from "../../../shared/components/Box/TableBox";
 // import { useHeobyStore } from "../../../store/heobyStore";
 import { DUMMY_WEATHER_DATA } from "../dummy/dummy";
@@ -26,7 +27,11 @@ export function WeatherTable() {
             key={index}
             className="border-b border-gray-200 px-2 py-3 text-center text-sm md:text-base"
           >
-            {data.condition}
+            <img
+              src={getWeatherIcon(data.condition)}
+              alt=""
+              className="w-8 h-8 mx-auto"
+            />
           </td>
         ))}
       </tr>

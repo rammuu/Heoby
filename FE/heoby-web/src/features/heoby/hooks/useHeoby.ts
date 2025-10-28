@@ -4,10 +4,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import type {
-  CreateHeobyRequest,
-  UpdateHeobyRequest,
-} from "../api/heobyApi";
+import type { CreateHeobyRequest, UpdateHeobyRequest } from "../api/heobyApi";
 import {
   createHeoby,
   deleteHeoby,
