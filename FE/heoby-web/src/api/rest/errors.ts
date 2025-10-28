@@ -67,7 +67,10 @@ export class NotFoundError extends ApiError {
  * 유효성 검증 에러 (400, 422)
  */
 export class ValidationError extends ApiError {
-  constructor(message: string = "입력 데이터가 유효하지 않습니다.", detail?: unknown) {
+  constructor(
+    message: string = "입력 데이터가 유효하지 않습니다.",
+    detail?: unknown
+  ) {
     super(message, 400, "VALIDATION_ERROR", detail);
     this.name = "ValidationError";
     Object.setPrototypeOf(this, ValidationError.prototype);
@@ -114,8 +117,11 @@ export function convertAxiosError(error: AxiosError): Error {
   // 응답이 있는 경우 (서버에서 응답을 받음)
   if (error.response) {
     const status = error.response.status;
-    const data = error.response.data as unknown;
-    const message = (data && typeof data === 'object' && 'message' in data && typeof data.message === 'string' ? data.message : null) || error.message;
+    const data = error.response.data as unknown & {
+      message?: string;
+      code?: string;
+    };
+    const message = data?.message || error.message;
 
     switch (status) {
       case 400:
@@ -157,7 +163,9 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
 
-export function isUnauthorizedError(error: unknown): error is UnauthorizedError {
+export function isUnauthorizedError(
+  error: unknown
+): error is UnauthorizedError {
   return error instanceof UnauthorizedError;
 }
 
