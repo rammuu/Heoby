@@ -2,7 +2,7 @@
  * Heoby API
  * 허수아비 관련 API 호출을 담당합니다.
  */
-import { apiClient, ENDPOINTS } from "../../../api";
+import { apiClient, ENDPOINTS } from "../../../api/rest";
 import { DUMMY_HEOBY_DATA } from "../dummy/dummy";
 import type { HeobyType } from "../type/heoby";
 
