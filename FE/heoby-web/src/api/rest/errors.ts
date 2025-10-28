@@ -114,8 +114,8 @@ export function convertAxiosError(error: AxiosError): Error {
   // 응답이 있는 경우 (서버에서 응답을 받음)
   if (error.response) {
     const status = error.response.status;
-    const data = error.response.data as any;
-    const message = data?.message || error.message;
+    const data = error.response.data as unknown;
+    const message = (data && typeof data === 'object' && 'message' in data && typeof data.message === 'string' ? data.message : null) || error.message;
 
     switch (status) {
       case 400:
@@ -131,8 +131,10 @@ export function convertAxiosError(error: AxiosError): Error {
       case 502:
       case 503:
         return new ServerError(message);
-      default:
-        return new ApiError(message, status, data?.code);
+      default: {
+        const code = (data && typeof data === 'object' && 'code' in data && typeof data.code === 'string' ? data.code : undefined);
+        return new ApiError(message, status, code);
+      }
     }
   }
 
