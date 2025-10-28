@@ -1,26 +1,34 @@
-import { DashboardPage } from "../pages/dashboard/DashboardPage";
-import { LandingPage } from "../pages/LandingPage";
-import { ProfilePage } from "../pages/ProfilePage";
+import { LoginPage } from "@/features/auth/pages/LoginPage";
+import { CctvPage } from "@/pages/cctv/CctvPage";
+import { DashboardPage } from "@/pages/dashboard/DashboardPage";
+import { MapPage } from "@/pages/map/MapPage";
+import { NotificationPage } from "@/pages/noti/NotificationPage";
+import { ProfilePage } from "@/pages/ProfilePage";
+import { ProtectedRoute } from "@/routes/ProtectedRoute";
+import { APP_ROUTES } from "@/shared/constants/routes";
 
 export interface RouteConfig {
   path: string;
   element: React.ReactNode;
+  children?: RouteConfig[];
 }
 
-export const APP_ROUTES = {
-  landing: "/",
-  home: "/dashboard",
-  map: "/map",
-  notifications: "/notifications",
-  profile: "/profile",
-  settings: "/settings",
-} as const;
-
 export const routes: RouteConfig[] = [
-  { path: APP_ROUTES.landing, element: <LandingPage /> },
-  { path: APP_ROUTES.home, element: <DashboardPage /> },
-  { path: APP_ROUTES.map, element: <div>지도 페이지 (준비중)</div> },
-  { path: APP_ROUTES.notifications, element: <div>알림 페이지 (준비중)</div> },
-  { path: APP_ROUTES.profile, element: <ProfilePage /> },
-  { path: APP_ROUTES.settings, element: <div>설정 페이지 (준비중)</div> },
+  // 공개 라우트
+  { path: APP_ROUTES.login, element: <LoginPage /> },
+
+  // 보호된 라우트 (인증 필요)
+  {
+    path: "/",
+    element: <ProtectedRoute />,
+    children: [
+      { path: APP_ROUTES.home, element: <DashboardPage /> },
+      { path: APP_ROUTES.map, element: <MapPage /> },
+      { path: APP_ROUTES.notifications, element: <NotificationPage /> },
+      { path: "/noti", element: <NotificationPage /> },
+      { path: "/cctv", element: <CctvPage /> },
+      { path: APP_ROUTES.profile, element: <ProfilePage /> },
+      { path: APP_ROUTES.settings, element: <div>설정 페이지 (준비중)</div> },
+    ],
+  },
 ];

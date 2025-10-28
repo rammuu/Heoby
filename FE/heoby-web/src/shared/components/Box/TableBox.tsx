@@ -6,7 +6,7 @@ interface TableBoxProps {
 
 export function TableBox({ title, head, body }: TableBoxProps) {
   return (
-    <div className="rounded-4xl bg-white shadow-md flex-1 flex flex-col overflow-hidden">
+    <div className="rounded-3xl bg-white shadow-md h-full flex flex-col overflow-hidden">
       <h3 className="text-xl p-3 m-3">{title}</h3>
       <div className="flex-1 overflow-auto">
         <table className="w-full table-fixed border-none">
