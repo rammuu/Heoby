@@ -137,8 +137,10 @@ export function convertAxiosError(error: AxiosError): Error {
       case 502:
       case 503:
         return new ServerError(message);
-      default:
-        return new ApiError(message, status, data?.code);
+      default: {
+        const code = (data && typeof data === 'object' && 'code' in data && typeof data.code === 'string' ? data.code : undefined);
+        return new ApiError(message, status, code);
+      }
     }
   }
 
