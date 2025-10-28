@@ -1,12 +1,10 @@
-version: "3.9"
-
 services:
   backend:
     build:
       context: ..
       dockerfile: deploy/backend/Dockerfile
     env_file:
-      - ../config/.env.backend
+      - ../config/${ENV_STAGE}/.env.backend
     depends_on:
       - redis
     networks:
@@ -18,7 +16,7 @@ services:
       context: ..
       dockerfile: deploy/frontend/Dockerfile
     env_file:
-      - ../config/.env.frontend
+      - ../config/${ENV_STAGE}/.env.frontend
     depends_on:
       - backend
     networks:

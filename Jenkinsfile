@@ -78,6 +78,8 @@ pipeline {
       }
       steps {
         sshagent(credentials: [SSH_CREDENTIALS_ID]) {
+          def projectName = "heoby-${env.DEPLOY_ENV}"
+          def composeBase = "ENV_STAGE=${env.DEPLOY_ENV} docker compose --project-name ${projectName} ${env.COMPOSE_FILES}"
           sh """
             ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
               'mkdir -p ${DEPLOY_PATH} ${CONFIG_PATH}'
@@ -100,16 +102,14 @@ pipeline {
             ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
               'if [ ! -f ${CONFIG_PATH}/${DEPLOY_ENV}/.env.backend ] || [ ! -f ${CONFIG_PATH}/${DEPLOY_ENV}/.env.frontend ]; then \\
                    echo "Missing env files under ${CONFIG_PATH}/${DEPLOY_ENV}" >&2; exit 1; \\
-                 fi && \\
-                 cp ${CONFIG_PATH}/${DEPLOY_ENV}/.env.backend ${CONFIG_PATH}/.env.backend && \\
-                 cp ${CONFIG_PATH}/${DEPLOY_ENV}/.env.frontend ${CONFIG_PATH}/.env.frontend'
+                 fi'
           """
           sh """
             ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
               'cd ${DEPLOY_PATH}/deploy && \\
-               docker compose ${COMPOSE_FILES} down --remove-orphans || true && \\
-               docker compose ${COMPOSE_FILES} build --parallel && \\
-               docker compose ${COMPOSE_FILES} up -d'
+               ${composeBase} down --remove-orphans || true && \\
+               ${composeBase} build --parallel && \\
+               ${composeBase} up -d'
           """
         }
       }
