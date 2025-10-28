@@ -6,6 +6,9 @@ services:
       - "8181:8080"
 
   frontend:
+    build:
+      args:
+        VITE_BASE_PATH: /dev/
     ports:
       - "3100:80"
 
