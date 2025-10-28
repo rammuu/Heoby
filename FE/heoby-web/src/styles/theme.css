@@ -1,0 +1,8 @@
+@theme {
+  --color-sidebar: #333333;
+  --color-primary: #333333;
+  --color-background: #ffffff;
+  --color-text-primary: #000000;
+  --color-text-secondary: #666666;
+  --gradient-primary: linear-gradient(90deg, #ff7e5f, #feb47b);
+}
