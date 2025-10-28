@@ -77,40 +77,43 @@ pipeline {
         expression { env.DEPLOY_ENV in ['prod', 'dev'] }
       }
       steps {
-        sshagent(credentials: [SSH_CREDENTIALS_ID]) {
+        script {
           def projectName = "heoby-${env.DEPLOY_ENV}"
           def composeBase = "ENV_STAGE=${env.DEPLOY_ENV} docker compose --project-name ${projectName} ${env.COMPOSE_FILES}"
-          sh """
-            ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
-              'mkdir -p ${DEPLOY_PATH} ${CONFIG_PATH}'
-          """
-          sh """
-            tar -czf ${ARCHIVE_FILE} --exclude='.git' --exclude='${ARCHIVE_FILE}' BE FE deploy
-          """
-          sh """
-            scp -o StrictHostKeyChecking=no ${ARCHIVE_FILE} ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${ARCHIVE_FILE}
-          """
-          sh """
-            ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
-              'cd ${DEPLOY_PATH} && \\
-               rm -rf BE FE deploy && \\
-               tar -xzf /tmp/${ARCHIVE_FILE} && \\
-               rm /tmp/${ARCHIVE_FILE}'
-          """
-          sh "rm -f ${ARCHIVE_FILE}"
-          sh """
-            ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
-              'if [ ! -f ${CONFIG_PATH}/${DEPLOY_ENV}/.env.backend ] || [ ! -f ${CONFIG_PATH}/${DEPLOY_ENV}/.env.frontend ]; then \\
-                   echo "Missing env files under ${CONFIG_PATH}/${DEPLOY_ENV}" >&2; exit 1; \\
-                 fi'
-          """
-          sh """
-            ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
-              'cd ${DEPLOY_PATH}/deploy && \\
-               ${composeBase} down --remove-orphans || true && \\
-               ${composeBase} build --parallel && \\
-               ${composeBase} up -d'
-          """
+
+          sshagent(credentials: [SSH_CREDENTIALS_ID]) {
+            sh """
+              ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
+                'mkdir -p ${DEPLOY_PATH} ${CONFIG_PATH}'
+            """
+            sh """
+              tar -czf ${ARCHIVE_FILE} --exclude='.git' --exclude='${ARCHIVE_FILE}' BE FE deploy
+            """
+            sh """
+              scp -o StrictHostKeyChecking=no ${ARCHIVE_FILE} ${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/${ARCHIVE_FILE}
+            """
+            sh """
+              ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
+                'cd ${DEPLOY_PATH} && \\
+                 rm -rf BE FE deploy && \\
+                 tar -xzf /tmp/${ARCHIVE_FILE} && \\
+                 rm /tmp/${ARCHIVE_FILE}'
+            """
+            sh "rm -f ${ARCHIVE_FILE}"
+            sh """
+              ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
+                'if [ ! -f ${CONFIG_PATH}/${DEPLOY_ENV}/.env.backend ] || [ ! -f ${CONFIG_PATH}/${DEPLOY_ENV}/.env.frontend ]; then \\
+                     echo "Missing env files under ${CONFIG_PATH}/${DEPLOY_ENV}" >&2; exit 1; \\
+                   fi'
+            """
+            sh """
+              ssh -o StrictHostKeyChecking=no ${DEPLOY_USER}@${DEPLOY_HOST} \\
+                'cd ${DEPLOY_PATH}/deploy && \\
+                 ${composeBase} down --remove-orphans || true && \\
+                 ${composeBase} build --parallel && \\
+                 ${composeBase} up -d'
+            """
+          }
         }
       }
     }
