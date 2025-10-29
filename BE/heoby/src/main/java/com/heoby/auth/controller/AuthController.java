@@ -5,6 +5,7 @@ import com.heoby.auth.dto.request.RefreshRequest;
 import com.heoby.auth.dto.request.SignupRequest;
 import com.heoby.auth.dto.response.TokenResponse;
 import com.heoby.auth.service.AuthService;
+import com.heoby.auth.service.AuthServiceImpl;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,27 +18,27 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 public class AuthController {
-    private final AuthService auth;
+    private final AuthService authService;
 
     @PostMapping("/signup")
     public ResponseEntity<Void> signup(@RequestBody @Valid SignupRequest req) {
-        auth.signup(req);
+        authService.signup(req);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(@RequestBody @Valid LoginRequest req) {
-        return ResponseEntity.ok(auth.login(req));
+        return ResponseEntity.ok(authService.login(req));
     }
 
     @PostMapping("/refresh")
     public ResponseEntity<TokenResponse> refresh(@RequestBody @Valid RefreshRequest req) {
-        return ResponseEntity.ok(auth.refresh(req));
+        return ResponseEntity.ok(authService.refresh(req));
     }
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestBody @Valid RefreshRequest req) {
-        auth.logout(req);
+        authService.logout(req);
         return ResponseEntity.noContent().build();
     }
 
