@@ -32,7 +32,9 @@ export const ENDPOINTS = {
 
   // 알림
   NOTIFICATION: {
-    LIST: "/notifications",
+    BASE: "/notifications",
+    LIST: "/notifications/list",
+    SUMMARY: "/notifications/summary",
     READ: (id: number) => `/notifications/${id}/read`,
     DELETE: (id: number) => `/notifications/${id}`,
   },

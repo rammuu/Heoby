@@ -13,15 +13,20 @@ const queryClient = new QueryClient({
   },
 });
 
+// 재귀적으로 라우트 렌더링 (중첩 라우트 지원)
+const renderRoutes = (routes: typeof import("./routes/routes").routes) => {
+  return routes.map((route) => (
+    <Route key={route.path} path={route.path} element={route.element}>
+      {route.children && renderRoutes(route.children)}
+    </Route>
+  ));
+};
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter basename={import.meta.env.VITE_BASE_PATH ?? "/"}>
-        <Routes>
-          {routes.map((route) => (
-            <Route key={route.path} path={route.path} element={route.element} />
-          ))}
-        </Routes>
+        <Routes>{renderRoutes(routes)}</Routes>
       </BrowserRouter>
       <Toaster
         position="top-right"

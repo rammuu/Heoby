@@ -11,7 +11,7 @@ export function BaseLayout({ children }: BaseLayoutProps) {
   return (
     <div className="flex flex-col bg-gradient-primary min-h-screen">
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 mb-[72px] lg:mb-6">
         <Container>{children}</Container>
       </main>
       <BottomNavBar />

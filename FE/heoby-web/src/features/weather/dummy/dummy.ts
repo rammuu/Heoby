@@ -7,7 +7,7 @@ export const DUMMY_WEATHER_DATA: WeatherType[] = [
     humidity: 75,
     precipitationProbability: 10,
     windSpeed: 1.8,
-    condition: "맑음",
+    condition: "1",
   },
   {
     time: "10:00",
@@ -15,7 +15,7 @@ export const DUMMY_WEATHER_DATA: WeatherType[] = [
     humidity: 68,
     precipitationProbability: 0,
     windSpeed: 2.1,
-    condition: "구름 조금",
+    condition: "2",
   },
   {
     time: "12:00",
@@ -23,7 +23,7 @@ export const DUMMY_WEATHER_DATA: WeatherType[] = [
     humidity: 60,
     precipitationProbability: 10,
     windSpeed: 2.5,
-    condition: "맑음",
+    condition: "1",
   },
   {
     time: "14:00",
@@ -31,7 +31,7 @@ export const DUMMY_WEATHER_DATA: WeatherType[] = [
     humidity: 58,
     precipitationProbability: 20,
     windSpeed: 3.2,
-    condition: "구름 많음",
+    condition: "3",
   },
   {
     time: "16:00",
@@ -39,7 +39,7 @@ export const DUMMY_WEATHER_DATA: WeatherType[] = [
     humidity: 65,
     precipitationProbability: 40,
     windSpeed: 3.8,
-    condition: "흐림",
+    condition: "4",
   },
   {
     time: "18:00",
@@ -47,6 +47,6 @@ export const DUMMY_WEATHER_DATA: WeatherType[] = [
     humidity: 72,
     precipitationProbability: 70,
     windSpeed: 4.0,
-    condition: "비",
+    condition: "5",
   },
 ];
