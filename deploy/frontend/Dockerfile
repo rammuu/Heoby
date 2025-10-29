@@ -6,10 +6,10 @@ ARG ENV_STAGE=dev
 ENV VITE_BASE_PATH=$VITE_BASE_PATH
 WORKDIR /app
 
-COPY FE/heoby-web/package*.json ./
+COPY FE/heoby_web/package*.json ./
 RUN npm ci
 
-COPY FE/heoby-web/ ./
+COPY FE/heoby_web/ ./
 COPY config/${ENV_STAGE}/.env.frontend /tmp/.env.frontend
 RUN set -a \
   && . /tmp/.env.frontend \
