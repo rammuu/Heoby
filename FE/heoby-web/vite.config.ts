@@ -10,4 +10,6 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"), // <── 핵심
     },
   },
+  base: process.env.VITE_BASE_PATH ?? "/",
 });
+

@@ -25,7 +25,7 @@ const renderRoutes = (routes: typeof import("./routes/routes").routes) => {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.VITE_BASE_PATH ?? "/"}>
         <Routes>{renderRoutes(routes)}</Routes>
       </BrowserRouter>
       <Toaster
