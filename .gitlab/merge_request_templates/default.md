@@ -6,11 +6,6 @@ Summary
 Jira
 - 이슈 키: Resolves 프로젝트 key
 
-테스트
-- [ ] 로컬에서 정상 동작 확인
-- [ ] 추가 테스트 필요 없음
-
 Mattermost 알림
-- 공유 채널: <106>Gitlab
 - 추가 코멘트: _(필요 시 작성)_
 ```
