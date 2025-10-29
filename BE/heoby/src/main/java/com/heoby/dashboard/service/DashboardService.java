@@ -101,14 +101,10 @@ public class DashboardService {
         .map(s -> new MapResponse.Location(s.getLatitude(), s.getLongitude()))
         .orElse(null);
 
-    // 5) 상태 계산
-    String status = resolveStatus(crow);
-
     return new MapResponse(
         crow.getCrowUuid(),
         crow.getCrowName(),
-        location,
-        status
+        location
     );
   }
 
