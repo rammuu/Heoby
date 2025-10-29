@@ -10,8 +10,10 @@ export const APP_ROUTES = {
 
 export type AppRoute = (typeof APP_ROUTES)[keyof typeof APP_ROUTES];
 
-export const PAGE_TITLES = {
+export const PAGE_TITLES: Partial<Record<AppRoute, string>> = {
+  [APP_ROUTES.home]: "홈",
   [APP_ROUTES.map]: "지도",
-  [APP_ROUTES.notifications]: "알림",
   [APP_ROUTES.cctv]: "카메라",
-} as const;
+  [APP_ROUTES.profile]: "프로필",
+  [APP_ROUTES.notifications]: "알림",
+};

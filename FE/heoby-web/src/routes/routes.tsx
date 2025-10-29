@@ -1,4 +1,4 @@
-import { LoginPage } from "@/features/auth/pages/LoginPage";
+import { LoginPage } from "@/pages/auth/LoginPage";
 import { CctvPage } from "@/pages/cctv/CctvPage";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
 import { MapPage } from "@/pages/map/MapPage";

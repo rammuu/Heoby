@@ -66,6 +66,7 @@ export function StatsBar({ items }: StatsBarProps) {
               >
                 <Icon className={`w-7 h-7 ${colors.iconColor}`} />
               </div>
+
               <div>
                 <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">
                   {item.label}
