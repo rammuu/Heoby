@@ -2,3 +2,34 @@
 @import "./styles/theme.css";
 @import "./styles/utilities.css";
 @import "./styles/base.css";
+
+/* 전역 스타일 추가 */
+a {
+  @apply cursor-pointer no-underline;
+}
+
+@font-face {
+  font-family: "NanumMyeongjo";
+  src: url("/fonts/NanumMyeongjo.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NanumMyeongjo";
+  src: url("/fonts/NanumMyeongjoBold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NanumMyeongjo";
+  src: url("/fonts/NanumMyeongjoExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  font-family: "NanumMyeongjo", system-ui, "Noto Sans KR", sans-serif;
+}
