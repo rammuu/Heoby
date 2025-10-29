@@ -27,6 +27,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    hostname: k13e106.p.ssafy.io
     command: redis-server --appendonly yes
     volumes:
       - redis-data:/data
