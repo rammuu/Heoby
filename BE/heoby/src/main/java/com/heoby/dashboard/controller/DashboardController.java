@@ -1,6 +1,7 @@
 package com.heoby.dashboard.controller;
 
-import com.heoby.dashboard.dto.DashboardWorkerResponse;
+import com.heoby.dashboard.dto.ScarecrowListResponse;
+import com.heoby.dashboard.dto.WorkerResponse;
 import com.heoby.dashboard.service.DashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,10 +20,17 @@ public class DashboardController {
      * 임시: useruuid 헤더 기반으로 허수아비 수(=임시 작업자 수)를 조회
      */
     @GetMapping("/workers")
-    public ResponseEntity<DashboardWorkerResponse> getWorkerCount(
+    public ResponseEntity<WorkerResponse> getWorkerCount(
         @RequestHeader("useruuid") UUID userUuid
     ) {
-        DashboardWorkerResponse response = dashboardService.getWorkerCount(userUuid);
+        WorkerResponse response = dashboardService.getWorkerCount(userUuid);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/scarecrows")
+    public ResponseEntity<ScarecrowListResponse> getScarecrowLists(
+        @RequestHeader("useruuid") UUID userUuid
+    ) {
+        return ResponseEntity.ok(dashboardService.getScarecrows(userUuid));
     }
 }

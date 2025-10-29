@@ -1,25 +1,31 @@
 package com.heoby.dashboard.service;
 
-import com.heoby.dashboard.dto.DashboardWorkerResponse;
+import com.heoby.dashboard.dto.ScarecrowListResponse;
+import com.heoby.dashboard.dto.ScarecrowListResponse.ScarecrowItem;
+import com.heoby.dashboard.dto.WorkerResponse;
 import com.heoby.global.common.entity.Scarecrow;
+import com.heoby.global.common.enums.ComponentStatus;
 import com.heoby.scarecrow.repository.ScarecrowRepository;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 public class DashboardService {
 
   private final ScarecrowRepository scarecrowRepository;
-
+//  private final UserRepository userRepository;
   /**
    * 현재는 허수아비 수를 "작업자 수"로 임시 반환.
    * 이후 AI 모델이 실제 작업자 수를 계산하게 되면 여기서 교체.
    */
-  public DashboardWorkerResponse getWorkerCount(UUID userUuid) {
+  public WorkerResponse getWorkerCount(UUID userUuid) {
     List<Scarecrow> scarecrows = scarecrowRepository.findByUser_UserUuid(userUuid.toString());
 
     // ✅ 임시 로직: 허수아비 개수를 작업자 수로 반환
@@ -28,6 +34,75 @@ public class DashboardService {
     // TODO: AI 기능이 완성되면 아래처럼 교체 예정
     // int workers = aiWorkerCountService.countActiveWorkers(userUuid);
 
-    return new DashboardWorkerResponse(workers);
+    return new WorkerResponse(workers);
+  }
+
+  @Transactional(readOnly = true)
+  public ScarecrowListResponse getScarecrows(UUID userUuid) {
+//    // 1) 유저 정보 조회
+//    User user = userRepository.findByUserUuid(userUuid.toString())
+//        .orElseThrow(() -> new IllegalArgumentException("User not found: " + userUuid));
+
+    // 2) 내 허수아비 (DB 정렬: created_at DESC)
+    List<Scarecrow> myScarecrows =
+        scarecrowRepository.findMyScarecrows(userUuid.toString());
+
+    // 3) 같은 마을 허수아비 (DB 정렬: created_at DESC)
+    List<Scarecrow> villageScarecrows =
+        scarecrowRepository.findVillageScarecrows(1);
+
+    // 4) 내 허수아비 제외
+    Set<String> myCrowIds = myScarecrows.stream()
+        .map(Scarecrow::getCrowUuid)
+        .collect(Collectors.toSet());
+
+    List<Scarecrow> villageFiltered = villageScarecrows.stream()
+        .filter(s -> !myCrowIds.contains(s.getCrowUuid()))
+        .toList();
+
+    // 5) DTO 변환
+    List<ScarecrowItem> myItems = myScarecrows.stream().map(this::toItem).toList();
+    List<ScarecrowItem> villageItems = villageFiltered.stream().map(this::toItem).toList();
+
+    return new ScarecrowListResponse(myItems, villageItems);
+  }
+
+  private ScarecrowItem toItem(Scarecrow s) {
+    return new ScarecrowItem(
+        s.getCrowUuid(),
+        s.getCrowName(),
+        (s.getUser() != null) ? s.getUser().getUsername() : null,
+        resolveStatus(s),
+        s.getCreatedAt() != null ? s.getCreatedAt().toString() : null
+    );
+  }
+
+  private String resolveStatus(Scarecrow s) {
+    ComponentStatus[] components = {
+        s.getCameraStatus(),
+        s.getThermalSensorStatus(),
+        s.getPirSensorStatus(),
+        s.getSpeakerStatus(),
+        s.getLightStatus()
+    };
+
+    boolean hasError = false;
+    boolean hasDisconnected = false;
+
+    for (ComponentStatus c : components) {
+      if (c == null) continue;
+
+      if (c == ComponentStatus.ERROR) {
+        hasError = true; // 하나라도 ERROR면 critical
+        break;
+      }
+      if (c == ComponentStatus.DISCONNECTED) {
+        hasDisconnected = true; // 하나라도 DISCONNECTED면 warning 후보
+      }
+    }
+
+    if (hasError) return "CRITICAL";
+    if (hasDisconnected) return "WARNING";
+    return "NORMAL";
   }
 }
