@@ -10,8 +10,14 @@ public record ScarecrowListResponse(
   public record ScarecrowItem(
       @JsonProperty("scarecrow_uuid") String scarecrowUuid,
       @JsonProperty("name") String name,
+      @JsonProperty("location") Location location,
       @JsonProperty("owner_name") String ownerName,
       @JsonProperty("status") String status,
       @JsonProperty("updated_at") String updatedAt
-  ) {}
+  ) {
+    public record Location(
+        @JsonProperty("lat") Double lat,
+        @JsonProperty("lon") Double lon
+    ) {}
+  }
 }

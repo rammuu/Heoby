@@ -71,9 +71,16 @@ public class DashboardService {
   }
 
   private ScarecrowItem toItem(Scarecrow s) {
+
+    var sensor = sensorRepository.findByCrowUuid(s.getCrowUuid()).orElse(null);
+    ScarecrowListResponse.ScarecrowItem.Location location =
+        (sensor != null) ? new ScarecrowListResponse.ScarecrowItem.Location(sensor.getLatitude(), sensor.getLongitude())
+            : null;
+
     return new ScarecrowItem(
         s.getCrowUuid(),
         s.getCrowName(),
+        location,
         (s.getUser() != null) ? s.getUser().getUsername() : null,
         resolveStatus(s),
         s.getUpdatedAt() != null ? s.getUpdatedAt().toString() : null
