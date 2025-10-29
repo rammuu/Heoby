@@ -57,10 +57,10 @@ pipeline {
 
     stage('Frontend Build Check') {
       when {
-        expression { fileExists('FE/heoby-web/package.json') }
+        expression { fileExists('FE/heoby_web/package.json') }
       }
       steps {
-        dir('FE/heoby-web') {
+        dir('FE/heoby_web') {
           script {
             docker.image('node:20-alpine').inside {
               sh 'npm ci'
