@@ -1,11 +1,13 @@
 package com.heoby.dashboard.service;
 
+import com.heoby.dashboard.dto.MapResponse;
 import com.heoby.dashboard.dto.ScarecrowListResponse;
 import com.heoby.dashboard.dto.ScarecrowListResponse.ScarecrowItem;
 import com.heoby.dashboard.dto.WorkerResponse;
 import com.heoby.global.common.entity.Scarecrow;
 import com.heoby.global.common.enums.ComponentStatus;
 import com.heoby.scarecrow.repository.ScarecrowRepository;
+import com.heoby.sensor.repository.SensorRepository;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class DashboardService {
 
   private final ScarecrowRepository scarecrowRepository;
+  private final SensorRepository sensorRepository;
 //  private final UserRepository userRepository;
   /**
    * 현재는 허수아비 수를 "작업자 수"로 임시 반환.
@@ -74,6 +77,38 @@ public class DashboardService {
         (s.getUser() != null) ? s.getUser().getUsername() : null,
         resolveStatus(s),
         s.getCreatedAt() != null ? s.getCreatedAt().toString() : null
+    );
+  }
+
+  @Transactional(readOnly = true)
+  public MapResponse getMap(String crowId, UUID userUuid) {
+//    // 1) 사용자 확인
+//    User user = userRepository.findByUserUuid(userUuid.toString())
+//        .orElseThrow(() -> new IllegalArgumentException("User not found: " + userUuid));
+
+    // 2) 허수아비 조회
+    Scarecrow crow = scarecrowRepository.findById(crowId)
+        .orElseThrow(() -> new IllegalArgumentException("Scarecrow not found: " + crowId));
+
+    // 3) 접근 권한 (본인 것만)
+    if (crow.getUser() == null || !userUuid.toString().equals(crow.getUser().getUserUuid())) {
+      throw new SecurityException("Forbidden scarecrow access: " + crowId);
+    }
+
+    // 4) 최신 센서에서 위치 만들기 (없으면 null)
+    var latestOpt = sensorRepository.findByCrowUuid(crowId);
+    MapResponse.Location location = latestOpt
+        .map(s -> new MapResponse.Location(s.getLatitude(), s.getLongitude()))
+        .orElse(null);
+
+    // 5) 상태 계산
+    String status = resolveStatus(crow);
+
+    return new MapResponse(
+        crow.getCrowUuid(),
+        crow.getCrowName(),
+        location,
+        status
     );
   }
 
