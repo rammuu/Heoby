@@ -12,6 +12,6 @@ public record ScarecrowListResponse(
       @JsonProperty("name") String name,
       @JsonProperty("owner_name") String ownerName,
       @JsonProperty("status") String status,
-      @JsonProperty("created_at") String createdAt // ISO-8601(+09:00) 문자열로 내려줌
+      @JsonProperty("updated_at") String updatedAt
   ) {}
 }

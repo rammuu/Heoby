@@ -76,7 +76,7 @@ public class DashboardService {
         s.getCrowName(),
         (s.getUser() != null) ? s.getUser().getUsername() : null,
         resolveStatus(s),
-        s.getCreatedAt() != null ? s.getCreatedAt().toString() : null
+        s.getUpdatedAt() != null ? s.getUpdatedAt().toString() : null
     );
   }
 
