@@ -23,23 +23,30 @@ public class JwtTokenProvider {
     public String createAccess(String sub, String role) {
         Instant now = Instant.now();
         return Jwts.builder()
+            .setSubject(sub)
             .setIssuedAt(Date.from(now))
             .setExpiration(Date.from(now.plusSeconds(accessTtl)))
             .claim("role", role)
-            .signWith(key(), SignatureAlgorithm.HS256).compact();
+            .signWith(key(), SignatureAlgorithm.HS256)
+            .compact();
     }
 
     public String createRefresh(String sub, String jti) {
         Instant now = Instant.now();
         return Jwts.builder()
+            .setSubject(sub)
             .setIssuedAt(Date.from(now))
             .setExpiration(Date.from(now.plusSeconds(refreshTtl)))
-            .signWith(key(), SignatureAlgorithm.HS256).compact();
+            .signWith(key(), SignatureAlgorithm.HS256)
+            .compact();
     }
 
     public Claims parse(String token) {
-        return Jwts.parserBuilder().setSigningKey(key()).build()
-            .parseClaimsJws(token).getBody();
+        return Jwts.parserBuilder()
+            .setSigningKey(key())
+            .build()
+            .parseClaimsJws(token)
+            .getBody();
     }
 
     public long accessTtl() { return accessTtl; }
