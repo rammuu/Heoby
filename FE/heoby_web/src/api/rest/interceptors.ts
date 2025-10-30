@@ -131,7 +131,11 @@ apiClient.interceptors.response.use(
 
         // 로그인 페이지로 리다이렉트
         if (typeof window !== "undefined") {
-          window.location.href = import.meta.env.VITE_ENV + "/login";
+          const basePath = import.meta.env.VITE_BASE_PATH ?? "/";
+          const normalizedBasePath = basePath.endsWith("/")
+            ? basePath.slice(0, -1)
+            : basePath;
+          window.location.href = `${normalizedBasePath}/login`;
         }
 
         return Promise.reject(refreshError);
