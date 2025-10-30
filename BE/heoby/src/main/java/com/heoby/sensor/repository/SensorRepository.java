@@ -9,10 +9,5 @@ import java.util.Optional;
 
 public interface SensorRepository extends JpaRepository<Sensor, Long> {
 
-  @Query("""
-        SELECT s
-        FROM Sensor s
-        WHERE s.scarecrow.crowUuid = :crowUuid
-        """)
-  Optional<Sensor> findByCrowUuid(@Param("crowUuid") String crowUuid);
+  Optional<Sensor> findByScarecrow_CrowUuid(String crowUuid);
 }

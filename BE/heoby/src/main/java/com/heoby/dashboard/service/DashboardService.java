@@ -1,13 +1,20 @@
 package com.heoby.dashboard.service;
 
+import com.heoby.dashboard.dto.MapDetailResponse;
+import com.heoby.dashboard.dto.MapDetailResponse.Location;
+import com.heoby.dashboard.dto.MapDetailResponse.WildlifeItem;
 import com.heoby.dashboard.dto.MapResponse;
 import com.heoby.dashboard.dto.ScarecrowListResponse;
 import com.heoby.dashboard.dto.ScarecrowListResponse.ScarecrowItem;
 import com.heoby.dashboard.dto.WorkerResponse;
+import com.heoby.detection.repository.DetectionRepository;
+import com.heoby.global.common.entity.Detection;
 import com.heoby.global.common.entity.Scarecrow;
+import com.heoby.global.common.entity.Sensor;
 import com.heoby.global.common.enums.ComponentStatus;
 import com.heoby.scarecrow.repository.ScarecrowRepository;
 import com.heoby.sensor.repository.SensorRepository;
+import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +30,7 @@ public class DashboardService {
 
   private final ScarecrowRepository scarecrowRepository;
   private final SensorRepository sensorRepository;
+  private final DetectionRepository detectionRepository;
 //  private final UserRepository userRepository;
   /**
    * 현재는 허수아비 수를 "작업자 수"로 임시 반환.
@@ -72,7 +80,7 @@ public class DashboardService {
 
   private ScarecrowItem toItem(Scarecrow s) {
 
-    var sensor = sensorRepository.findByCrowUuid(s.getCrowUuid()).orElse(null);
+    var sensor = sensorRepository.findByScarecrow_CrowUuid(s.getCrowUuid()).orElse(null);
     ScarecrowListResponse.ScarecrowItem.Location location =
         (sensor != null) ? new ScarecrowListResponse.ScarecrowItem.Location(sensor.getLatitude(), sensor.getLongitude())
             : null;
@@ -103,7 +111,7 @@ public class DashboardService {
     }
 
     // 4) 최신 센서에서 위치 만들기 (없으면 null)
-    var latestOpt = sensorRepository.findByCrowUuid(crowId);
+    var latestOpt = sensorRepository.findByScarecrow_CrowUuid(crowId);
     MapResponse.Location location = latestOpt
         .map(s -> new MapResponse.Location(s.getLatitude(), s.getLongitude()))
         .orElse(null);
@@ -112,6 +120,48 @@ public class DashboardService {
         crow.getCrowUuid(),
         crow.getCrowName(),
         location
+    );
+  }
+
+  @Transactional(readOnly = true)
+  public MapDetailResponse getMapDetail(String crowId, UUID userUuid) {
+//    // 0) 사용자 확인 (JWT 붙으면 Authentication에서 꺼내도록 변경)
+//    User user = userRepository.findByUserUuid(userUuid.toString())
+//        .orElseThrow(() -> new IllegalArgumentException("User not found: " + userUuid));
+
+    // 1) 허수아비 조회
+    Scarecrow crow = scarecrowRepository.findById(crowId)
+        .orElseThrow(() -> new IllegalArgumentException("Scarecrow not found: " + crowId));
+
+    // 3) 위치 (Sensor 1:1)
+    Sensor sensor = sensorRepository.findByScarecrow_CrowUuid(crowId).orElse(null);
+    Location location = (sensor != null)
+        ? new Location(sensor.getLatitude(), sensor.getLongitude())
+        : null;
+
+    // 4) 상태 계산
+    String status = resolveStatus(crow);
+
+    // 5) 최근 30일 탐지 이력
+    LocalDateTime since = LocalDateTime.now().minusDays(30);
+    List<Detection> detections = detectionRepository.findByCrowUuid(crowId, since);
+
+    List<WildlifeItem> wildlife = detections.stream()
+        .map(d -> new WildlifeItem(
+            String.valueOf(d.getDetectionId()),
+            d.getType() != null ? d.getType().name() : null,
+            d.getCount(),
+            d.getCreatedAt() != null ? d.getCreatedAt().toString() : null,
+            d.getSnapshotUrl()
+        ))
+        .toList();
+
+    return new MapDetailResponse(
+        crow.getCrowUuid(),
+        crow.getCrowName(),
+        location,
+        status,
+        wildlife
     );
   }
 

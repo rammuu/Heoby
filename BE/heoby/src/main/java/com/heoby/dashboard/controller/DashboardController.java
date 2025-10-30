@@ -1,5 +1,6 @@
 package com.heoby.dashboard.controller;
 
+import com.heoby.dashboard.dto.MapDetailResponse;
 import com.heoby.dashboard.dto.MapResponse;
 import com.heoby.dashboard.dto.ScarecrowListResponse;
 import com.heoby.dashboard.dto.WorkerResponse;
@@ -41,5 +42,13 @@ public class DashboardController {
         @RequestHeader("useruuid") UUID userUuid
     ) {
         return ResponseEntity.ok(dashboardService.getMap(crowId, userUuid));
+    }
+
+    @GetMapping("/map/detail/{crowId}")
+    public ResponseEntity<MapDetailResponse> getMapDetail(
+        @PathVariable String crowId,
+        @RequestHeader("useruuid") UUID userUuid
+    ) {
+        return ResponseEntity.ok(dashboardService.getMapDetail(crowId, userUuid));
     }
 }
