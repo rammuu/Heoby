@@ -11,14 +11,12 @@ import org.springframework.context.annotation.Configuration;
 
 @OpenAPIDefinition(
     servers = {
-        @Server(
-            url = "/",
-            description = "Default base URL"
-        )
-    })
+        @Server(url = "/",   description = "Prod base URL"),
+        @Server(url = "/dev", description = "Dev base URL")
+    }
+)
 @Configuration
 public class SwaggerConfig {
-
 
     @Bean
     public OpenAPI openAPI() {
