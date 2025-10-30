@@ -1,6 +1,8 @@
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { AxiosError } from "axios";
 import toast from "react-hot-toast";
+import { refreshToken } from "../../features/auth/api/authApi";
+import { useAuthStore } from "../../store/authStore";
 import apiClient from "./client";
 import {
   convertAxiosError,
@@ -8,8 +10,6 @@ import {
   isTimeoutError,
   isUnauthorizedError,
 } from "./errors";
-import { useAuthStore } from "../../store/authStore";
-import { refreshToken } from "../../features/auth/api/authApi";
 
 // 토큰 갱신 중복 방지를 위한 변수
 let isRefreshing = false;
@@ -131,7 +131,7 @@ apiClient.interceptors.response.use(
 
         // 로그인 페이지로 리다이렉트
         if (typeof window !== "undefined") {
-          window.location.href = "/login";
+          window.location.href = import.meta.env.VITE_ENV + "/login";
         }
 
         return Promise.reject(refreshError);
