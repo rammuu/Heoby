@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
 @OpenAPIDefinition(
     servers = {
         @Server(url = "/",   description = "Prod base URL"),
-        @Server(url = "/dev", description = "Dev base URL")
+        @Server(url = "/api/dev", description = "Dev base URL")
     }
 )
 @Configuration
