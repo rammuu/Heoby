@@ -1,7 +1,10 @@
 package com.heoby.global.common.entity;
 
+import com.heoby.global.common.enums.AlertSeverity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -35,7 +38,18 @@ public class Alert {
     @JoinColumn(name = "receiver_uuid")
     private User receiver;
 
-    private String content;
+    @Column(name = "crow_uuid", length = 36)
+    private String crowUuid;
+
+    @Column(name = "detection_id")
+    private Long detectionId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "severity", length = 10, nullable = false)
+    private AlertSeverity severity; // CRITICAL/WARNING/INFO
+
+    @Column(name = "message", length = 500, nullable = false)
+    private String message;
 
     private LocalDateTime createdAt;
 
