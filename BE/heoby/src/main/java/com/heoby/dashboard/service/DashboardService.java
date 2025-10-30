@@ -1,5 +1,7 @@
 package com.heoby.dashboard.service;
 
+import com.heoby.alert.dto.AlarmListResponse;
+import com.heoby.alert.repository.AlertRepository;
 import com.heoby.dashboard.dto.MapDetailResponse;
 import com.heoby.dashboard.dto.MapDetailResponse.Location;
 import com.heoby.dashboard.dto.MapDetailResponse.WildlifeItem;
@@ -8,21 +10,22 @@ import com.heoby.dashboard.dto.ScarecrowListResponse;
 import com.heoby.dashboard.dto.ScarecrowListResponse.ScarecrowItem;
 import com.heoby.dashboard.dto.WorkerResponse;
 import com.heoby.detection.repository.DetectionRepository;
+import com.heoby.global.common.entity.Alert;
 import com.heoby.global.common.entity.Detection;
 import com.heoby.global.common.entity.Scarecrow;
 import com.heoby.global.common.entity.Sensor;
+import com.heoby.global.common.enums.AlertSeverity;
 import com.heoby.global.common.enums.ComponentStatus;
 import com.heoby.scarecrow.repository.ScarecrowRepository;
 import com.heoby.sensor.repository.SensorRepository;
-import java.time.LocalDateTime;
-import java.util.Set;
-import java.util.stream.Collectors;
+import com.heoby.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,47 +34,79 @@ public class DashboardService {
   private final ScarecrowRepository scarecrowRepository;
   private final SensorRepository sensorRepository;
   private final DetectionRepository detectionRepository;
-//  private final UserRepository userRepository;
+  private final AlertRepository alertRepository;
+  private final UserRepository userRepository;
+
   /**
    * 현재는 허수아비 수를 "작업자 수"로 임시 반환.
-   * 이후 AI 모델이 실제 작업자 수를 계산하게 되면 여기서 교체.
+   * 이후 AI 모델이 실제 작업자 수를 계산하게 되면 교체 예정.
    */
-  public WorkerResponse getWorkerCount(UUID userUuid) {
-    List<Scarecrow> scarecrows = scarecrowRepository.findByUser_UserUuid(userUuid.toString());
-
-    // ✅ 임시 로직: 허수아비 개수를 작업자 수로 반환
-    int workers = scarecrows.size();
-
-    // TODO: AI 기능이 완성되면 아래처럼 교체 예정
-    // int workers = aiWorkerCountService.countActiveWorkers(userUuid);
-
-    return new WorkerResponse(workers);
+  public WorkerResponse getWorkerCount(String userUuid) {
+    List<Scarecrow> scarecrows = scarecrowRepository.findByUser_UserUuid(userUuid);
+    return new WorkerResponse(scarecrows.size());
   }
 
   @Transactional(readOnly = true)
-  public ScarecrowListResponse getScarecrows(UUID userUuid) {
-//    // 1) 유저 정보 조회
-//    User user = userRepository.findByUserUuid(userUuid.toString())
-//        .orElseThrow(() -> new IllegalArgumentException("User not found: " + userUuid));
+  public AlarmListResponse getAlarms(String userUuid) {
+    var user = userRepository.findByUserUuid(userUuid)
+        .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-    // 2) 내 허수아비 (DB 정렬: created_at DESC)
-    List<Scarecrow> myScarecrows =
-        scarecrowRepository.findMyScarecrows(userUuid.toString());
+    var alerts = alertRepository.findAllByReceiverOrderByCreatedDesc(user.getUserUuid());
 
-    // 3) 같은 마을 허수아비 (DB 정렬: created_at DESC)
-    List<Scarecrow> villageScarecrows =
-        scarecrowRepository.findVillageScarecrows(1);
+    var crowIds = alerts.stream().map(Alert::getCrowUuid)
+        .filter(Objects::nonNull).distinct().toList();
+    var detIds  = alerts.stream().map(Alert::getDetectionId)
+        .filter(Objects::nonNull).distinct().toList();
 
-    // 4) 내 허수아비 제외
+    var scarecrowMap = scarecrowRepository.findByCrowUuidIn(crowIds).stream()
+        .collect(Collectors.toMap(Scarecrow::getCrowUuid, s -> s));
+    var sensorLocMap = sensorRepository.findByScarecrow_CrowUuidIn(crowIds).stream()
+        .collect(Collectors.toMap(s -> s.getScarecrow().getCrowUuid(),
+            s -> new AlarmListResponse.Location(s.getLatitude(), s.getLongitude())));
+    var detectionMap = detectionRepository.findByDetectionIdIn(detIds).stream()
+        .collect(Collectors.toMap(Detection::getDetectionId, d -> d));
+
+    var items = alerts.stream().map(a -> {
+      var sc  = scarecrowMap.get(a.getCrowUuid());
+      var loc = sensorLocMap.get(a.getCrowUuid());
+      var det = (a.getDetectionId() != null) ? detectionMap.get(a.getDetectionId()) : null;
+
+      return new AlarmListResponse.AlertItem(
+          a.getAlertUuid(),
+          a.getSeverity() != null ? a.getSeverity().name() : null,
+          (det != null && det.getType() != null) ? det.getType().name() : null,
+          a.getMessage(),
+          a.getCrowUuid(),
+          sc != null ? sc.getCrowName() : null,
+          loc,
+          a.getCreatedAt() != null ? a.getCreatedAt().toString() : null,
+          det != null ? det.getSnapshotUrl() : null,
+          Boolean.TRUE.equals(a.getIsRead())
+      );
+    }).toList();
+
+    long totalUnread    = alertRepository.countUnread(user.getUserUuid());
+    long criticalUnread = alertRepository.countUnreadBySeverity(user.getUserUuid(), AlertSeverity.CRITICAL);
+    long warningUnread  = alertRepository.countUnreadBySeverity(user.getUserUuid(), AlertSeverity.WARNING);
+
+    return new AlarmListResponse(
+        new AlarmListResponse.Summary(criticalUnread, warningUnread, totalUnread),
+        items
+    );
+  }
+
+  @Transactional(readOnly = true)
+  public ScarecrowListResponse getScarecrows(String userUuid) {
+    List<Scarecrow> myScarecrows = scarecrowRepository.findMyScarecrows(userUuid);
+    List<Scarecrow> villageScarecrows = scarecrowRepository.findVillageScarecrows(1L);
+
     Set<String> myCrowIds = myScarecrows.stream()
-        .map(Scarecrow::getCrowUuid)
-        .collect(Collectors.toSet());
+        .map(Scarecrow::getCrowUuid).collect(Collectors.toSet());
 
     List<Scarecrow> villageFiltered = villageScarecrows.stream()
         .filter(s -> !myCrowIds.contains(s.getCrowUuid()))
         .toList();
 
-    // 5) DTO 변환
     List<ScarecrowItem> myItems = myScarecrows.stream().map(this::toItem).toList();
     List<ScarecrowItem> villageItems = villageFiltered.stream().map(this::toItem).toList();
 
@@ -79,11 +114,10 @@ public class DashboardService {
   }
 
   private ScarecrowItem toItem(Scarecrow s) {
-
     var sensor = sensorRepository.findByScarecrow_CrowUuid(s.getCrowUuid()).orElse(null);
-    ScarecrowListResponse.ScarecrowItem.Location location =
-        (sensor != null) ? new ScarecrowListResponse.ScarecrowItem.Location(sensor.getLatitude(), sensor.getLongitude())
-            : null;
+    var location = (sensor != null)
+        ? new ScarecrowListResponse.ScarecrowItem.Location(sensor.getLatitude(), sensor.getLongitude())
+        : null;
 
     return new ScarecrowItem(
         s.getCrowUuid(),
@@ -96,54 +130,37 @@ public class DashboardService {
   }
 
   @Transactional(readOnly = true)
-  public MapResponse getMap(String crowId, UUID userUuid) {
-//    // 1) 사용자 확인
-//    User user = userRepository.findByUserUuid(userUuid.toString())
-//        .orElseThrow(() -> new IllegalArgumentException("User not found: " + userUuid));
-
-    // 2) 허수아비 조회
+  public MapResponse getMap(String crowId, String userUuid) {
     Scarecrow crow = scarecrowRepository.findById(crowId)
         .orElseThrow(() -> new IllegalArgumentException("Scarecrow not found: " + crowId));
 
-    // 3) 접근 권한 (본인 것만)
-    if (crow.getUser() == null || !userUuid.toString().equals(crow.getUser().getUserUuid())) {
-      throw new SecurityException("Forbidden scarecrow access: " + crowId);
+    if (crow.getUser() == null || !userUuid.equals(crow.getUser().getUserUuid())) {
+      throw new org.springframework.security.access.AccessDeniedException("Forbidden scarecrow access: " + crowId);
     }
 
-    // 4) 최신 센서에서 위치 만들기 (없으면 null)
     var latestOpt = sensorRepository.findByScarecrow_CrowUuid(crowId);
     MapResponse.Location location = latestOpt
         .map(s -> new MapResponse.Location(s.getLatitude(), s.getLongitude()))
         .orElse(null);
 
-    return new MapResponse(
-        crow.getCrowUuid(),
-        crow.getCrowName(),
-        location
-    );
+    return new MapResponse(crow.getCrowUuid(), crow.getCrowName(), location);
   }
 
   @Transactional(readOnly = true)
-  public MapDetailResponse getMapDetail(String crowId, UUID userUuid) {
-//    // 0) 사용자 확인 (JWT 붙으면 Authentication에서 꺼내도록 변경)
-//    User user = userRepository.findByUserUuid(userUuid.toString())
-//        .orElseThrow(() -> new IllegalArgumentException("User not found: " + userUuid));
-
-    // 1) 허수아비 조회
+  public MapDetailResponse getMapDetail(String crowId, String userUuid) {
     Scarecrow crow = scarecrowRepository.findById(crowId)
         .orElseThrow(() -> new IllegalArgumentException("Scarecrow not found: " + crowId));
 
-    // 3) 위치 (Sensor 1:1)
-    Sensor sensor = sensorRepository.findByScarecrow_CrowUuid(crowId).orElse(null);
-    Location location = (sensor != null)
-        ? new Location(sensor.getLatitude(), sensor.getLongitude())
-        : null;
+    if (crow.getUser() == null || !userUuid.equals(crow.getUser().getUserUuid())) {
+      throw new org.springframework.security.access.AccessDeniedException("Forbidden scarecrow access: " + crowId);
+    }
 
-    // 4) 상태 계산
+    Sensor sensor = sensorRepository.findByScarecrow_CrowUuid(crowId).orElse(null);
+    Location location = (sensor != null) ? new Location(sensor.getLatitude(), sensor.getLongitude()) : null;
+
     String status = resolveStatus(crow);
 
-    // 5) 최근 30일 탐지 이력
-    LocalDateTime since = LocalDateTime.now().minusDays(30);
+    var since = LocalDateTime.now().minusDays(30);
     List<Detection> detections = detectionRepository.findByCrowUuid(crowId, since);
 
     List<WildlifeItem> wildlife = detections.stream()
@@ -153,42 +170,24 @@ public class DashboardService {
             d.getCount(),
             d.getCreatedAt() != null ? d.getCreatedAt().toString() : null,
             d.getSnapshotUrl()
-        ))
-        .toList();
+        )).toList();
 
-    return new MapDetailResponse(
-        crow.getCrowUuid(),
-        crow.getCrowName(),
-        location,
-        status,
-        wildlife
-    );
+    return new MapDetailResponse(crow.getCrowUuid(), crow.getCrowName(), location, status, wildlife);
   }
 
   private String resolveStatus(Scarecrow s) {
     ComponentStatus[] components = {
-        s.getCameraStatus(),
-        s.getThermalSensorStatus(),
-        s.getPirSensorStatus(),
-        s.getSpeakerStatus(),
-        s.getLightStatus()
+        s.getCameraStatus(), s.getThermalSensorStatus(),
+        s.getPirSensorStatus(), s.getSpeakerStatus(), s.getLightStatus()
     };
-
     boolean hasError = false;
     boolean hasDisconnected = false;
 
     for (ComponentStatus c : components) {
       if (c == null) continue;
-
-      if (c == ComponentStatus.ERROR) {
-        hasError = true; // 하나라도 ERROR면 critical
-        break;
-      }
-      if (c == ComponentStatus.DISCONNECTED) {
-        hasDisconnected = true; // 하나라도 DISCONNECTED면 warning 후보
-      }
+      if (c == ComponentStatus.ERROR) { hasError = true; break; }
+      if (c == ComponentStatus.DISCONNECTED) hasDisconnected = true;
     }
-
     if (hasError) return "CRITICAL";
     if (hasDisconnected) return "WARNING";
     return "NORMAL";

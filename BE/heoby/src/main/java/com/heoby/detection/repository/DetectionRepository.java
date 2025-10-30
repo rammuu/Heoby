@@ -21,4 +21,6 @@ public interface DetectionRepository extends JpaRepository<Detection, Long> {
       @Param("crowUuid") String crowUuid,
       @Param("since") LocalDateTime since
   );
+
+  List<Detection> findByDetectionIdIn(List<Long> detectionIds);
 }

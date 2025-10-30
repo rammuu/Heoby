@@ -27,5 +27,7 @@ public interface ScarecrowRepository extends JpaRepository<Scarecrow, String> {
         WHERE s.villageId = :villageId
         ORDER BY s.createdAt DESC
         """)
-    List<Scarecrow> findVillageScarecrows(@Param("villageId") Integer villageId);
+    List<Scarecrow> findVillageScarecrows(@Param("villageId") Long villageId);
+
+    List<Scarecrow> findByCrowUuidIn(List<String> crowUuids);
 }
