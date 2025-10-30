@@ -35,6 +35,7 @@ public class JwtTokenProvider {
         Instant now = Instant.now();
         return Jwts.builder()
             .setSubject(sub)
+            .setId(jti)
             .setIssuedAt(Date.from(now))
             .setExpiration(Date.from(now.plusSeconds(refreshTtl)))
             .signWith(key(), SignatureAlgorithm.HS256)
