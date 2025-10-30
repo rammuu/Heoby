@@ -3,7 +3,9 @@ package com.heoby.auth.service;
 import com.heoby.auth.dto.request.LoginRequest;
 import com.heoby.auth.dto.request.RefreshRequest;
 import com.heoby.auth.dto.request.SignupRequest;
+import com.heoby.auth.dto.response.LoginResponse;
 import com.heoby.auth.dto.response.TokenResponse;
+import com.heoby.auth.dto.response.UserDto;
 import com.heoby.global.common.entity.User;
 import com.heoby.global.security.JwtTokenProvider;
 import com.heoby.user.repository.UserRepository;
@@ -45,7 +47,7 @@ public class AuthServiceImpl implements AuthService{
     }
 
     @Override
-    public TokenResponse login(LoginRequest req) {
+    public LoginResponse login(LoginRequest req) {
         User u = users.findByEmail(req.email())
             .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 이메일입니다."));
         if (!encoder.matches(req.password(), u.getPassword())) {
@@ -57,7 +59,7 @@ public class AuthServiceImpl implements AuthService{
         // Redis 저장 (유효성 검증용)
         redis.opsForValue().set(RT + jti, u.getUserUuid(), jwt.refreshTtl(), TimeUnit.SECONDS);
 
-        return new TokenResponse(access, jwt.accessTtl(), refresh, jwt.refreshTtl(), u.getUserUuid());
+        return new LoginResponse(access, jwt.accessTtl(), refresh, jwt.refreshTtl(), UserDto.from(u));
     }
 
     @Override

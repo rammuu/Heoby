@@ -3,6 +3,7 @@ package com.heoby.auth.controller;
 import com.heoby.auth.dto.request.LoginRequest;
 import com.heoby.auth.dto.request.RefreshRequest;
 import com.heoby.auth.dto.request.SignupRequest;
+import com.heoby.auth.dto.response.LoginResponse;
 import com.heoby.auth.dto.response.TokenResponse;
 import com.heoby.auth.service.AuthService;
 import com.heoby.auth.service.AuthServiceImpl;
@@ -27,7 +28,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<TokenResponse> login(@RequestBody @Valid LoginRequest req) {
+    public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest req) {
         return ResponseEntity.ok(authService.login(req));
     }
 
