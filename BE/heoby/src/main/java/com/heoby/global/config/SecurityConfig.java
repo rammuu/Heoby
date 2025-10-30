@@ -54,7 +54,8 @@ public class SecurityConfig {
                     "/swagger-ui.html",
                     "/actuator/health",
                     "/actuator/info",
-                    "/actuator/scheduledtasks"
+                    "/actuator/scheduledtasks",
+                    "/health"
                 ).permitAll()
                 .requestMatchers("/leader/**").hasRole("LEADER")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
