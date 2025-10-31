@@ -28,6 +28,8 @@ public class AuthServiceImpl implements AuthService{
 
     private static final String RT = "auth:rt:";     // refresh 저장
     private static final String USED = "auth:rt:used:"; // 재사용 탐지
+    private static final String BL_AT = "BL_AT:";              // by jti
+    private static final String BL_AT_SHA256 = "BL_AT_SHA256:"; // fallback
 
     @Override
     public void signup(SignupRequest req) {
@@ -69,7 +71,7 @@ public class AuthServiceImpl implements AuthService{
         String jti = claims.getId();
 
         // 재사용 탐지
-        Boolean first = redis.opsForValue().setIfAbsent(USED + jti, "1", 30, TimeUnit.DAYS);
+        Boolean first = redis.opsForValue().setIfAbsent(USED + jti, "1", jwt.refreshTtl(), TimeUnit.DAYS);
         if (Boolean.FALSE.equals(first)) throw new IllegalStateException("REFRESH_REUSED_DETECTED");
 
         // 유효성 확인
@@ -88,11 +90,45 @@ public class AuthServiceImpl implements AuthService{
     }
 
     @Override
-    public void logout(RefreshRequest req) {
+    public void logout(String accessToken, RefreshRequest req) {
         var claims = jwt.parse(req.refreshToken());
         String jti = claims.getId();
         redis.delete(RT + jti);
         redis.opsForValue().set(USED + jti, "1", 30, TimeUnit.DAYS);
+
+        String rawAt = stripBearer(accessToken);
+        try {
+            var aClaims = jwt.parse(rawAt);
+            String aJti = aClaims.getId();
+            long ttlSec = Math.max(1,
+                    aClaims.getExpiration().toInstant().getEpochSecond()
+                            - java.time.Instant.now().getEpochSecond());
+
+            if (aJti != null && !aJti.isBlank()) {
+                redis.opsForValue().set(BL_AT + aJti, "1", ttlSec, TimeUnit.SECONDS);
+            } else {
+                // 혹시 과거 발급분 등으로 AT에 jti가 없다면 해시 키로 차선 처리
+                redis.opsForValue().set(BL_AT_SHA256 + sha256(rawAt), "1", ttlSec, TimeUnit.SECONDS);
+            }
+        } catch (Exception ignore) {
+            // AT 파싱 실패 시엔 굳이 블랙리스트 등록 못해도 RT 차단이 되어 있으니 그냥 넘어가도 됨
+        }
+    }
+
+    private String stripBearer(String token) {
+        return token != null && token.startsWith("Bearer ") ? token.substring(7) : token;
+    }
+
+    private String sha256(String s) {
+        try {
+            var md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] digest = md.digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            var sb = new StringBuilder();
+            for (byte b : digest) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
     }
 
 }

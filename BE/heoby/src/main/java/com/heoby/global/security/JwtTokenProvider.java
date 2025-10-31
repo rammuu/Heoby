@@ -22,8 +22,11 @@ public class JwtTokenProvider {
 
     public String createAccess(String sub, String role) {
         Instant now = Instant.now();
+        String jti = java.util.UUID.randomUUID().toString();
+
         return Jwts.builder()
             .setSubject(sub)
+                .setId(jti)
             .setIssuedAt(Date.from(now))
             .setExpiration(Date.from(now.plusSeconds(accessTtl)))
             .claim("role", role)
