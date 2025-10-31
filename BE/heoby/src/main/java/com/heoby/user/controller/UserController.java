@@ -1,6 +1,7 @@
 package com.heoby.user.controller;
 
 import com.heoby.global.common.entity.User;
+import com.heoby.user.dto.request.UserDeleteRequest;
 import com.heoby.user.dto.request.UserUpdateRequest;
 import com.heoby.user.dto.response.UserResponse;
 import com.heoby.user.repository.UserRepository;
@@ -11,6 +12,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -38,6 +40,17 @@ public class UserController {
     public ResponseEntity<Void> updateUser(@RequestBody @Valid UserUpdateRequest req) {
         String userUuid = currentUserUuid();
         userService.updateUser(userUuid, req);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "회원탈퇴", description = "로컬 계정은 비밀번호 재확인 후 탈퇴. 카카오 계정은 비번 없이 진행. 현재 세션 토큰 무효화.")
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteUser(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestBody(required = false) @Valid UserDeleteRequest req
+    ) {
+        String userUuid = currentUserUuid();
+        userService.deleteUser(userUuid, authorization, req);
         return ResponseEntity.noContent().build();
     }
 
