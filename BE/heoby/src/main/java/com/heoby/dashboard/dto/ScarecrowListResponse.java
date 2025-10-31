@@ -1,6 +1,7 @@
 package com.heoby.dashboard.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.heoby.scarecrow.dto.Location;
 import java.util.List;
 
 public record ScarecrowListResponse(
@@ -14,10 +15,5 @@ public record ScarecrowListResponse(
       @JsonProperty("owner_name") String ownerName,
       @JsonProperty("status") String status,
       @JsonProperty("updated_at") String updatedAt
-  ) {
-    public record Location(
-        @JsonProperty("lat") Double lat,
-        @JsonProperty("lon") Double lon
-    ) {}
-  }
+  ) {}
 }
