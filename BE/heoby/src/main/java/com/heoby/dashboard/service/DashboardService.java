@@ -3,11 +3,12 @@ package com.heoby.dashboard.service;
 import com.heoby.alert.dto.AlarmListResponse;
 import com.heoby.alert.repository.AlertRepository;
 import com.heoby.dashboard.dto.MapDetailResponse;
-import com.heoby.dashboard.dto.MapDetailResponse.Location;
 import com.heoby.dashboard.dto.MapDetailResponse.WildlifeItem;
 import com.heoby.dashboard.dto.MapResponse;
 import com.heoby.dashboard.dto.ScarecrowListResponse;
 import com.heoby.dashboard.dto.ScarecrowListResponse.ScarecrowItem;
+import com.heoby.dashboard.dto.WeatherResponse;
+import com.heoby.dashboard.dto.WeatherResponse.SensorBrief;
 import com.heoby.dashboard.dto.WorkerResponse;
 import com.heoby.detection.repository.DetectionRepository;
 import com.heoby.global.common.entity.Alert;
@@ -16,9 +17,11 @@ import com.heoby.global.common.entity.Scarecrow;
 import com.heoby.global.common.entity.Sensor;
 import com.heoby.global.common.enums.AlertSeverity;
 import com.heoby.global.common.enums.ComponentStatus;
+import com.heoby.scarecrow.dto.Location;
 import com.heoby.scarecrow.repository.ScarecrowRepository;
 import com.heoby.sensor.repository.SensorRepository;
 import com.heoby.user.repository.UserRepository;
+import com.heoby.weather.KmaWeatherClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +39,7 @@ public class DashboardService {
   private final DetectionRepository detectionRepository;
   private final AlertRepository alertRepository;
   private final UserRepository userRepository;
+  private final KmaWeatherClient kmaWeatherClient;
 
   /**
    * 현재는 허수아비 수를 "작업자 수"로 임시 반환.
@@ -62,7 +66,7 @@ public class DashboardService {
         .collect(Collectors.toMap(Scarecrow::getCrowUuid, s -> s));
     var sensorLocMap = sensorRepository.findByScarecrow_CrowUuidIn(crowIds).stream()
         .collect(Collectors.toMap(s -> s.getScarecrow().getCrowUuid(),
-            s -> new AlarmListResponse.Location(s.getLatitude(), s.getLongitude())));
+            s -> new AlarmListResponse.Location(s.getLatitude(), s.getLongitude()))); // ⚠️ 알람 전용 Location DTO 유지
     var detectionMap = detectionRepository.findByDetectionIdIn(detIds).stream()
         .collect(Collectors.toMap(Detection::getDetectionId, d -> d));
 
@@ -115,8 +119,8 @@ public class DashboardService {
 
   private ScarecrowItem toItem(Scarecrow s) {
     var sensor = sensorRepository.findByScarecrow_CrowUuid(s.getCrowUuid()).orElse(null);
-    var location = (sensor != null)
-        ? new ScarecrowListResponse.ScarecrowItem.Location(sensor.getLatitude(), sensor.getLongitude())
+    Location location = (sensor != null)
+        ? new Location(sensor.getLatitude(), sensor.getLongitude())
         : null;
 
     return new ScarecrowItem(
@@ -139,8 +143,8 @@ public class DashboardService {
     }
 
     var latestOpt = sensorRepository.findByScarecrow_CrowUuid(crowId);
-    MapResponse.Location location = latestOpt
-        .map(s -> new MapResponse.Location(s.getLatitude(), s.getLongitude()))
+    Location location = latestOpt
+        .map(s -> new Location(s.getLatitude(), s.getLongitude()))
         .orElse(null);
 
     return new MapResponse(crow.getCrowUuid(), crow.getCrowName(), location);
@@ -173,6 +177,25 @@ public class DashboardService {
         )).toList();
 
     return new MapDetailResponse(crow.getCrowUuid(), crow.getCrowName(), location, status, wildlife);
+  }
+
+  @Transactional(readOnly = true)
+  public WeatherResponse getWeather(String crowId, String userUuid) {
+    var crow = scarecrowRepository.findById(crowId)
+        .orElseThrow(() -> new IllegalArgumentException("Scarecrow not found: " + crowId));
+
+    if (crow.getUser() == null || !userUuid.equals(crow.getUser().getUserUuid())) {
+      throw new org.springframework.security.access.AccessDeniedException("Forbidden scarecrow access: " + crowId);
+    }
+
+    var sensor = sensorRepository.findByScarecrow_CrowUuid(crowId)
+        .orElseThrow(() -> new IllegalArgumentException("Sensor not found for crow: " + crowId));
+
+    Location location = new Location(sensor.getLatitude(), sensor.getLongitude());
+    SensorBrief sensorBrief = new SensorBrief(sensor.getTemperature(), sensor.getHumidity());
+    var forecast = kmaWeatherClient.fetch24hForecast(sensor.getLatitude(), sensor.getLongitude());
+
+    return new WeatherResponse(location, sensorBrief, forecast);
   }
 
   private String resolveStatus(Scarecrow s) {
