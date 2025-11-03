@@ -26,8 +26,9 @@ Scarecrow는 농경지나 발전 시설 주변에서 야생동물·인간 침입
    `.env.example`를 참고해 `.env`를 만들고 RTSP, 알림 토큰, 스토리지 경로 등을 채웁니다.
 
 3. **데이터 준비**  
-   AI Hub 원본은 `data/raw/`에 보관(불변).  
-   `python -m src.data.convert_aihub_to_yolo --annotations <coco.json> --images-root <img_dir> --output-dir data/processed/wildlife_yolo` 형태로 YOLO용 전처리를 수행합니다. (`data.yaml`과 `images/`, `labels/`가 자동 생성)
+   1) AI Hub 원본 구조를 유지한 채 `data/aihub_wildlife/` 등에 내려받습니다.  
+   2) COCO 변환 + 이미지 정리는 `python -m src.data.prepare_aihub_wildlife --raw-root data/aihub_wildlife --output-dir data/processed/wildlife_coco`  
+   3) YOLO 형식 변환은 `python -m src.data.convert_aihub_to_yolo --annotations data/processed/wildlife_coco/annotations/all.json --images-root data/processed/wildlife_coco/images --output-dir data/processed/wildlife_yolo`
 
 4. **추론 스모크 테스트**
    ```bash
