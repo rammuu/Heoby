@@ -216,6 +216,16 @@ def convert_bbox(bbox_obj) -> Tuple[float, float, float, float]:
     if isinstance(bbox_obj, (list, tuple)) and len(bbox_obj) == 4:
         x, y, w, h = bbox_obj
         return float(x), float(y), float(w), float(h)
+    if isinstance(bbox_obj, (list, tuple)) and len(bbox_obj) == 2:
+        p1, p2 = bbox_obj
+        if all(isinstance(p, (list, tuple)) and len(p) == 2 for p in (p1, p2)):
+            x1, y1 = map(float, p1)
+            x2, y2 = map(float, p2)
+            x = min(x1, x2)
+            y = min(y1, y2)
+            w = abs(x2 - x1)
+            h = abs(y2 - y1)
+            return x, y, w, h
     raise ValueError(f"Unsupported bbox format: {bbox_obj}")
 
 
