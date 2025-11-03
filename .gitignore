@@ -16,6 +16,13 @@ data/interim/
 data/processed/
 artifacts/
 mlruns/
+experiments/runs/
+experiments/reports/
+!experiments/.gitkeep
+!experiments/runs/.gitkeep
+!experiments/runs/detect/.gitkeep
+!experiments/runs/pose/.gitkeep
+!experiments/reports/.gitkeep
 
 # System files
 .DS_Store
