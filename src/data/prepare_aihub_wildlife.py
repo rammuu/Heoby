@@ -7,9 +7,9 @@ extracts bounding boxes, builds train/val/test COCO JSON files, and copies (or s
 images into the desired processed layout.
 
 Example:
-    python -m src.data.prepare_aihub_wildlife \\
-        --raw-root data/aihub_wildlife \\
-        --output-dir data/processed/wildlife_coco \\
+    python -m src.data.prepare_aihub_wildlife \
+        --raw-root data/aihub_wildlife \
+        --output-dir data/processed/wildlife_coco \
         --copy-mode copy
 
 This produces:
@@ -38,9 +38,9 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import cv2
 import os
+import re
 
 LOGGER = logging.getLogger(__name__)
-
 
 SplitType = str
 
@@ -90,9 +90,38 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+# -------------------------
+# Fast directory traversal
+# -------------------------
+
+def build_image_index(image_root: Path, extensions: Sequence[str]) -> Dict[str, Path]:
+    """
+    Walk image_root ONCE (os.walk uses scandir under the hood) and build {stem: full_path} index.
+
+    Note:
+        - We keep the first-seen path per stem. Adjust policy if duplicates matter for you.
+    """
+    lower_exts = tuple(e.lower() for e in extensions)
+    index: Dict[str, Path] = {}
+    for dirpath, _, filenames in os.walk(image_root):
+        d = Path(dirpath)
+        for fn in filenames:
+            # match by extension (case-insensitive)
+            if not any(fn.lower().endswith(ext) for ext in lower_exts):
+                continue
+            stem = Path(fn).stem
+            index.setdefault(stem, d / fn)
+    LOGGER.info("Built image index with %d entries from %s", len(index), image_root)
+    return index
+
+
+# -------------------------
+# JSON discovery & helpers
+# -------------------------
+
 def iter_json_files(root: Path) -> Iterable[Path]:
-    for path in root.rglob("*.json"):
-        yield path
+    # rglob for JSON listing is OK (one pass), the heavy cost was per-JSON image search
+    yield from root.rglob("*.json")
 
 
 def infer_split(json_path: Path, default: SplitType = "train") -> SplitType:
@@ -109,51 +138,15 @@ def infer_split(json_path: Path, default: SplitType = "train") -> SplitType:
 def candidate_image_stems(json_path: Path) -> List[str]:
     stem = json_path.stem
     stems = {stem}
+    # Some AI Hub filenames include extra dots like A11_..._000009.599.json -> image may be 000009.jpg
     if "." in stem:
         stems.add(stem.split(".")[0])
         stems.add(stem.rsplit(".", 1)[0])
     return list(stems)
 
 
-def find_image_for_json(
-    json_path: Path,
-    raw_root: Path,
-    extensions: Sequence[str],
-) -> Path:
-    stem_candidates = candidate_image_stems(json_path)
-
-    candidate_dirs: List[Path] = []
-    candidate_dirs.append(json_path.parent)
-    candidate_dirs.append(json_path.parent.parent if len(json_path.parents) >= 2 else json_path.parent)
-    for parent in json_path.parents:
-        candidate_dirs.append(parent)
-        candidate_dirs.extend(try_replace_labels_with_sources(parent))
-    candidate_dirs.append(raw_root)
-
-    seen_dirs = set()
-    for directory in candidate_dirs:
-        if not directory or not directory.exists():
-            continue
-        if directory in seen_dirs:
-            continue
-        seen_dirs.add(directory)
-        for stem in stem_candidates:
-            for ext in extensions:
-                candidate = directory / f"{stem}{ext}"
-                if candidate.exists():
-                    return candidate
-
-    # fallback: expensive recursive search
-    for stem in stem_candidates:
-        for ext in extensions:
-            results = list(raw_root.rglob(f"{stem}{ext}"))
-            if results:
-                return results[0]
-
-    raise FileNotFoundError(f"Unable to locate image for {json_path}")
-
-
 def try_replace_labels_with_sources(path: Path) -> List[Path]:
+    """Heuristic: map labeling dirs to source/image dirs for direct path guesses."""
     replacements = []
     keywords = [
         ("라벨링데이터", "원천데이터"),
@@ -168,34 +161,55 @@ def try_replace_labels_with_sources(path: Path) -> List[Path]:
     return replacements
 
 
-def extract_boxes(data: Dict, default_category: str = "animal") -> List[BoundingBox]:
-    annotations_candidates = []
-    if "annotations" in data and isinstance(data["annotations"], list):
-        annotations_candidates = data["annotations"]
-    elif "annotations" in data.get("outputs", {}):
-        annotations_candidates = data["outputs"]["annotations"]
-    elif "objects" in data and isinstance(data["objects"], list):
-        annotations_candidates = data["objects"]
+def find_image_for_json(
+    json_path: Path,
+    raw_root: Path,
+    extensions: Sequence[str],
+    *,
+    image_index: Dict[str, Path],
+) -> Path:
+    """
+    O(1) lookup using pre-built image_index.
+    1) Try direct dir replacements (라벨링데이터 -> 원천데이터) near the JSON
+    2) Then try {stem: path} dictionary
+    """
+    # 1) Direct path guess via dir replacement
+    stem_candidates = candidate_image_stems(json_path)
+    for parent in [json_path.parent, *json_path.parents]:
+        for repl in try_replace_labels_with_sources(parent):
+            for stem in stem_candidates:
+                for ext in extensions:
+                    cand = repl / f"{stem}{ext}"
+                    if cand.exists():
+                        return cand
 
-    boxes: List[BoundingBox] = []
-    for ann in annotations_candidates:
-        if not isinstance(ann, dict):
-            continue
-        bbox = ann.get("bbox") or ann.get("box") or ann.get("points")
-        if not bbox:
-            continue
-        x, y, w, h = convert_bbox(bbox)
-        if w <= 0 or h <= 0:
-            continue
-        category = (
-            ann.get("class")
-            or ann.get("category")
-            or ann.get("label")
-            or ann.get("species")
-            or default_category
-        )
-        boxes.append(BoundingBox(x=x, y=y, width=w, height=h, category_name=str(category)))
-    return boxes
+    # 2) Index lookup (fast path)
+    for stem in stem_candidates:
+        p = image_index.get(stem)
+        if p and p.exists():
+            return p
+
+    raise FileNotFoundError(f"Unable to locate image for {json_path}")
+
+
+# -------------------------
+# Annotation parsing
+# -------------------------
+
+def infer_species_from_path(json_path: Path) -> Optional[str]:
+    """Try to infer species name from directory names like 'TL_11.노루' or similar."""
+    for part in json_path.parts[::-1]:
+        # pick Korean species or strings with dot number.name pattern
+        m = re.search(r"[._](?P<name>[\w가-힣]+)$", part)
+        if m:
+            name = m.group("name")
+            # Heuristic: avoid too-generic names
+            if name and len(name) >= 2:
+                return name
+        # fallback: if the whole part is a Korean word (likely species folder)
+        if re.fullmatch(r"[가-힣]{2,}", part):
+            return part
+    return None
 
 
 def convert_bbox(bbox_obj) -> Tuple[float, float, float, float]:
@@ -229,6 +243,49 @@ def convert_bbox(bbox_obj) -> Tuple[float, float, float, float]:
     raise ValueError(f"Unsupported bbox format: {bbox_obj}")
 
 
+def extract_boxes(data: Dict, json_path: Path, default_category: str = "animal") -> List[BoundingBox]:
+    """
+    Extract boxes from various AI Hub-ish schemas.
+    If category is missing/too generic, fallback to species inferred from path.
+    """
+    annotations_candidates = []
+    if "annotations" in data and isinstance(data["annotations"], list):
+        annotations_candidates = data["annotations"]
+    elif "annotations" in data.get("outputs", {}):
+        annotations_candidates = data["outputs"]["annotations"]
+    elif "objects" in data and isinstance(data["objects"], list):
+        annotations_candidates = data["objects"]
+
+    boxes: List[BoundingBox] = []
+    for ann in annotations_candidates:
+        if not isinstance(ann, dict):
+            continue
+        bbox = ann.get("bbox") or ann.get("box") or ann.get("points")
+        if not bbox:
+            continue
+        x, y, w, h = convert_bbox(bbox)
+        if w <= 0 or h <= 0:
+            continue
+
+        category = (
+            ann.get("class")
+            or ann.get("category")
+            or ann.get("label")
+            or ann.get("species")
+        )
+
+        # Fallback: derive species from path when label is missing or too generic
+        if not category or str(category).strip() in {"animal", "mammal", "포유류", "포유동물강"}:
+            sp = infer_species_from_path(json_path)
+            if sp:
+                category = sp
+        if not category:
+            category = default_category
+
+        boxes.append(BoundingBox(x=x, y=y, width=w, height=h, category_name=str(category)))
+    return boxes
+
+
 def determine_image_size(data: Dict, image_path: Path) -> Tuple[int, int]:
     # width/height may be stored at various keys
     width = data.get("width") or data.get("image_width")
@@ -246,27 +303,49 @@ def determine_image_size(data: Dict, image_path: Path) -> Tuple[int, int]:
     return int(width), int(height)
 
 
+# -------------------------
+# Pipeline
+# -------------------------
+
 def load_samples(
     raw_root: Path,
     extensions: Sequence[str],
     limit: Optional[int] = None,
     default_split: SplitType = "train",
+    *,
+    image_index: Dict[str, Path],
 ) -> List[Sample]:
     samples: List[Sample] = []
     for idx, json_path in enumerate(iter_json_files(raw_root)):
         if limit is not None and idx >= limit:
             break
-        data = json.loads(json_path.read_text(encoding="utf-8"))
-        image_path = find_image_for_json(json_path, raw_root, extensions)
-        split = infer_split(json_path, default_split)
-        boxes = extract_boxes(data)
+        try:
+            text = json_path.read_text(encoding="utf-8")
+            data = json.loads(text)
+        except Exception as e:
+            LOGGER.warning("Skipping %s (JSON load error: %s)", json_path, e)
+            continue
 
+        try:
+            image_path = find_image_for_json(json_path, raw_root, extensions, image_index=image_index)
+        except FileNotFoundError:
+            LOGGER.warning("Skipping %s (image not found)", json_path)
+            continue
+
+        split = infer_split(json_path, default_split)
+        boxes = extract_boxes(data, json_path=json_path)
         if not boxes:
             LOGGER.warning("Skipping %s (no bounding boxes found)", json_path)
             continue
 
-        width, height = determine_image_size(data, image_path)
+        try:
+            width, height = determine_image_size(data, image_path)
+        except Exception as e:
+            LOGGER.warning("Skipping %s (image size error: %s)", json_path, e)
+            continue
+
         samples.append(Sample(image_path=image_path, split=split, width=width, height=height, boxes=boxes))
+
     LOGGER.info("Loaded %d labelled samples", len(samples))
     return samples
 
@@ -297,7 +376,7 @@ def build_coco(
     all_images: List[Dict] = []
     all_annotations: List[Dict] = []
     category_to_id: Dict[str, int] = {}
-    category_id_counter = count(start=1)
+    category_id_counter = count(start=1)  # COCO category ids can start at 1
     image_id_counter = count(start=1)
     annotation_id_counter = count(start=1)
 
@@ -360,6 +439,24 @@ def build_coco(
         LOGGER.info("Wrote %s (aggregate of all splits)", all_path)
 
 
+def _find_image_root(raw_root: Path) -> Path:
+    """
+    Choose the most likely image root. Prefer '원천데이터' or 'images'-like dirs if present.
+    Fallback to raw_root.
+    """
+    candidates = [
+        raw_root / "원천데이터",
+        raw_root / "원천 데이터",
+        raw_root / "images",
+        raw_root / "image",
+        raw_root,
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    return raw_root
+
+
 def main() -> None:
     args = parse_args()
     logging.basicConfig(level=getattr(logging, args.log_level.upper(), logging.INFO), format="%(levelname)s: %(message)s")
@@ -368,7 +465,17 @@ def main() -> None:
     output_dir = args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    samples = load_samples(raw_root=raw_root, extensions=args.image_ext, limit=args.limit, default_split=args.default_split)
+    image_root = _find_image_root(raw_root)
+    # Single pass over the filesystem (fast): build {stem: path} index
+    image_index = build_image_index(image_root, extensions=args.image_ext)
+
+    samples = load_samples(
+        raw_root=raw_root,
+        extensions=args.image_ext,
+        limit=args.limit,
+        default_split=args.default_split,
+        image_index=image_index,
+    )
     if not samples:
         LOGGER.error("No samples with bounding boxes were found. Please verify the raw directory structure.")
         return
