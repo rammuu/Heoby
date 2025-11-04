@@ -1,28 +1,11 @@
-"""Aggregate AI Hub wildlife JSON annotations into a single COCO dataset and tidy images.
+# src/data/prepare_aihub_wildlife.py
+"""
+Aggregate AI Hub wildlife JSON annotations into a single COCO dataset and tidy images.
 
-This script ingests the raw directory layout shipped by
-`175. 야생동물 활동 영상 데이터` (and similar AI Hub releases) where each image/frame
-has its own JSON label file nested inside species-specific folders. It walks the tree,
-extracts bounding boxes, builds train/val/test COCO JSON files, and copies (or symlinks)
-images into the desired processed layout.
-
-Example:
-    python -m src.data.prepare_aihub_wildlife \
-        --raw-root data/aihub_wildlife \
-        --output-dir data/processed/wildlife_coco \
-        --copy-mode copy
-
-This produces:
-    data/processed/wildlife_coco/
-        images/train/*.jpg
-        images/val/*.jpg
-        images/test/*.jpg
-        annotations/train.json
-        annotations/val.json
-        annotations/test.json
-
-Afterwards, run `python -m src.data.convert_aihub_to_yolo` on the generated COCO JSON
-to obtain the Ultralytics YOLO format.
+- 빠른 성능: 디렉터리 전체를 1회 os.walk()로 인덱싱(O(N)) → JSON마다 O(1) 매칭
+- 종명 보강: JSON의 class/category/label/species가 상위군(조강/포유강/animal 등)이면
+             경로/폴더명에서 종명을 추론(fallback)하여 카테고리 분할 품질 향상
+- 진행률/스킵 사유 로그: 10k개마다 Progress 로그, 스킵 카운터 표기
 """
 
 from __future__ import annotations
@@ -30,6 +13,8 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
+import re
 import shutil
 from dataclasses import dataclass
 from itertools import count
@@ -37,14 +22,11 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import cv2
-import os
-import re
 
 LOGGER = logging.getLogger(__name__)
-
 SplitType = str
 
-
+# --------- dataclasses ---------
 @dataclass
 class BoundingBox:
     x: float
@@ -52,7 +34,6 @@ class BoundingBox:
     width: float
     height: float
     category_name: str
-
 
 @dataclass
 class Sample:
@@ -62,155 +43,160 @@ class Sample:
     height: int
     boxes: List[BoundingBox]
 
-
+# --------- args ---------
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Aggregate AI Hub wildlife JSON annotations into COCO format.")
-    parser.add_argument("--raw-root", type=Path, required=True, help="Root directory containing AI Hub raw data.")
-    parser.add_argument("--output-dir", type=Path, required=True, help="Destination directory for processed COCO dataset.")
-    parser.add_argument(
-        "--copy-mode",
-        choices={"copy", "symlink", "rel_symlink"},
-        default="copy",
-        help="How to place images in the processed directory (default: copy).",
-    )
-    parser.add_argument(
-        "--image-ext",
-        nargs="+",
-        default=[".jpg", ".jpeg", ".png", ".JPG", ".PNG"],
-        help="Extensions to consider when searching for source images.",
-    )
-    parser.add_argument(
-        "--default-split",
-        choices={"train", "val", "test"},
-        default="train",
-        help="Split to use when it cannot be inferred from directory names.",
-    )
-    parser.add_argument("--limit", type=int, help="Debug: limit number of samples converted.")
-    parser.add_argument("--log-level", default="INFO", help="Logging level (e.g. INFO, DEBUG).")
-    return parser.parse_args()
+    p = argparse.ArgumentParser(description="Aggregate AI Hub wildlife JSON annotations into COCO format.")
+    p.add_argument("--raw-root", type=Path, required=True, help="Root directory containing AI Hub raw data.")
+    p.add_argument("--output-dir", type=Path, required=True, help="Destination directory for processed COCO dataset.")
+    p.add_argument("--copy-mode", choices={"copy", "symlink", "rel_symlink"}, default="copy",
+                   help="How to place images in processed dir.")
+    p.add_argument("--image-ext", nargs="+",
+                   default=[".jpg", ".jpeg", ".png", ".JPG", ".PNG", ".bmp", ".tif", ".tiff"],
+                   help="Extensions to consider for images.")
+    p.add_argument("--default-split", choices={"train", "val", "test"}, default="train",
+                   help="Split to use when it cannot be inferred from directory names.")
+    p.add_argument("--limit", type=int, help="Debug: limit number of JSONs loaded.")
+    p.add_argument("--log-level", default="INFO", help="Logging level (e.g. INFO, DEBUG).")
+    return p.parse_args()
 
-
-# -------------------------
-# Fast directory traversal
-# -------------------------
-
-def build_image_index(image_root: Path, extensions: Sequence[str]) -> Dict[str, Path]:
-    """
-    Walk image_root ONCE (os.walk uses scandir under the hood) and build {stem: full_path} index.
-
-    Note:
-        - We keep the first-seen path per stem. Adjust policy if duplicates matter for you.
-    """
-    lower_exts = tuple(e.lower() for e in extensions)
-    index: Dict[str, Path] = {}
-    for dirpath, _, filenames in os.walk(image_root):
-        d = Path(dirpath)
-        for fn in filenames:
-            # match by extension (case-insensitive)
-            if not any(fn.lower().endswith(ext) for ext in lower_exts):
-                continue
-            stem = Path(fn).stem
-            index.setdefault(stem, d / fn)
-    LOGGER.info("Built image index with %d entries from %s", len(index), image_root)
-    return index
-
-
-# -------------------------
-# JSON discovery & helpers
-# -------------------------
-
+# --------- filesystem helpers ---------
 def iter_json_files(root: Path) -> Iterable[Path]:
-    # rglob for JSON listing is OK (one pass), the heavy cost was per-JSON image search
-    yield from root.rglob("*.json")
-
+    # ipynb_checkpoints 등은 스킵
+    for path in root.rglob("*.json"):
+        parts = [s.lower() for s in path.parts]
+        if any(".ipynb_checkpoints" in s for s in parts):
+            continue
+        yield path
 
 def infer_split(json_path: Path, default: SplitType = "train") -> SplitType:
     parts = [part.lower() for part in json_path.parts]
-    if any("train" in p or "training" in p or "학습" in p for p in parts):
+    if any(("train" in p) or ("training" in p) or ("학습" in p) for p in parts):
         return "train"
-    if any("val" in p or "validation" in p or "검증" in p for p in parts):
+    if any(("val" in p) or ("validation" in p) or ("검증" in p) for p in parts):
         return "val"
-    if any("test" in p or "테스트" in p or "평가" in p for p in parts):
+    if any(("test" in p) or ("테스트" in p) or ("평가" in p) for p in parts):
         return "test"
     return default
 
-
 def candidate_image_stems(json_path: Path) -> List[str]:
+    # 예: A11_H74_...000009.599.json → ["A11_H74_...000009.599", "A11_H74_...000009"]
     stem = json_path.stem
     stems = {stem}
-    # Some AI Hub filenames include extra dots like A11_..._000009.599.json -> image may be 000009.jpg
     if "." in stem:
         stems.add(stem.split(".")[0])
         stems.add(stem.rsplit(".", 1)[0])
     return list(stems)
 
-
 def try_replace_labels_with_sources(path: Path) -> List[Path]:
-    """Heuristic: map labeling dirs to source/image dirs for direct path guesses."""
-    replacements = []
-    keywords = [
+    replacements: List[Path] = []
+    pairs = [
         ("라벨링데이터", "원천데이터"),
         ("라벨링 데이터", "원천 데이터"),
         ("label", "source"),
         ("labels", "images"),
+        ("Labels", "Images"),
     ]
-    path_str = str(path)
-    for src, dst in keywords:
-        if src in path_str:
-            replacements.append(Path(path_str.replace(src, dst)))
+    s = str(path)
+    for a, b in pairs:
+        if a in s:
+            replacements.append(Path(s.replace(a, b)))
     return replacements
 
-
-def find_image_for_json(
-    json_path: Path,
-    raw_root: Path,
-    extensions: Sequence[str],
-    *,
-    image_index: Dict[str, Path],
-) -> Path:
+def build_image_index(raw_root: Path, extensions: Sequence[str]) -> Dict[str, Path]:
     """
-    O(1) lookup using pre-built image_index.
-    1) Try direct dir replacements (라벨링데이터 -> 원천데이터) near the JSON
-    2) Then try {stem: path} dictionary
+    이미지 파일명을 key(stem+ext 모두 사용)로 빠르게 찾기 위한 인덱스.
+    동일 stem이 여러 곳에 있을 수 있으므로 '첫 번째'를 우선 등록.
     """
-    # 1) Direct path guess via dir replacement
-    stem_candidates = candidate_image_stems(json_path)
-    for parent in [json_path.parent, *json_path.parents]:
-        for repl in try_replace_labels_with_sources(parent):
-            for stem in stem_candidates:
-                for ext in extensions:
-                    cand = repl / f"{stem}{ext}"
-                    if cand.exists():
-                        return cand
+    index: Dict[str, Path] = {}
+    for dirpath, _, filenames in os.walk(raw_root):
+        # ipynb_checkpoints 폴더 무시
+        if ".ipynb_checkpoints" in dirpath:
+            continue
+        for fn in filenames:
+            ext = os.path.splitext(fn)[1]
+            if ext in extensions:
+                full = Path(dirpath) / fn
+                stem = os.path.splitext(fn)[0]
+                # 우선순위: 정밀매칭을 위해 (stem+ext)와 stem 두 가지 키를 제공
+                key1 = f"{stem}{ext}"
+                key2 = stem
+                index.setdefault(key1, full)
+                index.setdefault(key2, full)
+    LOGGER.info("Built image index with %d entries from %s", len(index), raw_root)
+    return index
 
-    # 2) Index lookup (fast path)
-    for stem in stem_candidates:
-        p = image_index.get(stem)
-        if p and p.exists():
-            return p
+def find_image_for_json(json_path: Path, raw_root: Path,
+                        extensions: Sequence[str], image_index: Dict[str, Path]) -> Path:
+    stems = candidate_image_stems(json_path)
 
-    raise FileNotFoundError(f"Unable to locate image for {json_path}")
+    # 1) 동일 디렉터리/부모/원천치환에서 정적 탐색
+    candidate_dirs: List[Path] = []
+    candidate_dirs.append(json_path.parent)
+    if len(json_path.parents) >= 2:
+        candidate_dirs.append(json_path.parent.parent)
+    for parent in json_path.parents:
+        candidate_dirs.append(parent)
+        candidate_dirs.extend(try_replace_labels_with_sources(parent))
+    candidate_dirs.append(raw_root)
 
+    seen = set()
+    for directory in candidate_dirs:
+        if not directory.exists():
+            continue
+        if directory in seen:
+            continue
+        seen.add(directory)
+        for stem in stems:
+            for ext in extensions:
+                cand = directory / f"{stem}{ext}"
+                if cand.exists():
+                    return cand
 
-# -------------------------
-# Annotation parsing
-# -------------------------
+    # 2) 인덱스로 O(1) 탐색
+    for stem in stems:
+        hit = image_index.get(stem)
+        if hit and hit.exists():
+            return hit
+        for ext in extensions:
+            hit = image_index.get(f"{stem}{ext}")
+            if hit and hit.exists():
+                return hit
+
+    raise FileNotFoundError("image not found")
+
+# --------- label parsing & species fallback ---------
+GENERIC_KEYS = {
+    None, "", "json",
+    # 한글 상위군/포괄
+    "조강","포유강","파충강","양서강","어강","곤충강","무척추","동물",
+    # 영문 상위군/포괄
+    "animal","animals","mammal","reptile","amphibian","fish","bird","insect"
+}
 
 def infer_species_from_path(json_path: Path) -> Optional[str]:
-    """Try to infer species name from directory names like 'TL_11.노루' or similar."""
+    # TL_11.노루 / VL_03.너구리 등 패턴에서 종명 추출
     for part in json_path.parts[::-1]:
-        # pick Korean species or strings with dot number.name pattern
-        m = re.search(r"[._](?P<name>[\w가-힣]+)$", part)
+        m = re.search(r"[TV]L_\d+\.(?P<sp>[가-힣]{2,})", part)
         if m:
-            name = m.group("name")
-            # Heuristic: avoid too-generic names
-            if name and len(name) >= 2:
-                return name
-        # fallback: if the whole part is a Korean word (likely species folder)
+            return m.group("sp")
+    # 라벨링데이터 바로 아래 폴더명이 순수 한글이면 종명으로 간주
+    parts = list(json_path.parts)
+    for i, p in enumerate(parts):
+        if ("라벨" in p) or ("label" in p.lower()):
+            if i + 1 < len(parts) and re.fullmatch(r"[가-힣]{2,}", parts[i + 1]):
+                return parts[i + 1]
+    # 후퇴: 경로에서 순수 한글 2자 이상인 폴더명 역탐색
+    for part in json_path.parts[::-1]:
         if re.fullmatch(r"[가-힣]{2,}", part):
             return part
     return None
 
+def normalize_category(name: Optional[str]) -> Optional[str]:
+    if name is None:
+        return None
+    s = str(name).strip()
+    s = s.replace(".json", "").replace(".JSON", "")
+    return s
 
 def convert_bbox(bbox_obj) -> Tuple[float, float, float, float]:
     if isinstance(bbox_obj, dict):
@@ -242,22 +228,31 @@ def convert_bbox(bbox_obj) -> Tuple[float, float, float, float]:
             return x, y, w, h
     raise ValueError(f"Unsupported bbox format: {bbox_obj}")
 
+def determine_image_size(data: Dict, image_path: Path) -> Tuple[int, int]:
+    width = data.get("width") or data.get("image_width")
+    height = data.get("height") or data.get("image_height")
+    if "image" in data and isinstance(data["image"], dict):
+        width = width or data["image"].get("width")
+        height = height or data["image"].get("height")
+    if width is None or height is None:
+        img = cv2.imread(str(image_path))
+        if img is None:
+            raise ValueError(f"Unable to read image to determine size: {image_path}")
+        height, width = img.shape[:2]
+    return int(width), int(height)
 
 def extract_boxes(data: Dict, json_path: Path, default_category: str = "animal") -> List[BoundingBox]:
-    """
-    Extract boxes from various AI Hub-ish schemas.
-    If category is missing/too generic, fallback to species inferred from path.
-    """
-    annotations_candidates = []
+    # 다양한 키 스키마 흡수
+    anns = []
     if "annotations" in data and isinstance(data["annotations"], list):
-        annotations_candidates = data["annotations"]
+        anns = data["annotations"]
     elif "annotations" in data.get("outputs", {}):
-        annotations_candidates = data["outputs"]["annotations"]
+        anns = data["outputs"]["annotations"]
     elif "objects" in data and isinstance(data["objects"], list):
-        annotations_candidates = data["objects"]
+        anns = data["objects"]
 
     boxes: List[BoundingBox] = []
-    for ann in annotations_candidates:
+    for ann in anns:
         if not isinstance(ann, dict):
             continue
         bbox = ann.get("bbox") or ann.get("box") or ann.get("points")
@@ -267,89 +262,24 @@ def extract_boxes(data: Dict, json_path: Path, default_category: str = "animal")
         if w <= 0 or h <= 0:
             continue
 
-        category = (
-            ann.get("class")
-            or ann.get("category")
-            or ann.get("label")
-            or ann.get("species")
-        )
+        raw_cat = ann.get("class") or ann.get("category") or ann.get("label") or ann.get("species")
+        cat = normalize_category(raw_cat)
 
-        # Fallback: derive species from path when label is missing or too generic
-        if not category or str(category).strip() in {"animal", "mammal", "포유류", "포유동물강"}:
+        # 상위군/이상치면 경로에서 종명 추론
+        if (not cat) or (cat in GENERIC_KEYS) or (len(cat) <= 1):
             sp = infer_species_from_path(json_path)
             if sp:
-                category = sp
-        if not category:
-            category = default_category
+                cat = sp
 
-        boxes.append(BoundingBox(x=x, y=y, width=w, height=h, category_name=str(category)))
+        # 그래도 못 정하면 default 사용(혹은 스킵하고 싶으면 continue)
+        if (not cat) or (cat in GENERIC_KEYS):
+            # continue
+            cat = default_category
+
+        boxes.append(BoundingBox(x=x, y=y, width=w, height=h, category_name=str(cat)))
     return boxes
 
-
-def determine_image_size(data: Dict, image_path: Path) -> Tuple[int, int]:
-    # width/height may be stored at various keys
-    width = data.get("width") or data.get("image_width")
-    height = data.get("height") or data.get("image_height")
-    if "image" in data and isinstance(data["image"], dict):
-        width = width or data["image"].get("width")
-        height = height or data["image"].get("height")
-
-    if width is None or height is None:
-        img = cv2.imread(str(image_path))
-        if img is None:
-            raise ValueError(f"Unable to read image to determine size: {image_path}")
-        height, width = img.shape[:2]
-
-    return int(width), int(height)
-
-
-# -------------------------
-# Pipeline
-# -------------------------
-
-def load_samples(
-    raw_root: Path,
-    extensions: Sequence[str],
-    limit: Optional[int] = None,
-    default_split: SplitType = "train",
-    *,
-    image_index: Dict[str, Path],
-) -> List[Sample]:
-    samples: List[Sample] = []
-    for idx, json_path in enumerate(iter_json_files(raw_root)):
-        if limit is not None and idx >= limit:
-            break
-        try:
-            text = json_path.read_text(encoding="utf-8")
-            data = json.loads(text)
-        except Exception as e:
-            LOGGER.warning("Skipping %s (JSON load error: %s)", json_path, e)
-            continue
-
-        try:
-            image_path = find_image_for_json(json_path, raw_root, extensions, image_index=image_index)
-        except FileNotFoundError:
-            LOGGER.warning("Skipping %s (image not found)", json_path)
-            continue
-
-        split = infer_split(json_path, default_split)
-        boxes = extract_boxes(data, json_path=json_path)
-        if not boxes:
-            LOGGER.warning("Skipping %s (no bounding boxes found)", json_path)
-            continue
-
-        try:
-            width, height = determine_image_size(data, image_path)
-        except Exception as e:
-            LOGGER.warning("Skipping %s (image size error: %s)", json_path, e)
-            continue
-
-        samples.append(Sample(image_path=image_path, split=split, width=width, height=height, boxes=boxes))
-
-    LOGGER.info("Loaded %d labelled samples", len(samples))
-    return samples
-
-
+# --------- pipeline ---------
 def copy_image(src: Path, dst: Path, mode: str) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     if mode == "copy":
@@ -366,17 +296,75 @@ def copy_image(src: Path, dst: Path, mode: str) -> None:
     else:
         raise ValueError(f"Unknown copy mode: {mode}")
 
+def load_samples(raw_root: Path,
+                 extensions: Sequence[str],
+                 image_index: Dict[str, Path],
+                 limit: Optional[int] = None,
+                 default_split: SplitType = "train") -> List[Sample]:
+    samples: List[Sample] = []
 
-def build_coco(
-    samples: List[Sample],
-    output_dir: Path,
-    copy_mode: str,
-) -> None:
-    splits = {"train": {"images": [], "annotations": []}, "val": {"images": [], "annotations": []}, "test": {"images": [], "annotations": []}}
+    # 총 JSON 수 (진행률/스킵 통계용)
+    total_json = sum(1 for _ in iter_json_files(raw_root))
+    skipped_no_box = skipped_img_missing = skipped_json_err = skipped_img_err = 0
+
+    for idx, json_path in enumerate(iter_json_files(raw_root), 1):
+        if limit is not None and idx > limit:
+            break
+
+        # JSON 로드
+        try:
+            text = json_path.read_text(encoding="utf-8")
+            data = json.loads(text)
+        except Exception:
+            skipped_json_err += 1
+            LOGGER.warning("Skipping %s (JSON load error)", json_path)
+            continue
+
+        # 이미지 찾기
+        try:
+            image_path = find_image_for_json(json_path, raw_root, extensions, image_index=image_index)
+        except FileNotFoundError:
+            skipped_img_missing += 1
+            LOGGER.warning("Skipping %s (image not found)", json_path)
+            continue
+
+        # 바운딩박스 추출(+종명 보강)
+        boxes = extract_boxes(data, json_path=json_path)
+        if not boxes:
+            skipped_no_box += 1
+            LOGGER.warning("Skipping %s (no bounding boxes found)", json_path)
+            continue
+
+        # 이미지 크기
+        try:
+            width, height = determine_image_size(data, image_path)
+        except Exception:
+            skipped_img_err += 1
+            LOGGER.warning("Skipping %s (image size error)", json_path)
+            continue
+
+        split = infer_split(json_path, default_split)
+        samples.append(Sample(image_path=image_path, split=split, width=width, height=height, boxes=boxes))
+
+        # 진행률 로그 (10k 개마다)
+        if idx % 10000 == 0:
+            LOGGER.info(
+                "Progress %d/%d (%.1f%%) kept=%d skipped[no_box=%d,img_missing=%d,json_err=%d,img_err=%d]",
+                idx, total_json, 100 * idx / max(total_json, 1), len(samples),
+                skipped_no_box, skipped_img_missing, skipped_json_err, skipped_img_err
+            )
+
+    LOGGER.info("Loaded %d labelled samples", len(samples))
+    return samples
+
+def build_coco(samples: List[Sample], output_dir: Path, copy_mode: str) -> None:
+    splits = {"train": {"images": [], "annotations": []},
+              "val": {"images": [], "annotations": []},
+              "test": {"images": [], "annotations": []}}
     all_images: List[Dict] = []
     all_annotations: List[Dict] = []
     category_to_id: Dict[str, int] = {}
-    category_id_counter = count(start=1)  # COCO category ids can start at 1
+    category_id_counter = count(start=1)
     image_id_counter = count(start=1)
     annotation_id_counter = count(start=1)
 
@@ -400,7 +388,7 @@ def build_coco(
             if box.category_name not in category_to_id:
                 category_to_id[box.category_name] = next(category_id_counter)
             category_id = category_to_id[box.category_name]
-            annotation_entry = {
+            ann = {
                 "id": next(annotation_id_counter),
                 "image_id": image_id,
                 "category_id": category_id,
@@ -408,81 +396,56 @@ def build_coco(
                 "area": box.width * box.height,
                 "iscrowd": 0,
             }
-            splits[split]["annotations"].append(annotation_entry)
-            all_annotations.append(annotation_entry.copy())
+            splits[split]["annotations"].append(ann)
+            all_annotations.append(ann.copy())
 
-    categories = [{"id": cid, "name": name} for name, cid in sorted(category_to_id.items(), key=lambda item: item[1])]
+    categories = [{"id": cid, "name": name}
+                  for name, cid in sorted(category_to_id.items(), key=lambda kv: kv[1])]
 
-    annotations_dir = output_dir / "annotations"
-    annotations_dir.mkdir(parents=True, exist_ok=True)
+    ann_dir = output_dir / "annotations"
+    ann_dir.mkdir(parents=True, exist_ok=True)
 
     for split_name, content in splits.items():
         if not content["images"]:
             continue
-        coco_dict = {
-            "images": content["images"],
-            "annotations": content["annotations"],
-            "categories": categories,
-        }
-        output_path = annotations_dir / f"{split_name}.json"
-        output_path.write_text(json.dumps(coco_dict, indent=2, ensure_ascii=False), encoding="utf-8")
-        LOGGER.info("Wrote %s with %d images / %d annotations", output_path, len(content["images"]), len(content["annotations"]))
+        coco_dict = {"images": content["images"], "annotations": content["annotations"], "categories": categories}
+        out = ann_dir / f"{split_name}.json"
+        out.write_text(json.dumps(coco_dict, indent=2, ensure_ascii=False), encoding="utf-8")
+        LOGGER.info("Wrote %s with %d images / %d annotations",
+                    out, len(content["images"]), len(content["annotations"]))
 
     if all_images:
-        all_dict = {
-            "images": all_images,
-            "annotations": all_annotations,
-            "categories": categories,
-        }
-        all_path = annotations_dir / "all.json"
+        all_dict = {"images": all_images, "annotations": all_annotations, "categories": categories}
+        all_path = ann_dir / "all.json"
         all_path.write_text(json.dumps(all_dict, indent=2, ensure_ascii=False), encoding="utf-8")
         LOGGER.info("Wrote %s (aggregate of all splits)", all_path)
 
-
-def _find_image_root(raw_root: Path) -> Path:
-    """
-    Choose the most likely image root. Prefer '원천데이터' or 'images'-like dirs if present.
-    Fallback to raw_root.
-    """
-    candidates = [
-        raw_root / "원천데이터",
-        raw_root / "원천 데이터",
-        raw_root / "images",
-        raw_root / "image",
-        raw_root,
-    ]
-    for c in candidates:
-        if c.exists():
-            return c
-    return raw_root
-
-
+# --------- main ---------
 def main() -> None:
     args = parse_args()
-    logging.basicConfig(level=getattr(logging, args.log_level.upper(), logging.INFO), format="%(levelname)s: %(message)s")
+    logging.basicConfig(level=getattr(logging, args.log_level.upper(), logging.INFO),
+                        format="%(levelname)s: %(message)s")
 
-    raw_root = args.raw_root
-    output_dir = args.output_dir
+    raw_root: Path = args.raw_root
+    output_dir: Path = args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    image_root = _find_image_root(raw_root)
-    # Single pass over the filesystem (fast): build {stem: path} index
-    image_index = build_image_index(image_root, extensions=args.image_ext)
+    # 1) 이미지 인덱스 1회 구축
+    image_index = build_image_index(raw_root, args.image_ext)
 
-    samples = load_samples(
-        raw_root=raw_root,
-        extensions=args.image_ext,
-        limit=args.limit,
-        default_split=args.default_split,
-        image_index=image_index,
-    )
+    # 2) 샘플 로드(라벨 파싱 + 종명 보강)
+    samples = load_samples(raw_root=raw_root,
+                           extensions=args.image_ext,
+                           image_index=image_index,
+                           limit=args.limit,
+                           default_split=args.default_split)
     if not samples:
         LOGGER.error("No samples with bounding boxes were found. Please verify the raw directory structure.")
         return
 
+    # 3) COCO 쓰기
     build_coco(samples=samples, output_dir=output_dir, copy_mode=args.copy_mode)
     LOGGER.info("COCO dataset ready at %s", output_dir)
-
 
 if __name__ == "__main__":  # pragma: no cover
     main()
