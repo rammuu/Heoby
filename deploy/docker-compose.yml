@@ -27,9 +27,11 @@ services:
 
   mqtt:
     image: eclipse-mosquitto
+    env_file:
+      - ../config/${ENV_STAGE}/.env.backend
     ports:
-      - "1883:1883"
-      - "8883:8883"
+      - "${MQTT_PORT:-1883}:1883"
+      - "${MQTT_TLS_PORT:-8883}:8883"
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     networks:
