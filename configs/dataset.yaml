@@ -1,0 +1,5 @@
+falldown:
+  video_root: "S13P31E106/data/111.시니어_이상행동_모니터링_데이터/01.데이터"
+  clip_index: "data/falldown_clips/index.csv"
+  clip_lens: [32, 64]
+  stride: 16

@@ -1,0 +1,6 @@
+max_age: 30
+iou_thresh: 0.3
+lambda_motion: 0.7
+cosine_thresh: 0.4
+embed_every_k: 3
+reid_weights:

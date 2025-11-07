@@ -1,0 +1,5 @@
+tau: 0.7
+tau_low: 0.5
+n_consecutive: 6
+m_consecutive: 6
+cooldown_sec: 30
