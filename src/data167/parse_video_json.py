@@ -28,6 +28,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, List, Optional
 
+try:
+    import cv2
+except ModuleNotFoundError:  # pragma: no cover
+    cv2 = None
 
 @dataclass
 class VideoEvent:
@@ -107,6 +111,18 @@ def seconds_to_frames(seconds: float, fps: float) -> int:
     return int(round(seconds * fps))
 
 
+def _probe_video_props(video_path: Path) -> tuple[Optional[float], Optional[int]]:
+    if cv2 is None or not video_path.exists():
+        return None, None
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        return None, None
+    fps = cap.get(cv2.CAP_PROP_FPS) or None
+    frame_count = cap.get(cv2.CAP_PROP_FRAME_COUNT) or None
+    cap.release()
+    return (float(fps) if fps and fps > 0 else None, int(frame_count) if frame_count and frame_count > 0 else None)
+
+
 def load_video_metadata(json_path: str | Path, video_path: Optional[str | Path] = None) -> VideoMetadata:
     """Parse a video-level JSON file and return metadata."""
     json_path = Path(json_path)
@@ -120,9 +136,15 @@ def load_video_metadata(json_path: str | Path, video_path: Optional[str | Path] 
 
     meta_section = data.get("metaData") or data.get("metadata") or data
     fps = _extract_number(meta_section, ("fps", "FPS", "frameRate", "frame_rate"), default=None)
-    if fps is None:
-        raise ValueError(f"FPS not found in {json_path}")
     total_frames = _extract_number(meta_section, ("totalFrame", "totalFrames", "numFrames"), default=None)
+    if fps is None or total_frames is None:
+        probed_fps, probed_frames = _probe_video_props(video_path)
+        if fps is None:
+            fps = probed_fps
+        if total_frames is None:
+            total_frames = probed_frames
+    if fps is None:
+        raise ValueError(f"FPS not found in {json_path} and could not be inferred from {video_path}")
     total_frames_int = int(total_frames) if total_frames is not None else None
 
     events: List[VideoEvent] = []
