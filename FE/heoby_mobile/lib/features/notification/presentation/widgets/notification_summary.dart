@@ -1,25 +1,85 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:heoby_mobile/features/notification/presentation/providers/notification_providers.dart';
 import 'package:heoby_mobile/shared/widgets/box/base_box.dart';
 
-class NotificationSummary extends StatelessWidget {
+class NotificationSummary extends ConsumerWidget {
   const NotificationSummary({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BaseBox(
-      title: '알림',
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(
-              child: AlertCard(label: "긴급", count: 1, accent: AlertAccent.red, subtitle: "", icon: const Text("🔴")),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notificationAsync = ref.watch(notificationListProvider);
+
+    return notificationAsync.when(
+      data: (notification) {
+        final summary = notification.summary;
+
+        return BaseBox(
+          title: '알림',
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: AlertCard(
+                    label: "긴급",
+                    count: summary.criticalUnread,
+                    accent: AlertAccent.red,
+                    subtitle: "",
+                    icon: const Text("🔴"),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: AlertCard(
+                    label: "주의",
+                    count: summary.warningUnread,
+                    accent: AlertAccent.amber,
+                    subtitle: "",
+                    icon: const Text("🟡"),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: AlertCard(label: "주의", count: 2, accent: AlertAccent.amber, subtitle: "", icon: const Text("🟡")),
-            ),
-          ],
+          ),
+        );
+      },
+      loading: () => BaseBox(
+        title: '알림',
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: AlertCard(
+                  label: "긴급",
+                  count: 0,
+                  accent: AlertAccent.red,
+                  subtitle: "",
+                  icon: const Text("🔴"),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: AlertCard(
+                  label: "주의",
+                  count: 0,
+                  accent: AlertAccent.amber,
+                  subtitle: "",
+                  icon: const Text("🟡"),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      error: (error, stack) => BaseBox(
+        title: '알림',
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: Text('알림을 불러오는데 실패했습니다', style: TextStyle(color: Colors.grey.shade600)),
+          ),
         ),
       ),
     );

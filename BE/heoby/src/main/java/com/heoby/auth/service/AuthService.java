@@ -10,6 +10,6 @@ public interface AuthService {
     void signup(SignupRequest request);
     LoginResponse login(LoginRequest request);
     TokenResponse refresh(RefreshRequest request);
-    void logout(RefreshRequest request);
+    void logout(String accessToken, RefreshRequest request);
 
 }

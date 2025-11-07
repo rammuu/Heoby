@@ -1,8 +1,52 @@
+/* ===== Elderly-first Design Tokens (Tailwind v4 @theme) - Warm Tone Modified ===== */
 @theme {
-  --color-sidebar: #333333;
-  --color-primary: #333333;
-  --color-background: #ffffff;
-  --color-text-primary: #000000;
-  --color-text-secondary: #666666;
-  --gradient-primary: linear-gradient(90deg, #ff7e5f, #feb47b);
+  /* Breakpoints (모바일 우선) */
+  --breakpoint-sm: 40rem; /* 640px */
+  --breakpoint-md: 48rem; /* 768px */
+  --breakpoint-lg: 64rem; /* 1024px */
+  --breakpoint-xl: 80rem; /* 1280px */
+
+  /* Typography scale (가독성 상향: 본문 18px) */
+  --text-xs: 0.875rem; /* 보조 */
+  --text-sm: 1rem; /* 캡션/서브 */
+  --text-base: 1.125rem; /* 본문 기본 ↑ */
+  --text-lg: 1.25rem; /* 큰 본문 */
+  --text-xl: 1.5rem; /* 섹션 제목 */
+  --text-2xl: 1.75rem; /* 페이지 제목 */
+
+  /* Line-height */
+  --leading-tight: 1.35;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+  /* Font family (원하는 폰트로 교체 가능) */
+  --font-sans: ui-sans-serif, system-ui, "Noto Sans KR", Apple SD Gothic Neo,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: ui-serif, "Nanum Myeongjo", Georgia, Cambria, "Times New Roman",
+    Times, serif;
+
+  /* Spacing (터치 타깃/간격) */
+  --spacing-tap: 44px; /* 최소 터치 영역 */
+  --spacing-gap: 12px; /* 컨트롤 간격 기본 */
+
+  /* Radius */
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Colors (OKLCH 권장) */
+  --color-fg: oklch(15% 0.01 70); /* 진한 고동색 */
+  --color-fg-muted: oklch(30% 0.01 70); /* 톤 다운된 고동색 */
+  --color-bg: oklch(99% 0.005 80); /* 매우 밝은 미색 (Warm White) */
+  --color-bg-alt: oklch(
+    96% 0.01 85
+  ); /* 밝은 베이지 (Slightly darker warm tone) */
+
+  --color-primary-600: oklch(50% 0.13 40); /* 따뜻한 갈색/주황색 */
+  --color-primary-700: oklch(43% 0.13 40);
+  --color-danger-600: oklch(50% 0.12 25);
+  --color-success-600: oklch(55% 0.1 140); /* 약간 따뜻한 녹색 */
+  --color-warning-600: oklch(60% 0.12 75);
+
+  /* Shadow (포커스링 대체용) */
+  --shadow-focus: 0 0 0 3px oklch(50% 0.13 40 / 0.85); /* Primary 색상 포커스 링 */
 }

@@ -4,10 +4,9 @@ import { NotificationsSection } from "./_components/NotificationsSection";
 export function NotificationPage() {
   return (
     <BaseLayout>
-      <div className="flex flex-col gap-4 my-4">
-        {/* 알림 목록 섹션 */}
+      <section className="flex flex-col gap-6 py-8">
         <NotificationsSection />
-      </div>
+      </section>
     </BaseLayout>
   );
 }

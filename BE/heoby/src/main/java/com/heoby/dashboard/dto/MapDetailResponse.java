@@ -1,6 +1,7 @@
 package com.heoby.dashboard.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.heoby.scarecrow.dto.Location;
 import java.util.List;
 
 public record MapDetailResponse(
@@ -10,10 +11,6 @@ public record MapDetailResponse(
     @JsonProperty("status") String status,
     @JsonProperty("wildlife") List<WildlifeItem> wildlife
 ) {
-  public record Location(
-      @JsonProperty("lat") Double lat,
-      @JsonProperty("lon") Double lon
-  ) {}
 
   public record WildlifeItem(
       @JsonProperty("detection_id") String detectionId,

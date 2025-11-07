@@ -1,12 +1,9 @@
 @import "tailwindcss";
 @import "./styles/theme.css";
-@import "./styles/utilities.css";
 @import "./styles/base.css";
+@import "./styles/utilities.css";
 
 /* 전역 스타일 추가 */
-a {
-  @apply cursor-pointer no-underline;
-}
 
 @font-face {
   font-family: "NanumMyeongjo";

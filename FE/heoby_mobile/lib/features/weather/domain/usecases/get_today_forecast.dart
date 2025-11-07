@@ -1,12 +1,11 @@
 import '../entities/weather_entity.dart';
 import '../repositories/weather_repository.dart';
 
-class GetTodayForecast {
+class GetForecast {
   final WeatherRepository _repo;
-  GetTodayForecast(this._repo);
+  GetForecast(this._repo);
 
-  Future<List<WeatherEntity>> call({String location = 'seoul'}) {
-    return _repo.getTodayForecast(location: location);
+  Future<WeatherEntity> call(String crowId) {
+    return _repo.getForecast(crowId);
   }
 }
-

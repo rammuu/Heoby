@@ -1,4 +1,4 @@
-import Map from "@/features/map/components/Map";
+import Map from "@/pages/map/_components/Map";
 
 export function MapTable() {
   const round = "rounded-3xl";
