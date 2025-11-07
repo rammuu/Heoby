@@ -34,7 +34,7 @@ export function Header() {
                   <Link
                     to={item.to}
                     key={index}
-                    className="px-4 py-2 hover:bg-gray-100 rounded"
+                    className="text-xl font-semibold px-4 py-2"
                   >
                     {PAGE_TITLES[item.to]}
                   </Link>
@@ -69,35 +69,6 @@ export function Header() {
               })}
             </div>
           </div>
-
-          {/* <div className="flex items-center">
-            <div className="hidden lg:block">
-              <Link
-                to={APP_ROUTES.map}
-                className="px-4 py-2 hover:bg-gray-100 rounded"
-              >
-                지도
-              </Link>
-              <Link
-                to={APP_ROUTES.notifications}
-                className="px-4 py-2 hover:bg-gray-100 rounded"
-              >
-                알림
-              </Link>
-              <Link
-                to={APP_ROUTES.cctv}
-                className="px-4 py-2 hover:bg-gray-100 rounded"
-              >
-                카메라
-              </Link>
-            </div>
-            <Link
-              to={APP_ROUTES.profile}
-              className="px-4 py-2 hover:bg-gray-100 rounded"
-            >
-              Login
-            </Link>
-          </div> */}
         </div>
       </Container>
     </header>

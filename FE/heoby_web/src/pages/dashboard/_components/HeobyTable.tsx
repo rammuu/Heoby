@@ -1,15 +1,19 @@
-import { useHeobyList } from "../../../features/heoby/hooks/useHeoby";
+import { useHeobyList } from "@/features/heoby/hooks/useHeoby";
+import { Loading } from "@/shared/components/Loading/Loading";
+import { useHeobyStore } from "../../../features/heoby/store/heobyStore";
+import type { Heoby } from "../../../features/heoby/type/domain/heoby.domain";
 import { TableBox } from "../../../shared/components/Box/TableBox";
-import { useHeobyStore } from "../../../store/heobyStore";
 
 export function HeobyTable() {
+  const { isLoading } = useHeobyList();
+  const selectedHeoby = useHeobyStore((state) => state.selectedHeoby);
   const setSelectedHeoby = useHeobyStore((state) => state.setSelectedHeoby);
-  const { data: heobyList, isLoading } = useHeobyList();
+  const { heobyList } = useHeobyStore();
 
   const tableHead = (
     <tr>
       <th className="border-b border-gray-200 px-2 py-3 text-center text-sm md:text-base">
-        허수아비 이름
+        이름
       </th>
       <th className="border-b border-gray-200 px-2 py-3 text-center text-sm md:text-base">
         상태
@@ -26,10 +30,10 @@ export function HeobyTable() {
   const tableBody = isLoading ? (
     <tr>
       <td colSpan={4} className="px-2 py-8 text-center text-sm text-gray-500">
-        로딩 중...
+        <Loading />
       </td>
     </tr>
-  ) : !heobyList || heobyList.length === 0 ? (
+  ) : !heobyList ? (
     <tr>
       <td colSpan={4} className="px-2 py-8 text-center text-sm text-gray-500">
         등록된 허수아비가 없습니다.
@@ -37,30 +41,23 @@ export function HeobyTable() {
     </tr>
   ) : (
     <>
-      {heobyList.map((data) => (
-        <tr
-          key={data.id}
+      {heobyList.my.map((data) => (
+        <HeobyRow
+          key={data.uuid}
+          data={data}
+          isMy={true}
+          isSelected={selectedHeoby?.uuid === data.uuid}
           onClick={() => setSelectedHeoby(data)}
-          className="cursor-pointer hover:bg-gray-100 transition-colors"
-        >
-          <td className="border-b border-gray-200 px-2 py-3 text-center text-sm md:text-base">
-            {data.name}
-          </td>
-          <td className="border-b border-gray-200 px-2 py-3 text-center text-sm md:text-base">
-            {data.status}
-          </td>
-          <td className="border-b border-gray-200 px-2 py-3 text-center text-sm md:text-base">
-            {data.master}
-          </td>
-          <td className="border-b border-gray-200 px-2 py-3 text-center text-sm md:text-base">
-            {new Date(data.updatedAt).toLocaleDateString("ko-KR", {
-              month: "short",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </td>
-        </tr>
+        />
+      ))}
+      {heobyList.other.map((data) => (
+        <HeobyRow
+          key={data.uuid}
+          data={data}
+          isMy={false}
+          isSelected={selectedHeoby?.uuid === data.uuid}
+          onClick={() => setSelectedHeoby(data)}
+        />
       ))}
     </>
   );
@@ -72,4 +69,57 @@ export function HeobyTable() {
       body={tableBody}
     ></TableBox>
   );
+}
+
+interface HeobyRowProps {
+  data: Heoby;
+  isMy: boolean;
+  isSelected: boolean;
+  onClick: () => void;
+}
+
+function HeobyRow({ data, isMy, isSelected, onClick }: HeobyRowProps) {
+  const getRowClassName = () => {
+    const base = "cursor-pointer transition-colors border-b border-gray-200";
+
+    if (isSelected) {
+      return `${base} bg-blue-100 hover:bg-blue-200`;
+    }
+
+    if (isMy) {
+      return `${base} bg-white hover:bg-gray-50`;
+    }
+
+    return `${base} bg-gray-50 hover:bg-gray-100`;
+  };
+
+  return (
+    <tr onClick={onClick} className={getRowClassName()}>
+      <td className="px-2 py-3 text-center text-sm md:text-base">
+        {data.name}
+      </td>
+      <td className="px-2 py-3 text-center text-sm md:text-base">
+        {data.status}
+      </td>
+      <td className="px-2 py-3 text-center text-sm md:text-base">
+        {data.owner_name}
+      </td>
+      <td className="px-2 py-3 text-center text-sm md:text-base">
+        {getRelativeTime(data.updated_at)}
+      </td>
+    </tr>
+  );
+}
+
+function getRelativeTime(date: Date | string) {
+  const d = new Date(date);
+  const diff = (Date.now() - d.getTime()) / 1000; // 초 단위
+
+  if (diff < 60) return `${Math.floor(diff)}초 전`;
+  if (diff < 3600) return `${Math.floor(diff / 60)}분 전`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}시간 전`;
+  if (diff < 604800) return `${Math.floor(diff / 86400)}일 전`;
+  if (diff < 2419200) return `${Math.floor(diff / 604800)}주 전`;
+  if (diff < 29030400) return `${Math.floor(diff / 2419200)}개월 전`;
+  return `${Math.floor(diff / 29030400)}년 전`;
 }

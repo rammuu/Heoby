@@ -51,7 +51,7 @@ const colorClasses: Record<
 export function StatsBar({ items }: StatsBarProps) {
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-gray-100">
+      <div className="grid grid-cols-4 divide-x divide-gray-100">
         {items.map((item, index) => {
           const Icon = item.icon;
           const colors = colorClasses[item.color];
@@ -68,7 +68,7 @@ export function StatsBar({ items }: StatsBarProps) {
               </div>
 
               <div>
-                <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">
+                <p className="text-xs text-gray-500 font-medium uppercase tracking-wide hidden md:block">
                   {item.label}
                 </p>
                 <p className="text-3xl font-bold text-gray-900 mt-1">

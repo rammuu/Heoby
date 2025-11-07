@@ -1,10 +1,75 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logger/logger.dart';
 
 import 'app.dart';
+import 'core/di/injection.dart';
+import 'core/services/fcm_service.dart';
+import 'features/auth/presentation/providers/auth_provider.dart';
+import 'firebase_options.dart';
 
-void main() {
+/// 백그라운드 메시지 핸들러 (Top-level function)
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // Firebase 초기화 (백그라운드에서 실행될 때 필요)
+  await Firebase.initializeApp();
+
+  final logger = Logger();
+  logger.i('백그라운드 메시지 수신: ${message.messageId}');
+  logger.i('제목: ${message.notification?.title}');
+  logger.i('내용: ${message.notification?.body}');
+  logger.i('데이터: ${message.data}');
+
+  // TODO: 백그라운드에서 필요한 처리 (예: 로컬 알림 표시)
+}
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(const ProviderScope(child: App()));
+  // 환경 변수 로드
+  await dotenv.load(fileName: '.env');
+
+  // Firebase 초기화
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // 백그라운드 메시지 핸들러 등록
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  // 네이버 맵 SDK 초기화
+  await FlutterNaverMap().init(
+    clientId: dotenv.env['NAVER_MAP_CLIENT_ID'],
+    onAuthFailed: (ex) {
+      switch (ex) {
+        case NQuotaExceededException(:final message):
+          print("사용량 초과 (message: $message)");
+          break;
+        case NUnauthorizedClientException() || NClientUnspecifiedException() || NAnotherAuthFailedException():
+          print("인증 실패: $ex");
+          break;
+      }
+    },
+  );
+
+  final container = ProviderContainer();
+
+  await setupDependencies(container);
+
+  // FCM 초기화
+  await FcmService.instance.initialize();
+
+  // 앱 시작 전에 자동 로그인 시도
+  await container.read(authProvider.notifier).initializeAuth();
+
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: const App(),
+    ),
+  );
 }

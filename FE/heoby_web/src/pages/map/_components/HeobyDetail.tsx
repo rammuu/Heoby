@@ -1,5 +1,5 @@
+import { useHeobyStore } from "@/features/heoby/store/heobyStore";
 import { BaseBox } from "@/shared/components/Box/BaseBox";
-import { useHeobyStore } from "@/store/heobyStore";
 
 /* ───────────────── components ───────────────── */
 
@@ -102,22 +102,6 @@ export function HeobyDetail() {
     );
   }
 
-  const {
-    id,
-    master,
-    name,
-    status,
-    temperature,
-    humidity,
-    camera,
-    heatDetection,
-    voice,
-    battery,
-    updatedAt,
-    latitude,
-    longitude,
-  } = selectedHeoby;
-
   const statusIntent =
     status === "NORMAL" ? "green" : status === "WARNING" ? "amber" : "red";
 
@@ -126,7 +110,9 @@ export function HeobyDetail() {
       <div className="p-5 space-y-5 text-gray-800">
         {/* 헤더: 이름 + 상태 */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="text-2xl font-bold tracking-tight">{name}</h3>
+          <h3 className="text-2xl font-bold tracking-tight">
+            {selectedHeoby.name}
+          </h3>
           <Badge intent={statusIntent}>
             {status === "NORMAL"
               ? "정상"
@@ -138,24 +124,39 @@ export function HeobyDetail() {
 
         {/* 핵심 지표 */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <Stat label="ID" value={<span className="font-mono">{id}</span>} />
-          <Stat label="주인" value={master} />
-          <Stat label="온도" value={`${temperature}°C`} />
-          <Stat label="습도" value={`${humidity}%`} />
+          <Stat
+            label="ID"
+            value={<span className="font-mono">{selectedHeoby.uuid}</span>}
+          />
+          <Stat label="주인" value={selectedHeoby.owner_name} />
+          <Stat label="온도" value={`${selectedHeoby.temperature}°C`} />
+          <Stat label="습도" value={`${selectedHeoby.humidity}%`} />
           <Stat
             label="업데이트"
-            value={new Date(updatedAt).toLocaleString("ko-KR")}
+            value={new Date(selectedHeoby.updated_at).toLocaleString("ko-KR")}
           />
-          <Meter value={battery} />
+          <Meter value={selectedHeoby.battery ?? 40} />
         </div>
 
         {/* 기능 상태 */}
         <div>
           <h4 className="mb-2 text-sm font-medium text-gray-600">기능 상태</h4>
           <div className="flex flex-wrap gap-2">
-            <Chip label="카메라" icon="🎥" active={camera} />
-            <Chip label="열감지" icon="🔥" active={heatDetection} />
-            <Chip label="음성안내" icon="🔊" active={voice} />
+            <Chip
+              label="카메라"
+              icon="🎥"
+              active={selectedHeoby.camera ?? false}
+            />
+            <Chip
+              label="열감지"
+              icon="🔥"
+              active={selectedHeoby.heatDetection ?? false}
+            />
+            <Chip
+              label="음성안내"
+              icon="🔊"
+              active={selectedHeoby.voice ?? false}
+            />
           </div>
         </div>
 
@@ -165,11 +166,15 @@ export function HeobyDetail() {
           <div className="grid grid-cols-2 gap-3 text-sm text-gray-700">
             <div>
               <span className="text-[11px] text-gray-500">위도</span>
-              <div className="font-mono">{latitude.toFixed(6)}</div>
+              <div className="font-mono">
+                {selectedHeoby.location.lat.toFixed(6)}
+              </div>
             </div>
             <div>
               <span className="text-[11px] text-gray-500">경도</span>
-              <div className="font-mono">{longitude.toFixed(6)}</div>
+              <div className="font-mono">
+                {selectedHeoby.location.lon.toFixed(6)}
+              </div>
             </div>
           </div>
         </div>

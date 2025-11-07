@@ -1,31 +1,37 @@
+import { useLogin } from "@/features/auth/hooks/useAuth";
 import { useState, type FormEvent } from "react";
+import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../features/auth/hooks/useAuth";
 import { BaseBox } from "../../shared/components/Box/BaseBox";
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
 
 export const LoginPage = () => {
   const navigate = useNavigate();
-  const { login, isLoading } = useAuth();
+  const { mutate: login, isPending: isLoading } = useLogin();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
 
-    const success = await login({ email, password });
-
-    if (success) {
-      // 로그인 성공 시 홈으로 이동
-      navigate("/");
-    }
+    login(
+      { email, password },
+      {
+        onSuccess: () => {
+          toast.success("로그인 성공!");
+          navigate("/");
+        },
+        onError: (error) => {
+          toast.error(error.message || "로그인에 실패했습니다.");
+        },
+      }
+    );
   };
 
   return (
     <BaseLayout>
       <div className="flex items-center justify-center min-h-[calc(100svh-56px-72px)] lg:min-h-[calc(100svh-56px)]">
-        {" "}
         <div className="w-full max-w-md">
           <BaseBox title="로그인">
             <form
