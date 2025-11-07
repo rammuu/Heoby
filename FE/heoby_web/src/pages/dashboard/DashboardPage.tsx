@@ -1,15 +1,11 @@
-import { useAutoSelectHeoby } from "../../features/heoby/hooks/useAutoSelectHeoby";
-import { WeatherTable } from "../../features/weather/components/WeatherTable";
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
 import { HeobyTable } from "./_components/HeobyTable";
 import { MapTable } from "./_components/MapTable";
 import { NotificationSummary } from "./_components/NotificationSummary";
+import { WeatherTable } from "./_components/WeatherTable";
 import { WorkingSummary } from "./_components/WorkingSummary";
 
 export const DashboardPage = () => {
-  // 첫 번째 허수아비 자동 선택
-  useAutoSelectHeoby();
-
   return (
     <BaseLayout>
       <div className="flex flex-col md:flex-row gap-4 my-4 ">

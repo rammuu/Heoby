@@ -4,7 +4,7 @@ class TableBox extends StatelessWidget {
   const TableBox({super.key, required this.title, required this.child, required this.header});
 
   final String title;
-  final Widget header;
+  final List<String> header;
   final Widget child;
 
   @override
@@ -25,7 +25,21 @@ class TableBox extends StatelessWidget {
             padding: EdgeInsetsGeometry.symmetric(horizontal: 12, vertical: 18),
             child: Text(title, style: TextStyle(fontSize: 20)),
           ),
-          header,
+          if (header.isNotEmpty)
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(color: Color(0xffF7F4ED)),
+              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: header
+                    .map((h) => Expanded(
+                          child: Text(h, textAlign: TextAlign.center),
+                        ))
+                    .toList(),
+              ),
+            ),
+          // header,
           child,
         ],
       ),

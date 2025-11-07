@@ -1,122 +1,43 @@
-/**
- * Heoby React Query Hooks
- * 허수아비 API를 React Query로 쉽게 사용할 수 있도록 합니다.
- */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import toast from "react-hot-toast";
-import type { CreateHeobyRequest, UpdateHeobyRequest } from "../api/heobyApi";
-import {
-  createHeoby,
-  deleteHeoby,
-  getHeobyDetail,
-  getHeobyList,
-  getHeobyStatus,
-  updateHeoby,
-} from "../api/heobyApi";
+import { useHeobyStore } from "@/features/heoby/store/heobyStore";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { getHeobyList } from "../api/heobyApi";
+import { HeobyListMapper, type HeobyListDto } from "../type/dto/heoby.dto";
 
-/**
- * Query Keys
- */
 export const HEOBY_KEYS = {
-  all: ["heoby"] as const,
-  lists: () => [...HEOBY_KEYS.all, "list"] as const,
-  list: () => [...HEOBY_KEYS.lists()] as const,
-  details: () => [...HEOBY_KEYS.all, "detail"] as const,
-  detail: (id: number) => [...HEOBY_KEYS.details(), id] as const,
-  status: (id: number) => [...HEOBY_KEYS.all, "status", id] as const,
+  type: ["heoby"] as const,
+  list: () => [...HEOBY_KEYS.type, "list"] as const,
 };
 
-/**
- * 허수아비 목록 조회 Hook
- */
 export const useHeobyList = () => {
-  return useQuery({
+  const setHeobyList = useHeobyStore((state) => state.setHeobyList);
+
+  const query = useQuery<HeobyListDto, Error>({
     queryKey: HEOBY_KEYS.list(),
     queryFn: getHeobyList,
   });
+
+  useEffect(() => {
+    if (query.isSuccess && query.data) {
+      console.log("📦 Heoby API response:", query.data);
+      const mappedData = HeobyListMapper.formDto(query.data);
+      console.log("🔄 Mapped heoby data:", mappedData);
+      setHeobyList(mappedData);
+      console.log("✅ Heoby list set to store");
+    }
+  }, [query.isSuccess, query.data, setHeobyList]);
+
+  return query;
 };
 
-/**
- * 허수아비 상세 조회 Hook
- */
-export const useHeobyDetail = (id: number) => {
-  return useQuery({
-    queryKey: HEOBY_KEYS.detail(id),
-    queryFn: () => getHeobyDetail(id),
-    enabled: !!id, // id가 있을 때만 실행
-  });
-};
+export const useAutoSelectHeoby = () => {
+  const heobyList = useHeobyStore((state) => state.heobyList);
+  const selectedHeoby = useHeobyStore((state) => state.selectedHeoby);
+  const setSelectedHeoby = useHeobyStore((state) => state.setSelectedHeoby);
 
-/**
- * 허수아비 상태 조회 Hook
- */
-export const useHeobyStatus = (id: number) => {
-  return useQuery({
-    queryKey: HEOBY_KEYS.status(id),
-    queryFn: () => getHeobyStatus(id),
-    enabled: !!id,
-    refetchInterval: 5000, // 5초마다 자동 갱신
-  });
-};
-
-/**
- * 허수아비 생성 Hook
- */
-export const useCreateHeoby = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (data: CreateHeobyRequest) => createHeoby(data),
-    onSuccess: () => {
-      // 목록 쿼리 무효화 (자동 재조회)
-      queryClient.invalidateQueries({ queryKey: HEOBY_KEYS.lists() });
-      toast.success("허수아비가 등록되었습니다.");
-    },
-    onError: (error) => {
-      // 에러는 interceptor에서 자동으로 toast 표시
-      console.error("허수아비 생성 실패:", error);
-    },
-  });
-};
-
-/**
- * 허수아비 수정 Hook
- */
-export const useUpdateHeoby = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ id, data }: { id: number; data: UpdateHeobyRequest }) =>
-      updateHeoby(id, data),
-    onSuccess: (_, variables) => {
-      // 목록과 상세 쿼리 무효화
-      queryClient.invalidateQueries({ queryKey: HEOBY_KEYS.lists() });
-      queryClient.invalidateQueries({
-        queryKey: HEOBY_KEYS.detail(variables.id),
-      });
-      toast.success("허수아비 정보가 수정되었습니다.");
-    },
-    onError: (error) => {
-      console.error("허수아비 수정 실패:", error);
-    },
-  });
-};
-
-/**
- * 허수아비 삭제 Hook
- */
-export const useDeleteHeoby = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (id: number) => deleteHeoby(id),
-    onSuccess: () => {
-      // 목록 쿼리 무효화
-      queryClient.invalidateQueries({ queryKey: HEOBY_KEYS.lists() });
-      toast.success("허수아비가 삭제되었습니다.");
-    },
-    onError: (error) => {
-      console.error("허수아비 삭제 실패:", error);
-    },
-  });
+  useEffect(() => {
+    if (!heobyList || selectedHeoby) return;
+    const first = heobyList.my[0] ?? heobyList.other[0];
+    if (first) setSelectedHeoby(first);
+  }, [heobyList, selectedHeoby, setSelectedHeoby]);
 };

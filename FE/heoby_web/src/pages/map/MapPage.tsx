@@ -1,7 +1,7 @@
-import Map from "../../features/map/components/Map";
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
 import { HeobyTable } from "../dashboard/_components/HeobyTable";
 import { HeobyDetail } from "./_components/HeobyDetail";
+import Map from "./_components/Map";
 
 const options = [
   { name: "일번 마을", value: "1" },

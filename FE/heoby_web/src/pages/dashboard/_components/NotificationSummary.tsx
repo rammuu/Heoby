@@ -1,14 +1,13 @@
+import { useNotifications } from "@/features/notification/hooks/useNotifications";
 import { BaseBox } from "@/shared/components/Box/BaseBox";
-import { useNotificationSummary } from "../../../features/notification/hooks/useNotificationSummary";
 
 export function NotificationSummary() {
-  const { notificationSummary, isLoading, error } = useNotificationSummary();
+  const { data, isLoading, error } = useNotifications();
   if (isLoading) return <p>로딩 중...</p>;
-  if (error) return <p>에러: {error}</p>;
-  if (!notificationSummary) return null;
+  if (error) return <p>에러: {error.message}</p>;
 
-  const emergency = notificationSummary.EMERGENCY ?? 0;
-  const warning = notificationSummary.WARNING ?? 0;
+  const emergency = data?.summary.critical_unread ?? 0;
+  const warning = data?.summary.warning_unread ?? 0;
   const total = emergency + warning;
 
   return (

@@ -9,8 +9,8 @@ class WeatherRepositoryImpl implements WeatherRepository {
   WeatherRepositoryImpl(this._remote);
 
   @override
-  Future<List<WeatherEntity>> getTodayForecast({String location = 'seoul'}) async {
-    final models = await _remote.fetchTodayForecast(location: location);
-    return models.map((m) => m.toEntity()).toList(growable: false);
+  Future<WeatherEntity> getForecast(String crowId) async {
+    final models = await _remote.fetchTodayForecast(crowId);
+    return models.toEntity();
   }
 }

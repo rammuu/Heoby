@@ -1,35 +1,24 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../../core/network/dio_providers.dart';
-import '../../data/datasources/weather_remote_data_source.dart';
-import '../../data/repositories/weather_repository_impl.dart';
+import '../../../../core/di/injection.dart';
+import '../../../heoby/presentation/providers/heoby_providers.dart';
 import '../../domain/entities/weather_entity.dart';
-import '../../domain/repositories/weather_repository.dart';
 import '../../domain/usecases/get_today_forecast.dart';
 
 part 'weather_providers.g.dart';
 
+/// 오늘 날씨 예보 Provider
+/// 선택된 허수아비의 날씨 예보를 가져옴
 @riverpod
-WeatherRemoteDataSource weatherRemoteDataSource(WeatherRemoteDataSourceRef ref) {
-  final client = ref.watch(dioClientProvider);
-  return WeatherRemoteDataSource(client);
-}
+Future<WeatherEntity> todayForecast(Ref ref) async {
+  final selectedHeoby = ref.watch(selectedHeobyProvider);
 
-@riverpod
-WeatherRepository weatherRepository(WeatherRepositoryRef ref) {
-  final remote = ref.watch(weatherRemoteDataSourceProvider);
-  return WeatherRepositoryImpl(remote);
-}
+  // 선택된 허수아비가 없으면 에러
+  if (selectedHeoby == null) {
+    throw Exception('선택된 허수아비가 없습니다');
+  }
 
-@riverpod
-GetTodayForecast getTodayForecast(GetTodayForecastRef ref) {
-  final repo = ref.watch(weatherRepositoryProvider);
-  return GetTodayForecast(repo);
+  final usecase = getIt<GetForecast>();
+  return usecase(selectedHeoby.id);
 }
-
-@riverpod
-Future<List<WeatherEntity>> todayForecast(TodayForecastRef ref, {String location = 'seoul'}) async {
-  final usecase = ref.watch(getTodayForecastProvider);
-  return usecase(location: location);
-}
-

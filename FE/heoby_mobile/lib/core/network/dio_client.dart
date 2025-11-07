@@ -1,39 +1,49 @@
 import 'package:dio/dio.dart';
-import '../constants/app_constants.dart';
-import '../utils/logger.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:heoby_mobile/core/constants/api_endpoints.dart';
+
+import 'auth_interceptor.dart';
 
 class DioClient {
   late final Dio _dio;
 
-  DioClient() {
+  DioClient(ProviderContainer container) {
     _dio = Dio(
       BaseOptions(
-        baseUrl: AppConstants.baseUrl,
-        connectTimeout: const Duration(milliseconds: AppConstants.connectTimeout),
-        receiveTimeout: const Duration(milliseconds: AppConstants.receiveTimeout),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
+        baseUrl: ApiEndpoints.baseUrl,
+        connectTimeout: const Duration(milliseconds: ApiEndpoints.connectTimeout),
+        receiveTimeout: const Duration(milliseconds: ApiEndpoints.receiveTimeout),
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
       ),
     );
 
+    // Auth Interceptor 추가 (AccessToken 자동 추가 & 401 에러 시 자동 갱신)
+    _dio.interceptors.add(AuthInterceptor(container));
+
+    // Logging Interceptor 추가 (간결한 request/response 로깅)
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          AppLogger.d('REQUEST[${options.method}] => PATH: ${options.path}');
+          print('-----REQUEST-----');
+          print('${options.method} ${options.uri}');
+          if (options.data != null) {
+            print('  Body: ${options.data}');
+          }
           return handler.next(options);
         },
         onResponse: (response, handler) {
-          AppLogger.d(
-              'RESPONSE[${response.statusCode}] => PATH: ${response.requestOptions.path}');
+          print('-----RESPONSE-----');
+          print('${response.statusCode} ${response.requestOptions.uri.path}');
+          if (response.data != null) {
+            print('  Data: ${response.data}');
+          }
           return handler.next(response);
         },
         onError: (error, handler) {
-          AppLogger.e(
-            'ERROR[${error.response?.statusCode}] => PATH: ${error.requestOptions.path}',
-            error.message,
-          );
+          print('✗ ${error.response?.statusCode ?? '???'} ${error.requestOptions.uri.path}');
+          if (error.response?.data != null) {
+            print('  Error: ${error.response?.data}');
+          }
           return handler.next(error);
         },
       ),
@@ -43,74 +53,36 @@ class DioClient {
   Dio get dio => _dio;
 
   // GET request
-  Future<Response> get(
-    String path, {
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-  }) async {
+  Future<Response> get(String path, {Map<String, dynamic>? queryParameters, Options? options}) async {
     try {
-      return await _dio.get(
-        path,
-        queryParameters: queryParameters,
-        options: options,
-      );
+      return await _dio.get(path, queryParameters: queryParameters, options: options);
     } catch (e) {
       rethrow;
     }
   }
 
   // POST request
-  Future<Response> post(
-    String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-  }) async {
+  Future<Response> post(String path, {dynamic data, Map<String, dynamic>? queryParameters, Options? options}) async {
     try {
-      return await _dio.post(
-        path,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-      );
+      return await _dio.post(path, data: data, queryParameters: queryParameters, options: options);
     } catch (e) {
       rethrow;
     }
   }
 
   // PUT request
-  Future<Response> put(
-    String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-  }) async {
+  Future<Response> put(String path, {dynamic data, Map<String, dynamic>? queryParameters, Options? options}) async {
     try {
-      return await _dio.put(
-        path,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-      );
+      return await _dio.put(path, data: data, queryParameters: queryParameters, options: options);
     } catch (e) {
       rethrow;
     }
   }
 
   // DELETE request
-  Future<Response> delete(
-    String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-  }) async {
+  Future<Response> delete(String path, {dynamic data, Map<String, dynamic>? queryParameters, Options? options}) async {
     try {
-      return await _dio.delete(
-        path,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-      );
+      return await _dio.delete(path, data: data, queryParameters: queryParameters, options: options);
     } catch (e) {
       rethrow;
     }
