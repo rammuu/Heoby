@@ -24,6 +24,15 @@ services:
     networks:
       - app-network
     restart: unless-stopped
+    
+    mqtt:
+    image: eclipse-mosquitto
+    container_name: mqtt-broker
+    ports:
+      - "1883:1883"
+      - "8883:8883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
 
   redis:
     image: redis:7-alpine
