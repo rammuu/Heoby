@@ -64,6 +64,10 @@ def find_video_json(video_path: Path, json_root: Path) -> Optional[Path]:
     for candidate in candidates:
         if candidate.exists():
             return candidate
+    # Fallback: search anywhere under json_root for matching filename.
+    matches = list(json_root.rglob(video_path.with_suffix(".json").name))
+    if matches:
+        return matches[0]
     return None
 
 

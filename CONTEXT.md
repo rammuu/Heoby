@@ -200,3 +200,11 @@ Always reference this file and configs in prompts.
 * Anonymize farm/site identifiers in any public artifacts.
 
 ```
+## Falldown Dataset Workflow
+
+1. Build clips (per split):
+   python -m src.data167.build_clips --video-root /path/to/<split>/원천데이터/동영상/Abnormal_Behavior_Falldown/outside --video-json-root /path/to/<split>/라벨링데이터/동영상/Abnormal_Behavior_Falldown_0917_add/outside --out data/falldown_clips/<split> --clip-lens 32 64 --stride 16 --save-npy
+2. Train TCN: python -m src.training.train_tcn --index data/falldown_clips/<split>/index.csv --output runs/tcn --epochs 20 --device cuda
+3. Inference: python -m src.infer.offline_video --video video.mp4 --cls-checkpoint runs/tcn/<run>/best.pt --out runs/events.json
+4. Evaluate: python -m src.training.evaluate_events --gt gt.json --pred runs/events.json --run-id <id>
+
