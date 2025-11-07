@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heoby_mobile/core/theme/app_theme.dart';
 
 class TableBox extends StatelessWidget {
   const TableBox({super.key, required this.title, required this.child, required this.header});
@@ -23,7 +24,7 @@ class TableBox extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsetsGeometry.symmetric(horizontal: 12, vertical: 18),
-            child: Text(title, style: TextStyle(fontSize: 20)),
+            child: Text(title, style: context.textTheme.headlineMedium),
           ),
           if (header.isNotEmpty)
             Container(
@@ -33,9 +34,11 @@ class TableBox extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: header
-                    .map((h) => Expanded(
-                          child: Text(h, textAlign: TextAlign.center),
-                        ))
+                    .map(
+                      (h) => Expanded(
+                        child: Text(h, textAlign: TextAlign.center),
+                      ),
+                    )
                     .toList(),
               ),
             ),

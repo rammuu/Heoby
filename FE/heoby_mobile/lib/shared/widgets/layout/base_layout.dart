@@ -21,7 +21,9 @@ class BaseLayout extends StatelessWidget {
         backgroundColor: Colors.transparent,
         appBar: BaseAppBar(title: title),
         body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16.0,
+          ),
           child: CustomScrollView(
             slivers: children.map((widget) => SliverToBoxAdapter(child: widget)).toList(),
           ),

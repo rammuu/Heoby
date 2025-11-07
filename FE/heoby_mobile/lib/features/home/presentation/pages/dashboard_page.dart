@@ -15,6 +15,7 @@ class DashboardPage extends ConsumerWidget {
     return BaseLayout(
       title: '허비',
       children: [
+        AppSpacing.gapVerticalMd,
         const WorkingSummary(),
         AppSpacing.gapVerticalLg,
         const NotificationSummary(),
@@ -22,6 +23,7 @@ class DashboardPage extends ConsumerWidget {
         const WeatherTable(),
         AppSpacing.gapVerticalLg,
         const HeobyTable(),
+        AppSpacing.gapVerticalMd,
       ],
     );
   }

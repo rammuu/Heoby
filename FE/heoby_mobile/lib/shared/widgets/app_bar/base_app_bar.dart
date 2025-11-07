@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heoby_mobile/core/constants/app_constants.dart';
+import 'package:heoby_mobile/core/theme/theme.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class BaseAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -14,7 +15,12 @@ class BaseAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      title: Text(title, style: const TextStyle(color: Colors.black)),
+      title: Text(
+        title,
+        style: context.textTheme.displaySmall,
+      ),
+
+      // const TextStyle(color: Colors.black)),
       backgroundColor: Colors.transparent,
       centerTitle: false,
       elevation: 2,

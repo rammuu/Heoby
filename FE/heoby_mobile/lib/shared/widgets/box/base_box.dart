@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heoby_mobile/core/theme/theme.dart';
 
 class BaseBox extends StatelessWidget {
   const BaseBox({super.key, required this.title, required this.child});
@@ -25,7 +26,7 @@ class BaseBox extends StatelessWidget {
             decoration: BoxDecoration(color: Color(0xffF7F4ED)),
             child: Padding(
               padding: EdgeInsetsGeometry.all(12),
-              child: Text(title, style: TextStyle(fontSize: 20)),
+              child: Text(title, style: context.textTheme.headlineMedium),
             ),
           ),
           child,
