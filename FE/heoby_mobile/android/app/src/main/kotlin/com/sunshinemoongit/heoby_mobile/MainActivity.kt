@@ -12,31 +12,71 @@ class MainActivity : FlutterActivity() {
     private val TAG = "MainActivity"
     private val CHANNEL = "com.sunshinemoongit.heoby_mobile/wearable"
     private val PATH_NOTIFICATION = "/phone/notification"
+    private val PATH_BLOOD_PRESSURE_ALERT = "/watch/blood_pressure_alert"
 
     private lateinit var messageClient: MessageClient
+    private var methodChannel: MethodChannel? = null
+
+    private val messageListener = MessageClient.OnMessageReceivedListener { event ->
+        Log.d(TAG, "Message received from watch: path=${event.path}")
+        when (event.path) {
+            PATH_BLOOD_PRESSURE_ALERT -> {
+                try {
+                    val payload = String(event.data, Charsets.UTF_8)
+                    Log.d(TAG, "Blood pressure alert received: $payload")
+                    val jsonObject = JSONObject(payload)
+
+                    val alertData = mapOf(
+                        "alertId" to jsonObject.getString("alertId"),
+                        "systolic" to jsonObject.getInt("systolic"),
+                        "diastolic" to jsonObject.getInt("diastolic"),
+                        "severity" to jsonObject.getString("severity"),
+                        "timestamp" to jsonObject.getLong("timestamp"),
+                        "createdAt" to jsonObject.getLong("createdAt")
+                    )
+
+                    runOnUiThread {
+                        methodChannel?.invokeMethod("onBloodPressureAlert", alertData)
+                        Log.d(TAG, "Blood pressure alert sent to Flutter: $alertData")
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error processing blood pressure alert", e)
+                }
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         messageClient = Wearable.getMessageClient(this)
-        Log.d(TAG, "MainActivity created, MessageClient initialized")
+        messageClient.addListener(messageListener)
+        Log.d(TAG, "MainActivity created, MessageClient and listener initialized")
 
         flutterEngine?.dartExecutor?.binaryMessenger?.let { messenger ->
-            MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "sendNotificationToWatch" -> {
-                        val title = call.argument<String>("title") ?: ""
-                        val body = call.argument<String>("body") ?: ""
-                        val notificationId = call.argument<String>("notificationId") ?: ""
+            methodChannel = MethodChannel(messenger, CHANNEL).apply {
+                setMethodCallHandler { call, result ->
+                    when (call.method) {
+                        "sendNotificationToWatch" -> {
+                            val title = call.argument<String>("title") ?: ""
+                            val body = call.argument<String>("body") ?: ""
+                            val notificationId = call.argument<String>("notificationId") ?: ""
 
-                        Log.d(TAG, "Received sendNotificationToWatch call: title=$title, body=$body")
-                        sendNotificationToWatch(title, body, notificationId)
-                        result.success(true)
+                            Log.d(TAG, "Received sendNotificationToWatch call: title=$title, body=$body")
+                            sendNotificationToWatch(title, body, notificationId)
+                            result.success(true)
+                        }
+                        else -> result.notImplemented()
                     }
-                    else -> result.notImplemented()
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        messageClient.removeListener(messageListener)
+        Log.d(TAG, "MessageClient listener removed")
     }
 
     private fun sendNotificationToWatch(title: String, body: String, notificationId: String) {
