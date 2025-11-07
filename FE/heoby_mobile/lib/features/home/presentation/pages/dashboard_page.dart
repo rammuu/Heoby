@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:heoby_mobile/core/theme/theme.dart';
 import 'package:heoby_mobile/features/cctv/presentation/widgets/working_summary.dart';
 import 'package:heoby_mobile/features/heoby/presentation/widgets/heoby_table.dart';
 import 'package:heoby_mobile/features/notification/presentation/widgets/notification_summary.dart';
@@ -14,13 +15,13 @@ class DashboardPage extends ConsumerWidget {
     return BaseLayout(
       title: '허비',
       children: [
-        WorkingSummary(),
-        SizedBox(height: 16),
-        NotificationSummary(),
-        SizedBox(height: 16),
-        WeatherTable(),
-        SizedBox(height: 16),
-        HeobyTable(),
+        const WorkingSummary(),
+        AppSpacing.gapVerticalLg,
+        const NotificationSummary(),
+        AppSpacing.gapVerticalLg,
+        const WeatherTable(),
+        AppSpacing.gapVerticalLg,
+        const HeobyTable(),
       ],
     );
   }

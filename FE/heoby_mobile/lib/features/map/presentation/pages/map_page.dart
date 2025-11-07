@@ -9,6 +9,7 @@ import 'package:heoby_mobile/features/map/presentation/widgets/heoby_table_row.d
 import 'package:heoby_mobile/shared/widgets/box/base_box.dart';
 import 'package:heoby_mobile/shared/widgets/box/table_box.dart';
 import 'package:heoby_mobile/shared/widgets/layout/base_layout.dart';
+import 'package:heoby_mobile/core/theme/theme.dart';
 
 /// 지도 페이지 (허수아비 위치 표시)
 class MapPage extends ConsumerStatefulWidget {
@@ -86,8 +87,8 @@ class _MapPageState extends ConsumerState<MapPage> {
             Container(
               height: MediaQuery.of(context).size.height * 0.5,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 8, offset: const Offset(0, 2))],
+                borderRadius: AppSpacing.borderRadiusMd,
+                boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 2))],
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
@@ -110,7 +111,7 @@ class _MapPageState extends ConsumerState<MapPage> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapVerticalLg,
             // 허수아비 목록
             TableBox(
               title: '허수아비 목록',
@@ -121,7 +122,7 @@ class _MapPageState extends ConsumerState<MapPage> {
                   final heoby = entry.value;
                   return Column(
                     children: [
-                      if (index > 0) Divider(height: 1, color: Colors.grey.shade200),
+                      if (index > 0) Divider(height: 1, color: AppColors.border),
                       GestureDetector(
                         onTap: () {
                           ref.read(selectedHeobyProvider.notifier).select(heoby.id);
@@ -140,12 +141,12 @@ class _MapPageState extends ConsumerState<MapPage> {
                 }).toList(),
               ),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.gapVerticalLg,
             // 허수아비 상세 정보
             BaseBox(
               title: '${selectedHeoby.name} 상세 정보',
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: AppSpacing.paddingXl,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -153,22 +154,22 @@ class _MapPageState extends ConsumerState<MapPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(selectedHeoby.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                        Text(selectedHeoby.name, style: AppTypography.headlineLarge),
                         HeobyBadge(
                           label: selectedHeoby.status,
                           color: selectedHeoby.status == '정상'
-                              ? Colors.green
+                              ? AppColors.statusNormal
                               : selectedHeoby.status == '주의'
-                              ? Colors.orange
-                              : Colors.red,
+                              ? AppColors.statusWarning
+                              : AppColors.statusDanger,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    AppSpacing.gapVerticalXl,
                     // 핵심 지표
                     Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
+                      spacing: AppSpacing.md,
+                      runSpacing: AppSpacing.md,
                       children: [
                         HeobyStatCard(label: 'ID', value: selectedHeoby.id.substring(0, 8)),
                         HeobyStatCard(label: '주인', value: selectedHeoby.ownerName),
@@ -183,31 +184,31 @@ class _MapPageState extends ConsumerState<MapPage> {
                         const HeobyBatteryMeter(label: '배터리', percent: 0),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    AppSpacing.gapVerticalXl,
                     // 위치
                     Container(
-                      padding: const EdgeInsets.only(top: 16),
+                      padding: AppSpacing.paddingVerticalLg,
                       decoration: BoxDecoration(
-                        border: Border(top: BorderSide(color: Colors.grey.shade300)),
+                        border: Border(top: BorderSide(color: AppColors.border)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             '위치',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.grey),
+                            style: AppTypography.labelMedium.copyWith(color: AppColors.textMuted),
                           ),
-                          const SizedBox(height: 8),
+                          AppSpacing.gapVerticalSm,
                           Row(
                             children: [
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('위도', style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+                                    Text('위도', style: AppTypography.caption),
                                     Text(
                                       selectedHeoby.location.lat.toStringAsFixed(6),
-                                      style: const TextStyle(fontFamily: 'monospace'),
+                                      style: AppTypography.data,
                                     ),
                                   ],
                                 ),
@@ -216,10 +217,10 @@ class _MapPageState extends ConsumerState<MapPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('경도', style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+                                    Text('경도', style: AppTypography.caption),
                                     Text(
                                       selectedHeoby.location.lon.toStringAsFixed(6),
-                                      style: const TextStyle(fontFamily: 'monospace'),
+                                      style: AppTypography.data,
                                     ),
                                   ],
                                 ),

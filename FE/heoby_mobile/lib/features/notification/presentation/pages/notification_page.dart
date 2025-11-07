@@ -4,6 +4,7 @@ import 'package:heoby_mobile/features/notification/domain/entities/notification_
 import 'package:heoby_mobile/features/notification/presentation/providers/notification_providers.dart';
 import 'package:heoby_mobile/features/notification/presentation/widgets/notification_list_item.dart';
 import 'package:heoby_mobile/shared/widgets/layout/base_layout.dart';
+import 'package:heoby_mobile/core/theme/theme.dart';
 
 enum FilterType { all, emergency, warning, unread }
 
@@ -41,26 +42,26 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
       title: '알림',
       children: [
         Container(
-          color: Colors.white,
+          color: AppColors.surface,
           child: Column(
             children: [
               // 필터 버튼
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.paddingLg,
                 child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
                   children: [
-                    _buildFilterButton('전체', FilterType.all, Colors.blue),
-                    _buildFilterButton('긴급', FilterType.emergency, Colors.red),
-                    _buildFilterButton('주의', FilterType.warning, Colors.orange),
-                    _buildFilterButton('읽지 않음', FilterType.unread, Colors.blue),
+                    _buildFilterButton('전체', FilterType.all, AppColors.info),
+                    _buildFilterButton('긴급', FilterType.emergency, AppColors.danger),
+                    _buildFilterButton('주의', FilterType.warning, AppColors.warning),
+                    _buildFilterButton('읽지 않음', FilterType.unread, AppColors.info),
                   ],
                 ),
               ),
               // 알림 목록
               SizedBox(
-                height: 400,
+                height: MediaQuery.of(context).size.height * 0.5,
                 child: notificationAsync.when(
                   data: (notification) {
                     final filteredAlerts = _getFilteredAlerts(notification.alerts);
@@ -70,9 +71,9 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.mail_outline, size: 48, color: Colors.grey.shade300),
-                            const SizedBox(height: 16),
-                            Text('알림이 없습니다', style: TextStyle(color: Colors.grey.shade500)),
+                            Icon(Icons.mail_outline, size: AppSpacing.iconXl2, color: AppColors.border),
+                            AppSpacing.gapVerticalLg,
+                            Text('알림이 없습니다', style: AppTypography.bodyMedium.copyWith(color: AppColors.textMuted)),
                           ],
                         ),
                       );
@@ -80,7 +81,7 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
 
                     return ListView.separated(
                       itemCount: filteredAlerts.length,
-                      separatorBuilder: (context, index) => Divider(height: 1, color: Colors.grey.shade100),
+                      separatorBuilder: (context, index) => Divider(height: 1, color: AppColors.borderLight),
                       itemBuilder: (context, index) {
                         final alert = filteredAlerts[index];
                         return NotificationListItem(alert: alert);
@@ -92,10 +93,10 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.error_outline, size: 48, color: Colors.red.shade300),
-                        const SizedBox(height: 16),
-                        Text('알림을 불러오는데 실패했습니다', style: TextStyle(color: Colors.grey.shade700)),
-                        const SizedBox(height: 8),
+                        Icon(Icons.error_outline, size: AppSpacing.iconXl2, color: AppColors.dangerLight),
+                        AppSpacing.gapVerticalLg,
+                        Text('알림을 불러오는데 실패했습니다', style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary)),
+                        AppSpacing.gapVerticalSm,
                         TextButton(
                           onPressed: () => ref.invalidate(notificationListProvider),
                           child: const Text('다시 시도'),
@@ -117,18 +118,17 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
     return InkWell(
       onTap: () => setState(() => filter = type),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs + 2),
         decoration: BoxDecoration(
-          color: isSelected ? color : Colors.white,
-          border: Border.all(color: isSelected ? color : color.withOpacity(0.3)),
-          borderRadius: BorderRadius.circular(8),
+          color: isSelected ? color : AppColors.surface,
+          border: Border.all(color: isSelected ? color : color.withValues(alpha: 0.3)),
+          borderRadius: AppSpacing.borderRadiusSm,
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            color: isSelected ? Colors.white : color,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+          style: AppTypography.labelSmall.copyWith(
+            color: isSelected ? AppColors.textOnPrimary : color,
+            fontWeight: isSelected ? AppTypography.fontWeightSemiBold : AppTypography.fontWeightRegular,
           ),
         ),
       ),
