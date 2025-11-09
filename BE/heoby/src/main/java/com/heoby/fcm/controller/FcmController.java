@@ -1,6 +1,7 @@
 package com.heoby.fcm.controller;
 
 import com.heoby.fcm.dto.*;
+import com.heoby.fcm.service.DeviceTokenService;
 import com.heoby.fcm.service.FcmPushService;
 import jakarta.validation.Valid;
 import java.util.LinkedHashMap;
@@ -14,6 +15,22 @@ import org.springframework.web.bind.annotation.*;
 public class FcmController {
 
   private final FcmPushService fcmPushService;
+  private final DeviceTokenService deviceTokenService;
+
+  @PostMapping("/register")
+  public RegisterTokenResponse register(@Valid @RequestBody RegisterTokenRequest req) {
+    deviceTokenService.register(req.userUuid(), req.platform(), req.token());
+    return new RegisterTokenResponse("등록 완료", req.token());
+  }
+
+  // ------------------------------
+  // 2) 토큰 비활성화 (로그아웃/해제)
+  // ------------------------------
+  @PostMapping("/unregister")
+  public UnregisterTokenResponse unregister(@Valid @RequestBody UnregisterTokenRequest req) {
+    deviceTokenService.unregister(req.token());
+    return new UnregisterTokenResponse("해제 완료");
+  }
 
   @PostMapping("/send")
   public SingleFcmResponse sendSingle(@Valid @RequestBody SendSingleDetectionRequest req) {
