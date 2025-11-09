@@ -1,18 +1,34 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:heoby_mobile/core/models/location.dart';
+import 'package:heoby_mobile/features/weather/data/models/weather_model.dart';
 
-part 'weather_entity.freezed.dart';
-part 'weather_entity.g.dart';
+class WeatherEntity {
+  final Location location;
+  final Sensor sensor;
+  final List<WeatherForecastEntity> forecasts;
 
-@freezed
-class WeatherEntity with _$WeatherEntity {
-  const factory WeatherEntity({
-    required String time,
-    required double temperature,
-    required double humidity,
-    required int precipitationProbability,
-    required double windSpeed,
-    required String condition,
-  }) = _WeatherEntity;
+  WeatherEntity({
+    required this.location,
+    required this.sensor,
+    required this.forecasts,
+  });
+}
 
-  factory WeatherEntity.fromJson(Map<String, dynamic> json) => _$WeatherEntityFromJson(json);
+class WeatherForecastEntity {
+  final String time;
+  final double temperature;
+  final double humidity;
+  final double precip;
+  final double windSpeed;
+  final String windDir;
+  final String condition;
+
+  WeatherForecastEntity({
+    required this.time,
+    required this.temperature,
+    required this.humidity,
+    required this.precip,
+    required this.windSpeed,
+    required this.windDir,
+    required this.condition,
+  });
 }

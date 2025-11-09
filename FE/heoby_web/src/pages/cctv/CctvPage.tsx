@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useCctvStream } from "@/features/cctv";
+import { Camera, Settings, Video, VideoOff } from "lucide-react";
+import { useEffect, useState } from "react";
 import { BaseBox } from "../../shared/components/Box/BaseBox";
-import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
 import { StatsBar } from "../../shared/components/Box/StatsBar";
-import { Camera, Play, Pause, Maximize2, Video, VideoOff, Settings } from "lucide-react";
+import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
 
 const cctvList = [
   {
@@ -21,28 +22,126 @@ const cctvList = [
   },
   {
     id: 3,
-    name: "출구 CCTV",
-    location: "일번 마을 출구",
-    status: "오프라인",
-    lastUpdate: "10분 전",
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
+    status: "온라인",
+    lastUpdate: "방금 전",
   },
   {
     id: 4,
-    name: "북쪽 CCTV",
-    location: "이번 마을 북쪽",
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
     status: "온라인",
-    lastUpdate: "2분 전",
+    lastUpdate: "방금 전",
+  },
+  {
+    id: 5,
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
+    status: "온라인",
+    lastUpdate: "방금 전",
+  },
+  {
+    id: 6,
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
+    status: "온라인",
+    lastUpdate: "방금 전",
+  },
+  {
+    id: 7,
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
+    status: "온라인",
+    lastUpdate: "방금 전",
+  },
+  {
+    id: 8,
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
+    status: "온라인",
+    lastUpdate: "방금 전",
+  },
+  {
+    id: 9,
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
+    status: "온라인",
+    lastUpdate: "방금 전",
+  },
+  {
+    id: 21,
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
+    status: "온라인",
+    lastUpdate: "방금 전",
+  },
+  {
+    id: 22,
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
+    status: "온라인",
+    lastUpdate: "방금 전",
+  },
+  {
+    id: 23,
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
+    status: "온라인",
+    lastUpdate: "방금 전",
+  },
+  {
+    id: 24,
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
+    status: "온라인",
+    lastUpdate: "방금 전",
+  },
+  {
+    id: 25,
+    name: "중앙 CCTV",
+    location: "일번 마을 중앙",
+    status: "온라인",
+    lastUpdate: "방금 전",
   },
 ];
 
 export function CctvPage() {
   const [selectedCctv, setSelectedCctv] = useState(cctvList[0]);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying] = useState(true);
+
+  // WebRTC 훅 사용
+  const { videoRef, connectionStatus, isConnected, isInitialized, switchCctv } =
+    useCctvStream();
+
+  // CCTV 선택 변경 시 스트림 전환
+  useEffect(() => {
+    if (!isInitialized) {
+      return;
+    }
+
+    switchCctv(selectedCctv.id);
+  }, [isInitialized, selectedCctv.id, switchCctv]);
 
   const statsItems = [
-    { icon: Camera, label: "전체", value: cctvList.length, color: "gray" as const },
-    { icon: Video, label: "온라인", value: cctvList.filter((c) => c.status === "온라인").length, color: "green" as const },
-    { icon: VideoOff, label: "오프라인", value: cctvList.filter((c) => c.status === "오프라인").length, color: "red" as const },
+    {
+      icon: Camera,
+      label: "전체",
+      value: cctvList.length,
+      color: "gray" as const,
+    },
+    {
+      icon: Video,
+      label: "온라인",
+      value: cctvList.filter((c) => c.status === "온라인").length,
+      color: "green" as const,
+    },
+    {
+      icon: VideoOff,
+      label: "오프라인",
+      value: cctvList.filter((c) => c.status === "오프라인").length,
+      color: "red" as const,
+    },
     { icon: Settings, label: "점검 중", value: 0, color: "yellow" as const },
   ];
 
@@ -52,78 +151,67 @@ export function CctvPage() {
         {/* 통계 섹션 */}
         <StatsBar items={statsItems} />
 
-        <div className="flex flex-col md:flex-row gap-4">
-          <div className="flex-1">
+        <div className="flex flex-col lg:flex-row gap-4">
+          <div className="lg:flex-1 min-w-0">
             <BaseBox title={selectedCctv.name}>
-              <div className="relative aspect-video bg-gray-900 rounded-lg overflow-hidden">
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center text-gray-400">
-                    <Camera className="w-16 h-16 mx-auto mb-4" />
-                    <p className="text-lg">CCTV 피드</p>
-                    <p className="text-sm mt-2">{selectedCctv.location}</p>
-                    <p className="text-xs mt-1">
-                      마지막 업데이트: {selectedCctv.lastUpdate}
-                    </p>
+              <div className="relative w-full aspect-video bg-gray-900 rounded-lg overflow-hidden">
+                {/* 비디오 스트림 */}
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted={!isPlaying}
+                  className="w-full h-full object-cover"
+                />
+
+                {/* 스트림 없을 때 플레이스홀더 */}
+                {!isConnected && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-gray-900">
+                    <div className="text-center text-gray-400">
+                      <Camera className="w-16 h-16 mx-auto mb-4" />
+                      <p className="text-lg">
+                        {connectionStatus === "connecting"
+                          ? "연결 중..."
+                          : "CCTV 피드"}
+                      </p>
+                      <p className="text-sm mt-2">{selectedCctv.location}</p>
+                      <p className="text-xs mt-1">
+                        {connectionStatus === "failed" && "연결 실패"}
+                        {connectionStatus === "disconnected" && "연결 대기 중"}
+                        {connectionStatus === "connecting" && "연결 시도 중..."}
+                      </p>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className="absolute top-4 left-4">
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                      selectedCctv.status === "온라인"
+                      isConnected
                         ? "bg-green-500 text-white"
+                        : connectionStatus === "connecting"
+                        ? "bg-yellow-500 text-white"
                         : "bg-red-500 text-white"
                     }`}
                   >
-                    {selectedCctv.status}
+                    {isConnected
+                      ? "연결됨"
+                      : connectionStatus === "connecting"
+                      ? "연결 중"
+                      : "연결 안됨"}
                   </span>
-                </div>
-
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-                  <button
-                    onClick={() => setIsPlaying(!isPlaying)}
-                    className="p-3 bg-white/90 hover:bg-white rounded-full transition"
-                  >
-                    {isPlaying ? (
-                      <Pause className="w-5 h-5 text-gray-800" />
-                    ) : (
-                      <Play className="w-5 h-5 text-gray-800" />
-                    )}
-                  </button>
-                  <button className="p-3 bg-white/90 hover:bg-white rounded-full transition">
-                    <Maximize2 className="w-5 h-5 text-gray-800" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-4 border-t">
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <span className="text-gray-600">위치:</span>
-                    <span className="ml-2 font-medium">
-                      {selectedCctv.location}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-gray-600">상태:</span>
-                    <span
-                      className={`ml-2 font-medium ${
-                        selectedCctv.status === "온라인"
-                          ? "text-green-600"
-                          : "text-red-600"
-                      }`}
-                    >
-                      {selectedCctv.status}
-                    </span>
-                  </div>
                 </div>
               </div>
             </BaseBox>
           </div>
-
-          <div className="md:w-80 flex flex-col gap-4">
-            <BaseBox title="CCTV 목록">
-              <div className="p-4 space-y-2">
+          {/* <div className="flex flex-col min-h-0 min-w-0 flex-[80px] md:flex-none md:w-[200px]"> */}
+          <div className="lg:w-[300px] min-w-0 flex flex-col min-h-0">
+            <BaseBox
+              title="CCTV 목록"
+              contentClassName="flex-1 flex-col items-stretch overflow-hidden"
+            >
+              {/* <div className="p-4 space-y-2 overflow-y-auto flex-1"> */}
+              <div className="flex-1 overflow-y-auto space-y-3 p-4  md:max-h-[20rem]">
                 {cctvList.map((cctv) => (
                   <button
                     key={cctv.id}
@@ -156,23 +244,6 @@ export function CctvPage() {
                     </div>
                   </button>
                 ))}
-              </div>
-            </BaseBox>
-
-            <BaseBox title="빠른 기능">
-              <div className="p-4 space-y-2">
-                <button className="w-full px-4 py-2 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
-                  전체 화면 보기
-                </button>
-                <button className="w-full px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-                  녹화 시작
-                </button>
-                <button className="w-full px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-                  스냅샷 저장
-                </button>
-                <button className="w-full px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-                  설정
-                </button>
               </div>
             </BaseBox>
           </div>

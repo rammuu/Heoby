@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Heoby"
+rootProject.name = "Heoby_android"
 include(":app")
  

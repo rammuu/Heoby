@@ -49,10 +49,28 @@ dependencies:
   freezed_annotation: ^2.4.4
   json_annotation: ^4.9.0
 
+  # Dependency Injection
+  get_it: ^8.0.3
+
   # Utils
   logger: ^2.5.0
+  flutter_secure_storage: ^9.2.2
   shared_preferences: ^2.3.3
   lucide_icons_flutter: ^3.1.5
+  flutter_dotenv: ^5.2.1
+  intl: ^0.19.0
+
+  # Maps
+  flutter_naver_map: ^1.4.1+1
+
+  # Firebase
+  firebase_core: ^3.8.1
+  firebase_messaging: ^15.1.5
+  flutter_local_notifications: ^17.1.0
+
+  # WebRTC
+  flutter_webrtc: ^0.12.3
+  web_socket_channel: ^3.0.1
 
 dev_dependencies:
   flutter_test:
@@ -83,9 +101,8 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+  assets:
+    - .env
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -112,3 +129,12 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+  fonts:
+    - family: NanumMyeongjo
+      fonts:
+        - asset: assets/fonts/NanumMyeongjo.ttf
+        - asset: assets/fonts/NanumMyeongjoBold.ttf
+          weight: 700
+        - asset: assets/fonts/NanumMyeongjoExtraBold.ttf
+          weight: 800

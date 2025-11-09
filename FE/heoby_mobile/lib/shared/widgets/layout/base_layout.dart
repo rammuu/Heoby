@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:heoby_mobile/shared/widgets/bottom_nav_bar/bottom_nav_bar.dart';
+import 'package:heoby_mobile/shared/widgets/app_bar/base_app_bar.dart';
 
 class BaseLayout extends StatelessWidget {
   const BaseLayout({super.key, required this.title, required this.children});
@@ -19,15 +19,13 @@ class BaseLayout extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Text(title, style: TextStyle(color: Colors.black)),
-          backgroundColor: Colors.transparent,
-        ),
+        appBar: BaseAppBar(title: title),
         body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: CustomScrollView(slivers: [...children.map((widget) => SliverToBoxAdapter(child: widget))]),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          child: CustomScrollView(
+            slivers: children.map((widget) => SliverToBoxAdapter(child: widget)).toList(),
+          ),
         ),
-        bottomNavigationBar: BottomNavBar(),
       ),
     );
   }
