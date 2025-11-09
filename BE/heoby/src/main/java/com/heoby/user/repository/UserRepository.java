@@ -14,6 +14,8 @@ public interface UserRepository extends JpaRepository<User, String> {
 
     Optional<User> findByUserUuid(String userUuid);
 
+    List<User> findByUserVillageId(Long userVillageId);
+
     @Query("""
       SELECT u
       FROM User u
