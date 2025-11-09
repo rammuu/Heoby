@@ -34,6 +34,7 @@ services:
       - "${MQTT_TLS_PORT:-8883}:8883"
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./passwd:/mosquitto/config/passwd:rw
     networks:
       - app-network
     restart: unless-stopped
