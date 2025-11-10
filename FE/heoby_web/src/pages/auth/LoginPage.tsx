@@ -1,6 +1,6 @@
 import { useLogin } from "@/features/auth/hooks/useAuth";
 import { useState, type FormEvent } from "react";
-import toast from "react-hot-toast";
+import { showErrorToast, showSuccessToast } from "@/shared/lib/toast";
 import { Link, useNavigate } from "react-router-dom";
 import { BaseBox } from "../../shared/components/Box/BaseBox";
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
@@ -19,11 +19,11 @@ export const LoginPage = () => {
       { email, password },
       {
         onSuccess: () => {
-          toast.success("로그인 성공!");
+          showSuccessToast("로그인 성공!");
           navigate("/");
         },
         onError: (error) => {
-          toast.error(error.message || "로그인에 실패했습니다.");
+          showErrorToast(error.message || "로그인에 실패했습니다.");
         },
       }
     );

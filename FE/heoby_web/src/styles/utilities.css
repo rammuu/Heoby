@@ -2,6 +2,219 @@
   background: linear-gradient(135deg, #eeedec, #f0e6c6);
 }
 
+/* 카드 서피스 */
+.custom-surface-card {
+  border-radius: 20px;
+  border: 1px solid var(--surface-card-border);
+  background: var(--surface-card-bg);
+  box-shadow: var(--surface-card-shadow);
+}
+
+/* Box header */
+.custom-box-title-bar {
+  width: 100%;
+  padding: 1rem 1rem 0.5rem;
+}
+
+.custom-box-title-text {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.custom-divider {
+  width: 100%;
+  height: 3px;
+  background-color: #f7f4ed;
+}
+
+/* Dashboard responsive grid (phone/tablet/desktop) */
+.custom-dashboard-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "working notification"
+    "weather weather"
+    "heoby heoby";
+}
+
+.custom-dashboard-working {
+  aspect-ratio: 1;
+  grid-area: working;
+}
+.custom-dashboard-notification {
+  aspect-ratio: 1;
+  grid-area: notification;
+}
+.custom-dashboard-weather {
+  grid-area: weather;
+}
+.custom-dashboard-heoby {
+  grid-area: heoby;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.custom-dashboard-heoby > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Heoby list responsive heights */
+.heoby-list-responsive {
+  height: 100%;
+  max-height: 500px;
+}
+
+.custom-dashboard-map {
+  display: none;
+  grid-area: map;
+}
+.custom-dashboard-map > * {
+  height: 100%;
+}
+
+/* Map page grid */
+.custom-map-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "map"
+    "detail"
+    "list";
+}
+
+.custom-map-grid__map {
+  grid-area: map;
+}
+
+.custom-map-grid__list {
+  grid-area: list;
+  display: flex;
+  flex-direction: column;
+}
+.custom-map-grid__list > * {
+  flex: 1;
+}
+
+.custom-map-grid__detail {
+  grid-area: detail;
+  display: flex;
+  flex-direction: column;
+}
+.custom-map-grid__detail > * {
+  flex: 1;
+}
+
+@media (min-width: 768px) {
+  .custom-map-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "map map"
+      "list detail";
+  }
+}
+
+@media (min-width: 1024px) {
+  .custom-map-grid {
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: 3fr 2fr;
+    grid-template-areas:
+      "list map"
+      "list detail";
+  }
+
+  .custom-map-grid__map > *,
+  .custom-map-grid__detail > *,
+  .custom-map-grid__list > * {
+    height: 100%;
+  }
+}
+
+/* CCTV page grid */
+.custom-cctv-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "video"
+    "list";
+}
+
+.custom-cctv-grid__video {
+  grid-area: video;
+}
+
+.custom-cctv-grid__list {
+  grid-area: list;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* overflow: hidden; */
+}
+
+@media (min-width: 1024px) {
+  .custom-cctv-grid {
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-areas: "list video";
+    align-items: start;
+  }
+
+  .custom-cctv-grid__list {
+    height: 100%;
+  }
+
+  .custom-cctv-grid__list > * {
+    height: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .custom-dashboard-grid {
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr auto;
+    grid-template-areas:
+      "working heoby"
+      "notification heoby"
+      "weather weather";
+  }
+}
+
+@media (min-width: 1024px) {
+  .custom-dashboard-grid {
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      "working map"
+      "notification map"
+      "heoby map"
+      "weather weather";
+    align-items: stretch;
+  }
+
+  .custom-dashboard-map {
+    display: block;
+  }
+
+  .custom-dashboard-heoby,
+  .custom-dashboard-map {
+    height: 100%;
+  }
+
+  .custom-dashboard-heoby > *,
+  .custom-dashboard-map > * {
+    height: 100%;
+  }
+
+  .heoby-list-responsive {
+    max-height: 400px;
+  }
+}
+
 /* ===== Utilities (v4: 그냥 CSS로 정의) ===== */
 
 /* 링크 가독성: 본문과 명확히 구분 */

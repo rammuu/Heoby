@@ -1,161 +1,147 @@
 import { useCctvStream } from "@/features/cctv";
+import { useHeobyList } from "@/features/heoby/hooks/useHeoby";
+import { useHeobyStore } from "@/features/heoby/store/heobyStore";
+import type { Heoby } from "@/features/heoby/type/domain/heoby.domain";
 import { Camera, Settings, Video, VideoOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BaseBox } from "../../shared/components/Box/BaseBox";
 import { StatsBar } from "../../shared/components/Box/StatsBar";
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
-
-const cctvList = [
-  {
-    id: 1,
-    name: "입구 CCTV",
-    location: "일번 마을 입구",
-    status: "온라인",
-    lastUpdate: "1분 전",
-  },
-  {
-    id: 2,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 3,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 4,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 5,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 6,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 7,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 8,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 9,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 21,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 22,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 23,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 24,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-  {
-    id: 25,
-    name: "중앙 CCTV",
-    location: "일번 마을 중앙",
-    status: "온라인",
-    lastUpdate: "방금 전",
-  },
-];
+import { Loading } from "../../shared/components/Loading/Loading";
 
 export function CctvPage() {
-  const [selectedCctv, setSelectedCctv] = useState(cctvList[0]);
+  const { isLoading } = useHeobyList();
+  const { heobyList } = useHeobyStore();
+  const [selectedHeoby, setSelectedHeoby] = useState<Heoby | null>(null);
   const [isPlaying] = useState(true);
 
   // WebRTC 훅 사용
   const { videoRef, connectionStatus, isConnected, isInitialized, switchCctv } =
     useCctvStream();
 
-  // CCTV 선택 변경 시 스트림 전환
+  // 허수아비 목록 합치기
+  const myHeobys = heobyList?.my ?? [];
+  const otherHeobys = heobyList?.other ?? [];
+  const allHeobys = [...myHeobys, ...otherHeobys];
+
+  // 초기 선택된 허수아비 설정
   useEffect(() => {
-    if (!isInitialized) {
+    if (allHeobys.length > 0 && !selectedHeoby) {
+      setSelectedHeoby(allHeobys[0]);
+    }
+  }, [allHeobys, selectedHeoby]);
+
+  // 허수아비 선택 변경 시 CCTV 스트림 전환
+  useEffect(() => {
+    if (!isInitialized || !selectedHeoby) {
       return;
     }
 
-    switchCctv(selectedCctv.id);
-  }, [isInitialized, selectedCctv.id, switchCctv]);
+    // TODO: Heoby 타입에 cctvId 추가 필요
+    // 임시로 heoby id를 cctvId로 사용
+    switchCctv(Number(selectedHeoby.uuid));
+  }, [isInitialized, selectedHeoby, switchCctv]);
 
   const statsItems = [
     {
       icon: Camera,
       label: "전체",
-      value: cctvList.length,
+      value: allHeobys.length,
       color: "gray" as const,
     },
     {
       icon: Video,
       label: "온라인",
-      value: cctvList.filter((c) => c.status === "온라인").length,
+      value: allHeobys.filter((h) => h.status.toLowerCase().includes("정상"))
+        .length,
       color: "green" as const,
     },
     {
       icon: VideoOff,
       label: "오프라인",
-      value: cctvList.filter((c) => c.status === "오프라인").length,
+      value: allHeobys.filter((h) => h.status.toLowerCase().includes("오류"))
+        .length,
       color: "red" as const,
     },
-    { icon: Settings, label: "점검 중", value: 0, color: "yellow" as const },
+    {
+      icon: Settings,
+      label: "경고",
+      value: allHeobys.filter((h) => h.status.toLowerCase().includes("경고"))
+        .length,
+      color: "yellow" as const,
+    },
   ];
+
+  if (isLoading) {
+    return (
+      <BaseLayout>
+        <div className="py-4 flex items-center justify-center min-h-[400px]">
+          <Loading />
+        </div>
+      </BaseLayout>
+    );
+  }
+
+  if (!selectedHeoby) {
+    return (
+      <BaseLayout>
+        <div className="py-4 flex items-center justify-center min-h-[400px]">
+          <p className="text-gray-500">등록된 허수아비가 없습니다.</p>
+        </div>
+      </BaseLayout>
+    );
+  }
 
   return (
     <BaseLayout>
-      <div className="flex flex-col gap-4 my-4">
-        {/* 통계 섹션 */}
+      <div className="py-4">
         <StatsBar items={statsItems} />
 
-        <div className="flex flex-col lg:flex-row gap-4">
-          <div className="lg:flex-1 min-w-0">
-            <BaseBox title={selectedCctv.name}>
+        <section className="custom-cctv-grid mt-4">
+          <div className="custom-cctv-grid__list">
+            <BaseBox
+              title="허수아비 목록"
+              className="h-full"
+              contentClassName="flex flex-col gap-3"
+              contentPadding={16}
+            >
+              {allHeobys.map((heoby) => (
+                <button
+                  key={heoby.uuid}
+                  onClick={() => setSelectedHeoby(heoby)}
+                  className={`w-full p-3 text-left border rounded-lg transition ${
+                    selectedHeoby.uuid === heoby.uuid
+                      ? "border-blue-500 bg-blue-50"
+                      : "border-gray-300 hover:bg-gray-50"
+                  }`}
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="font-medium text-sm">{heoby.name}</div>
+                      <div className="text-xs text-gray-600 mt-1">
+                        주인: {heoby.owner_name}
+                      </div>
+                    </div>
+                    <span
+                      className={`text-xs px-2 py-1 rounded-full ${
+                        heoby.status.toLowerCase().includes("정상")
+                          ? "bg-green-100 text-green-700"
+                          : heoby.status.toLowerCase().includes("경고")
+                          ? "bg-yellow-100 text-yellow-700"
+                          : "bg-red-100 text-red-700"
+                      }`}
+                    >
+                      {heoby.status}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </BaseBox>
+          </div>
+
+          <div className="custom-cctv-grid__video">
+            <BaseBox title={selectedHeoby.name} contentPadding={0}>
               <div className="relative w-full aspect-video bg-gray-900 rounded-lg overflow-hidden">
-                {/* 비디오 스트림 */}
                 <video
                   ref={videoRef}
                   autoPlay
@@ -164,7 +150,6 @@ export function CctvPage() {
                   className="w-full h-full object-cover"
                 />
 
-                {/* 스트림 없을 때 플레이스홀더 */}
                 {!isConnected && (
                   <div className="absolute inset-0 flex items-center justify-center bg-gray-900">
                     <div className="text-center text-gray-400">
@@ -174,7 +159,7 @@ export function CctvPage() {
                           ? "연결 중..."
                           : "CCTV 피드"}
                       </p>
-                      <p className="text-sm mt-2">{selectedCctv.location}</p>
+                      <p className="text-sm mt-2">주인: {selectedHeoby.owner_name}</p>
                       <p className="text-xs mt-1">
                         {connectionStatus === "failed" && "연결 실패"}
                         {connectionStatus === "disconnected" && "연결 대기 중"}
@@ -204,50 +189,7 @@ export function CctvPage() {
               </div>
             </BaseBox>
           </div>
-          {/* <div className="flex flex-col min-h-0 min-w-0 flex-[80px] md:flex-none md:w-[200px]"> */}
-          <div className="lg:w-[300px] min-w-0 flex flex-col min-h-0">
-            <BaseBox
-              title="CCTV 목록"
-              contentClassName="flex-1 flex-col items-stretch overflow-hidden"
-            >
-              {/* <div className="p-4 space-y-2 overflow-y-auto flex-1"> */}
-              <div className="flex-1 overflow-y-auto space-y-3 p-4  md:max-h-[20rem]">
-                {cctvList.map((cctv) => (
-                  <button
-                    key={cctv.id}
-                    onClick={() => setSelectedCctv(cctv)}
-                    className={`w-full p-3 text-left border rounded-lg transition ${
-                      selectedCctv.id === cctv.id
-                        ? "border-blue-500 bg-blue-50"
-                        : "border-gray-300 hover:bg-gray-50"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="font-medium text-sm">{cctv.name}</div>
-                        <div className="text-xs text-gray-600 mt-1">
-                          {cctv.location}
-                        </div>
-                      </div>
-                      <span
-                        className={`text-xs px-2 py-1 rounded-full ${
-                          cctv.status === "온라인"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-red-100 text-red-700"
-                        }`}
-                      >
-                        {cctv.status}
-                      </span>
-                    </div>
-                    <div className="text-xs text-gray-500 mt-2">
-                      {cctv.lastUpdate}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </BaseBox>
-          </div>
-        </div>
+        </section>
       </div>
     </BaseLayout>
   );

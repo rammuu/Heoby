@@ -248,11 +248,6 @@ export default function Map({ className }: MapProps) {
  
         </div>
       `);
-      //      <p style="margin: 5px 0 0 0; font-size: 11px; color: #666;">
-      //   온도: ${selectedHeoby.temperature}°C | 습도: ${selectedHeoby.humidity}%<br/>
-      //   배터리: ${selectedHeoby.battery}% | 상태: ${selectedHeoby.status}
-      // </p>
-      // infoRef.current.open(mapRef.current, latlng);
     }
 
     // 주소 검색
@@ -264,7 +259,7 @@ export default function Map({ className }: MapProps) {
       <div
         id="map"
         style={{ width: "100%", height: "100%" }}
-        className={`sh ${className ?? ""}`}
+        className={`sh ${className ?? ""} custom-surface-card`}
       />
 
       {/* 상단 주소 표시 */}
@@ -278,7 +273,7 @@ export default function Map({ className }: MapProps) {
             background: "white",
             padding: "12px 20px",
             borderRadius: "12px",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+            // boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
             zIndex: 100,
             minWidth: "250px",
             textAlign: "center",
