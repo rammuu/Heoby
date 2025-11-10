@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:heoby_mobile/core/constants/app_constants.dart';
 import 'package:heoby_mobile/features/notification/domain/entities/notification_entity.dart';
 import 'package:intl/intl.dart';
 
@@ -52,7 +54,7 @@ class NotificationListItem extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        // TODO: 상세 페이지로 이동
+        context.push(AppConstants.notificationDetailPath.path, extra: alert);
       },
       child: Container(
         padding: const EdgeInsets.all(16),

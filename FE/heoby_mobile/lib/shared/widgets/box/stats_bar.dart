@@ -80,7 +80,7 @@ class StatsBar extends StatelessWidget {
                   right: index < items.length - 1 ? BorderSide(color: AppColors.borderLight) : BorderSide.none,
                 ),
               ),
-              padding: AppSpacing.paddingMd,
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Row(
                 children: [
                   Container(

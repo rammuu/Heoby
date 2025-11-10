@@ -16,9 +16,13 @@ class DashboardPage extends ConsumerWidget {
       title: '허비',
       children: [
         AppSpacing.gapVerticalMd,
-        const WorkingSummary(),
-        AppSpacing.gapVerticalLg,
-        const NotificationSummary(),
+        Row(
+          children: [
+            Expanded(child: WorkingSummary()),
+            const SizedBox(width: 12),
+            Expanded(child: const NotificationSummary()),
+          ],
+        ),
         AppSpacing.gapVerticalLg,
         const WeatherTable(),
         AppSpacing.gapVerticalLg,

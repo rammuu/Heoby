@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:heoby_mobile/core/theme/theme.dart';
+import 'package:heoby_mobile/features/notification/domain/entities/notification_entity.dart';
 import 'package:heoby_mobile/features/notification/presentation/providers/notification_providers.dart';
 import 'package:heoby_mobile/shared/widgets/box/base_box.dart';
+import 'package:intl/intl.dart';
 
 class NotificationSummary extends ConsumerWidget {
   const NotificationSummary({super.key});
@@ -11,75 +14,179 @@ class NotificationSummary extends ConsumerWidget {
     final notificationAsync = ref.watch(notificationListProvider);
 
     return notificationAsync.when(
-      data: (notification) {
-        final summary = notification.summary;
+      data: (notification) => _NotificationSummaryView(notification: notification),
+      loading: () => const _NotificationSummarySkeleton(),
+      error: (error, stack) => const _NotificationSummaryError(),
+    );
+  }
+}
 
-        return BaseBox(
-          title: '알림',
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
+class _NotificationSummaryView extends StatelessWidget {
+  const _NotificationSummaryView({required this.notification});
+
+  final NotificationEntity notification;
+
+  @override
+  Widget build(BuildContext context) {
+    final summary = notification.summary;
+    final latestAlert = notification.alerts.isNotEmpty ? notification.alerts.first : null;
+    final unreadText = summary.totalUnread > 0 ? '읽지 않은 알림 ${summary.totalUnread}건' : '모든 알림을 확인했어요';
+
+    return AspectRatio(
+      aspectRatio: 1,
+      child: BaseBox(
+        title: '최근 알림',
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
                 Expanded(
-                  child: AlertCard(
-                    label: "긴급",
+                  child: NotificationSummaryChip(
+                    label: '긴급',
                     count: summary.criticalUnread,
                     accent: AlertAccent.red,
-                    subtitle: "",
-                    icon: const Text("🔴"),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: AlertCard(
-                    label: "주의",
+                  child: NotificationSummaryChip(
+                    label: '주의',
                     count: summary.warningUnread,
                     accent: AlertAccent.amber,
-                    subtitle: "",
-                    icon: const Text("🟡"),
                   ),
                 ),
               ],
             ),
-          ),
-        );
-      },
-      loading: () => BaseBox(
-        title: '알림',
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: AlertCard(
-                  label: "긴급",
-                  count: 0,
-                  accent: AlertAccent.red,
-                  subtitle: "",
-                  icon: const Text("🔴"),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: AlertCard(
-                  label: "주의",
-                  count: 0,
-                  accent: AlertAccent.amber,
-                  subtitle: "",
-                  icon: const Text("🟡"),
-                ),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
-      error: (error, stack) => BaseBox(
-        title: '알림',
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: Text('알림을 불러오는데 실패했습니다', style: TextStyle(color: Colors.grey.shade600)),
-          ),
+    );
+  }
+}
+
+class NotificationSummaryChip extends StatelessWidget {
+  const NotificationSummaryChip({
+    super.key,
+    required this.label,
+    required this.count,
+    required this.accent,
+  });
+
+  final String label;
+  final int count;
+  final AlertAccent accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = _alertPalette(accent);
+    final bool isZero = count == 0;
+
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: isZero ? 0.5 : 1,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: palette.bg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: palette.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                // Container(
+                //   width: 32,
+                //   height: 32,
+                //   decoration: BoxDecoration(color: palette.iconBg, shape: BoxShape.circle),
+                //   alignment: Alignment.center,
+                //   child: Text(accent == AlertAccent.red ? '🔴' : '🟡'),
+                // ),
+                // const SizedBox(width: 12),
+                Text(
+                  label,
+                  style: AppTypography.labelLarge.copyWith(
+                    fontWeight: AppTypography.fontWeightSemiBold,
+                    color: palette.text,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '$count건',
+              style: AppTypography.headlineSmall.copyWith(
+                fontWeight: FontWeight.w700,
+                color: palette.text,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NotificationSummarySkeleton extends StatelessWidget {
+  const _NotificationSummarySkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: BaseBox(
+        title: '최근 알림',
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 20,
+              width: 120,
+              decoration: BoxDecoration(
+                color: AppColors.borderLight,
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.borderLight.withOpacity(0.5),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NotificationSummaryError extends StatelessWidget {
+  const _NotificationSummaryError();
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: BaseBox(
+        title: '최근 알림',
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline, color: AppColors.danger, size: 32),
+            const SizedBox(height: 12),
+            Text(
+              '알림을 불러오지 못했어요',
+              style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
         ),
       ),
     );
@@ -88,117 +195,40 @@ class NotificationSummary extends ConsumerWidget {
 
 enum AlertAccent { red, amber }
 
-class AlertCard extends StatelessWidget {
-  const AlertCard({
-    super.key,
-    required this.label,
-    required this.count,
-    required this.accent,
-    required this.subtitle,
-    required this.icon,
-  });
-
-  final String label;
-  final int count;
-  final AlertAccent accent;
-  final String subtitle;
-  final Widget icon;
-
-  bool get has => count > 0;
-
-  // Tailwind 톤 매핑
-  ({Color bg, Color border}) _tone() {
-    if (has) {
-      switch (accent) {
-        case AlertAccent.red:
-          return (bg: const Color(0xFFFFF1F2), border: const Color(0xFFFECACA));
-        case AlertAccent.amber:
-          return (bg: const Color(0xFFFFFBEB), border: const Color(0xFFFDE68A));
-      }
-    }
-    return (bg: const Color(0xFFF9FAFB), border: const Color(0xFFE5E7EB));
+({Color bg, Color border, Color iconBg, Color badgeBg, Color text}) _alertPalette(AlertAccent accent) {
+  switch (accent) {
+    case AlertAccent.red:
+      return (
+        bg: const Color(0xFFFFF5F5),
+        border: const Color(0xFFFECACA),
+        iconBg: const Color(0xFFFFE4E6),
+        badgeBg: const Color(0xFFFFE4E6),
+        text: const Color(0xFFB91C1C),
+      );
+    case AlertAccent.amber:
+      return (
+        bg: const Color(0xFFFFFBEB),
+        border: const Color(0xFFFDE68A),
+        iconBg: const Color(0xFFFFF3C7),
+        badgeBg: const Color(0xFFFFF3C7),
+        text: const Color(0xFFB45309),
+      );
   }
+}
 
-  ({Color bg, Color fg}) _chip() {
-    if (has) {
-      switch (accent) {
-        case AlertAccent.red:
-          return (bg: const Color(0xFFFEE2E2), fg: const Color(0xFFB91C1C));
-        case AlertAccent.amber:
-          return (bg: const Color(0xFFFEF3C7), fg: const Color(0xFFB45309));
-      }
-    }
-    return (bg: const Color(0xFFF3F4F6), fg: const Color(0xFF6B7280));
+AlertAccent _accentFromLevel(String level) {
+  final normalized = level.toLowerCase();
+  if (normalized == 'critical' || normalized == 'emergency') {
+    return AlertAccent.red;
   }
+  return AlertAccent.amber;
+}
 
-  Color _dot() {
-    if (!has) return const Color(0xFFD1D5DB);
-    switch (accent) {
-      case AlertAccent.red:
-        return const Color(0xFFEF4444);
-      case AlertAccent.amber:
-        return const Color(0xFFF59E0B);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tone = _tone();
-    final chip = _chip();
-
-    return Opacity(
-      opacity: has ? 1.0 : 0.7,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: tone.bg,
-          border: Border.all(color: tone.border),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 왼쪽 섹션
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    icon,
-                    const SizedBox(width: 8),
-                    Text(
-                      label,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: Color(0xFF111827)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(subtitle, style: const TextStyle(fontSize: 13, color: Color(0xFF4B5563))),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(color: chip.bg, borderRadius: BorderRadius.circular(999)),
-                      child: Text(
-                        '$count건',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: chip.fg),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      height: 8,
-                      width: 8,
-                      decoration: BoxDecoration(color: _dot(), shape: BoxShape.circle),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
+String _formatTimestamp(String timestamp) {
+  try {
+    final date = DateTime.parse(timestamp).toLocal();
+    return DateFormat('M월 d일 HH:mm').format(date);
+  } catch (_) {
+    return timestamp;
   }
 }

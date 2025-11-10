@@ -20,6 +20,7 @@ class AppConstants {
   static const AppPath cctvPath = AppPath(path: '/cctv', name: 'cctv');
   static const AppPath profilePath = AppPath(path: '/profile', name: 'profile');
   static const AppPath notificationPath = AppPath(path: '/notification', name: 'notification');
+  static const AppPath notificationDetailPath = AppPath(path: '/notification/detail', name: 'notificationDetail');
 }
 
 class AppPath {

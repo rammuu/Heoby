@@ -63,6 +63,7 @@ class _CctvPageState extends State<CctvPage> {
         // CCTV 피드 화면
         BaseBox(
           title: selectedCctv.name,
+          padding: EdgeInsets.all(0),
           child: Column(
             children: [
               // 비디오 피드
@@ -71,7 +72,10 @@ class _CctvPageState extends State<CctvPage> {
                 child: Container(
                   decoration: BoxDecoration(
                     color: const Color(0xFF1F1F1F),
-                    borderRadius: AppSpacing.borderRadiusMd,
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(AppSpacing.md),
+                      bottomRight: Radius.circular(AppSpacing.md),
+                    ),
                   ),
                   child: Stack(
                     children: [
@@ -156,6 +160,7 @@ class _CctvPageState extends State<CctvPage> {
         // CCTV 목록
         BaseBox(
           title: 'CCTV 목록',
+          padding: EdgeInsetsGeometry.all(0),
           child: SizedBox(
             height: MediaQuery.of(context).size.height * 0.4,
             child: ListView.separated(
