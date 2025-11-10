@@ -5,14 +5,22 @@
 2. `conda create -n scarecrow python=3.10 && conda activate scarecrow`.
 3. `pip install -e "."` (and `pip install -e ".[dev]"` for tooling).
 4. Mount/copy AI-Hub datasets so paths referenced in README exist.
-5. Run the CLI commands in README (clip builder ¡æ train_tcn ¡æ infer ¡æ evaluate).
+5. Run the CLI commands in README (clip builder -> train_tcn -> infer -> evaluate).
 
 ## Falldown quick commands
 - Build clips (training outside):
-  `python -m src.data167.build_clips --video-root "/path/to/1.Training/¿øÃµµ¥ÀÌÅÍ/µ¿¿µ»ó/Abnormal_Behavior_Falldown/outside" --video-json-root "/path/to/1.Training/¶óº§¸µµ¥ÀÌÅÍ/µ¿¿µ»ó/Abnormal_Behavior_Falldown_0917_add/outside" --out data/falldown_clips/train_outside --clip-lens 32 64 --stride 16 --save-npy`
+  ```bash
+  python -m src.data167.build_clips     --video-root "/path/to/1.Training/ì›ì²œë°ì´í„°/ë™ì˜ìƒ/Abnormal_Behavior_Falldown/outside"     --video-json-root "/path/to/1.Training/ë¼ë²¨ë§ë°ì´í„°/ë™ì˜ìƒ/Abnormal_Behavior_Falldown_0917_add/outside"     --out data/falldown_clips/train_outside     --clip-lens 32 64 --stride 16 --save-npy
+  ```
 - Train TCN:
-  `python -m src.training.train_tcn --index data/falldown_clips/train_outside/index.csv --output runs/tcn --epochs 20 --device cuda`
+  ```bash
+  python -m src.training.train_tcn     --index data/falldown_clips/train_outside/index.csv     --output runs/tcn     --epochs 20     --device cuda
+  ```
 - Offline inference:
-  `python -m src.infer.offline_video --video sample.mp4 --cls-checkpoint runs/tcn/<run>/best.pt --out runs/events.json`
+  ```bash
+  python -m src.infer.offline_video     --video sample.mp4     --cls-checkpoint runs/tcn/<run>/best.pt     --out runs/events.json
+  ```
 - Evaluate:
-  `python -m src.training.evaluate_events --gt gt_events.json --pred runs/events.json --run-id demo --tracker botsort`
+  ```bash
+  python -m src.training.evaluate_events     --gt gt_events.json     --pred runs/events.json     --run-id demo     --tracker botsort
+  ```

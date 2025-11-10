@@ -106,23 +106,51 @@ tests/                # pytest 스위트
 
 ## Falldown TCN Pipeline
 
+0. **Manifest 생성 (선택 권장)**
+   ```bash
+   python -m src.preprocess.create_manifest \
+     --raw-root /home/j-k13e106/S13P31E106/data/111.시니어_이상행동_모니터링_데이터 \
+     --output /home/j-k13e106/S13P31E106/data/processed/falldown/manifest.parquet \
+     --include-images
+
+   python -m src.preprocess.verify_manifest \
+     --manifest /home/j-k13e106/S13P31E106/data/processed/falldown/manifest.parquet
+   ```
+   > `create_manifest`는 원천/라벨 폴더를 스캔해 `split, media_type, path, frame_idx, label, bbox` 등을 담은 Parquet을 생성합니다.  
+   > `--include-images` 플래그를 주면 이미지 기반 라벨(`이미지_*`)도 함께 병합할 수 있습니다.
+
 1. **클립 생성**
-`ash
-python -m src.data167.build_clips --video-root /path/to/1.Training/원천데이터/동영상/Abnormal_Behavior_Falldown/outside --video-json-root /path/to/1.Training/라벨링데이터/동영상/Abnormal_Behavior_Falldown_0917_add/outside --out data/falldown_clips/train_outside --clip-lens 32 64 --stride 16 --save-npy
-`
+   ```bash
+   python -m src.data167.build_clips \
+     --video-root /path/to/1.Training/원천데이터/동영상/Abnormal_Behavior_Falldown/outside \
+     --video-json-root /path/to/1.Training/라벨링데이터/동영상/Abnormal_Behavior_Falldown_0917_add/outside \
+     --out data/falldown_clips/train_outside \
+     --clip-lens 32 64 --stride 16 --save-npy
+   ```
 > --video-root와 --video-json-root에는 실제 압축 해제 경로를 넣어야 합니다.
 
 2. **Temporal CNN 학습**
-`ash
-python -m src.training.train_tcn --index data/falldown_clips/train_outside/index.csv --output runs/tcn --epochs 20 --device cuda
-`
+   ```bash
+   python -m src.training.train_tcn \
+     --index data/falldown_clips/train_outside/index.csv \
+     --output runs/tcn \
+     --epochs 20 \
+     --device cuda
+   ```
 
 3. **오프라인 추론**
-`ash
-python -m src.infer.offline_video --video path/to/video.mp4 --cls-checkpoint runs/tcn/<run>/best.pt --out runs/events.json
-`
+   ```bash
+   python -m src.infer.offline_video \
+     --video path/to/video.mp4 \
+     --cls-checkpoint runs/tcn/<run>/best.pt \
+     --out runs/events.json
+   ```
 
 4. **평가 기록**
-`ash
-python -m src.training.evaluate_events --gt path/to/gt_events.json --pred runs/events.json --run-id demo --tracker botsort
-`
+   ```bash
+   python -m src.training.evaluate_events \
+     --gt path/to/gt_events.json \
+     --pred runs/events.json \
+     --run-id demo \
+     --tracker botsort
+   ```
