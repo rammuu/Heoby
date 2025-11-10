@@ -30,4 +30,7 @@ public interface ScarecrowRepository extends JpaRepository<Scarecrow, String> {
     List<Scarecrow> findVillageScarecrows(@Param("villageId") Long villageId);
 
     List<Scarecrow> findByCrowUuidIn(List<String> crowUuids);
+
+    // LeaderDashboardService에서 사용할 메서드
+    List<Scarecrow> findByUser_UserUuidIn(List<String> userUuids);
 }

@@ -99,6 +99,19 @@ public class DashboardService {
     );
   }
 
+  @Transactional
+  public void alarmRead(String alertUuid, String userUuid) {
+    Alert alert = alertRepository.findById(alertUuid)
+        .orElseThrow(() -> new IllegalArgumentException("Alert not found: " + alertUuid));
+
+    if (!alert.getReceiver().getUserUuid().equals(userUuid)) {
+      throw new org.springframework.security.access.AccessDeniedException("Forbidden alert access: " + alertUuid);
+    }
+
+    alert.setIsRead(true);
+    alertRepository.save(alert);
+  }
+
   @Transactional(readOnly = true)
   public ScarecrowListResponse getScarecrows(String userUuid) {
     List<Scarecrow> myScarecrows = scarecrowRepository.findMyScarecrows(userUuid);
