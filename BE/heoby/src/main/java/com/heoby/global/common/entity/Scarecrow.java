@@ -56,7 +56,7 @@ public class Scarecrow {
     private ComponentStatus thermalSensorStatus;
 
     @Enumerated(EnumType.STRING)
-    private ComponentStatus pirSensorStatus;
+    private ComponentStatus thermohygrometerSensorStatus;
 
     @Enumerated(EnumType.STRING)
     private ComponentStatus speakerStatus;

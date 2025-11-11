@@ -235,7 +235,7 @@ public class LeaderDashboardService {
   private String resolveStatus(Scarecrow s) {
     ComponentStatus[] components = {
         s.getCameraStatus(), s.getThermalSensorStatus(),
-        s.getPirSensorStatus(), s.getSpeakerStatus(), s.getLightStatus()
+        s.getThermohygrometerSensorStatus(), s.getSpeakerStatus(), s.getLightStatus()
     };
     boolean hasError = false;
     boolean hasDisconnected = false;

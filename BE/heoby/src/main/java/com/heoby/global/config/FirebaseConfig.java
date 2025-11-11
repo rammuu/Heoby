@@ -6,11 +6,6 @@ import com.google.firebase.FirebaseOptions;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.util.StringUtils;
-
-import java.io.ByteArrayInputStream;
-import java.io.FileInputStream;
-import java.util.List;
 
 @Configuration
 public class FirebaseConfig {
@@ -18,27 +13,40 @@ public class FirebaseConfig {
   @Value("${GOOGLE_APPLICATION_CREDENTIALS:}")
   private String googleCredPath;
 
+  private final org.springframework.core.io.ResourceLoader loader;
+
+  public FirebaseConfig(org.springframework.core.io.ResourceLoader loader) {
+    this.loader = loader;
+  }
+
   @PostConstruct
   public void init() throws Exception {
-    if (!FirebaseApp.getApps().isEmpty()) return;
-
-    GoogleCredentials creds;
-
-    if (StringUtils.hasText(googleCredPath)) {
-      try (var in = new FileInputStream(googleCredPath)) {
-        creds = GoogleCredentials.fromStream(in)
-            .createScoped(List.of("https://www.googleapis.com/auth/firebase.messaging"));
-      }
-    } else {
-      // 마지막 안전장치: OS 환경변수/ADC 시도(없으면 예외)
-      creds = GoogleCredentials.getApplicationDefault()
-          .createScoped(List.of("https://www.googleapis.com/auth/firebase.messaging"));
+    // 이전 인스턴스 제거(캐시 청소)
+    if (!FirebaseApp.getApps().isEmpty()) {
+      FirebaseApp.getApps().forEach(FirebaseApp::delete);
+      System.out.println("♻️ FirebaseApp cleared");
     }
 
-    FirebaseOptions options = FirebaseOptions.builder()
-        .setCredentials(creds)
-        .build();
+    if (!org.springframework.util.StringUtils.hasText(googleCredPath)) {
+      throw new IllegalStateException(
+          "GOOGLE_APPLICATION_CREDENTIALS is empty. Set it in .env or OS env to the *correct* key path.");
+    }
 
-    FirebaseApp.initializeApp(options);
+    // classpath:/file: 모두 지원
+    String loc = (googleCredPath.startsWith("classpath:") || googleCredPath.startsWith("file:"))
+        ? googleCredPath : "file:" + googleCredPath;
+
+    var res = loader.getResource(loc);
+    if (!res.exists()) {
+      throw new java.io.FileNotFoundException("Firebase key not found at: " + loc);
+    }
+
+    var scopes = java.util.List.of("https://www.googleapis.com/auth/firebase.messaging");
+    try (var in = res.getInputStream()) {
+      var creds = GoogleCredentials.fromStream(in).createScoped(scopes);
+      var options = FirebaseOptions.builder().setCredentials(creds).build();
+      FirebaseApp.initializeApp(options);
+      System.out.println("✅ Firebase initialized with: " + loc);
+    }
   }
 }

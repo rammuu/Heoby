@@ -58,7 +58,7 @@ public class DashboardController {
     }
 
     @Operation(summary = "알림 읽음 처리", description = "특정 알림을 읽음 상태로 변경합니다.")
-    @PatchMapping("/alarms/{alertUuid}")
+    @PutMapping("/alarms/{alertUuid}")
     public ResponseEntity<Void> alarmRead(@PathVariable String alertUuid, Authentication auth) {
         String userUuid = auth.getName();
         dashboardService.alarmRead(alertUuid, userUuid);
