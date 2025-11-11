@@ -1,31 +1,31 @@
+import { useUserStore } from "@/features/auth/store/userStore";
 import { useHeobyStore } from "@/features/heoby/store/heobyStore";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { getHeobyList } from "../api/heobyApi";
+import { HeobyApi } from "../api/heobyApi";
 import { HeobyListMapper, type HeobyListDto } from "../type/dto/heoby.dto";
 
 export const HEOBY_KEYS = {
   type: ["heoby"] as const,
-  list: () => [...HEOBY_KEYS.type, "list"] as const,
-};
+  list: (role: string) => [...HEOBY_KEYS.type, "list", role] as const,
+} as const;
 
 export const useHeobyList = () => {
+  const role = useUserStore((state) => state.role);
   const setHeobyList = useHeobyStore((state) => state.setHeobyList);
 
   const query = useQuery<HeobyListDto, Error>({
-    queryKey: HEOBY_KEYS.list(),
-    queryFn: getHeobyList,
+    queryKey: role ? HEOBY_KEYS.list(role) : ["heoby", "list"],
+    queryFn: () => HeobyApi.getList(role!),
+    enabled: !!role,
   });
 
   useEffect(() => {
-    if (query.isSuccess && query.data) {
-      console.log("📦 Heoby API response:", query.data);
-      const mappedData = HeobyListMapper.formDto(query.data);
-      console.log("🔄 Mapped heoby data:", mappedData);
-      setHeobyList(mappedData);
-      console.log("✅ Heoby list set to store");
-    }
-  }, [query.isSuccess, query.data, setHeobyList]);
+    if (!query.data) return;
+
+    const mappedData = HeobyListMapper.formDto(query.data);
+    setHeobyList(mappedData);
+  }, [query.data, setHeobyList]);
 
   return query;
 };
@@ -37,7 +37,10 @@ export const useAutoSelectHeoby = () => {
 
   useEffect(() => {
     if (!heobyList || selectedHeoby) return;
-    const first = heobyList.my[0] ?? heobyList.other[0];
-    if (first) setSelectedHeoby(first);
+
+    const firstHeoby = heobyList.my[0] ?? heobyList.other[0];
+    if (firstHeoby) {
+      setSelectedHeoby(firstHeoby);
+    }
   }, [heobyList, selectedHeoby, setSelectedHeoby]);
 };

@@ -1,17 +1,16 @@
 export const USER_ROLE = {
-  USER: "USER",
-  LEADER: "LEADER",
-  ADMIN: "ADMIN",
+  USER: "주민",
+  LEADER: "이장",
 } as const;
 
-export type UserRole = (typeof USER_ROLE)[keyof typeof USER_ROLE];
+export type USERROLE = keyof typeof USER_ROLE;
 
 export interface UserState {
   userUuid: string | null;
   villageId: number | null;
   username: string | null;
   email: string | null;
-  role: UserRole | null;
+  role: USERROLE | null;
 }
 
 interface UserActions {

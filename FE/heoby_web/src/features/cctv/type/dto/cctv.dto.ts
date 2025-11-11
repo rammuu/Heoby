@@ -17,6 +17,9 @@ export interface CctvDetailResDto extends CctvListItemDto {
   streamUrl?: string;
 }
 
+export interface TotalWorkersDto {
+  workers: number;
+}
 export const assertCctvListResDto = typia.createAssert<CctvListResDto>();
 export const assertCctvDetailResDto = typia.createAssert<CctvDetailResDto>();
 

@@ -1,17 +1,11 @@
+import type { USERROLE } from "@/features/auth/type/domain/user.domain";
 import ApiClient, { ENDPOINTS } from "@/shared/api/rest";
-import { getMockWeather } from "@/shared/mock/data/weather.mock";
-import { withMockFallback } from "@/shared/mock/fallback";
 import { WeatherMapper, type WeatherDto } from "../type/dto/weatherDto";
 
 export const getWeatherByCrowId = async (
+  role: USERROLE,
   crowId: string
 ): Promise<WeatherDto> => {
-  return withMockFallback<WeatherDto>({
-    label: "getWeatherByCrowId",
-    action: async () => {
-      const { data } = await ApiClient.get(ENDPOINTS.WEATHER.FORECAST(crowId));
-      return WeatherMapper.assertRes(data);
-    },
-    fallback: () => getMockWeather(crowId),
-  });
+  const { data } = await ApiClient.get(ENDPOINTS.WEATHER[role](crowId));
+  return WeatherMapper.assertRes(data);
 };

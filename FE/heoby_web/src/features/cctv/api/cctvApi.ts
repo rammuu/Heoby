@@ -1,25 +1,10 @@
+import type { USERROLE } from "@/features/auth/type/domain/user.domain";
 import ApiClient, { ENDPOINTS } from "@/shared/api/rest";
-import { getMockTotalWorkers } from "@/shared/mock/data/cctv.mock";
-import { withMockFallback } from "@/shared/mock/fallback";
-
-interface TotalWorkersResponse {
-  workers: number;
-}
+import type { TotalWorkersDto } from "../type/dto/cctv.dto";
 
 export const CctvApi = {
-  /**
-   * 작업자 총원 조회
-   */
-  async getTotalWorkers(): Promise<number> {
-    return withMockFallback<number>({
-      label: "getTotalWorkers",
-      action: async () => {
-        const { data } = await ApiClient.get<TotalWorkersResponse>(
-          ENDPOINTS.CCTV.WORKERS
-        );
-        return data.workers;
-      },
-      fallback: () => getMockTotalWorkers(),
-    });
+  async getTotalWorkers(role: USERROLE): Promise<TotalWorkersDto> {
+    const { data } = await ApiClient.get(ENDPOINTS.CCTV[role]);
+    return data;
   },
 };

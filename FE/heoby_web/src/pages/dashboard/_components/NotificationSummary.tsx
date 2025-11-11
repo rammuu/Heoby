@@ -10,13 +10,13 @@ export function NotificationSummary() {
     emergency > 0
       ? { label: "긴급", count: emergency, tone: "critical" as const }
       : warning > 0
-        ? { label: "주의", count: warning, tone: "warning" as const }
-        : null;
+      ? { label: "주의", count: warning, tone: "warning" as const }
+      : null;
 
   return (
     <BaseBox
       title="최근 알림"
-      className="h-full w-full md:max-w-none lg:max-w-[320px]"
+      className="h-full w-full md:max-w-none lg:max-w-[320px] cursor-pointer"
       contentClassName="items-center justify-center"
       contentPadding={20}
     >

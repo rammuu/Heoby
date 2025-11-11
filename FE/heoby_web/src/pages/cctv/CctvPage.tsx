@@ -3,10 +3,11 @@ import { useHeobyList } from "@/features/heoby/hooks/useHeoby";
 import { useHeobyStore } from "@/features/heoby/store/heobyStore";
 import type { Heoby } from "@/features/heoby/type/domain/heoby.domain";
 import { Camera, Settings, Video, VideoOff } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BaseBox } from "../../shared/components/Box/BaseBox";
 import { StatsBar } from "../../shared/components/Box/StatsBar";
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
+import "../../styles/pages/cctv.css";
 import { Loading } from "../../shared/components/Loading/Loading";
 
 export function CctvPage() {
@@ -20,9 +21,11 @@ export function CctvPage() {
     useCctvStream();
 
   // 허수아비 목록 합치기
-  const myHeobys = heobyList?.my ?? [];
-  const otherHeobys = heobyList?.other ?? [];
-  const allHeobys = [...myHeobys, ...otherHeobys];
+  const allHeobys = useMemo(() => {
+    const myHeobys = heobyList?.my ?? [];
+    const otherHeobys = heobyList?.other ?? [];
+    return [...myHeobys, ...otherHeobys];
+  }, [heobyList]);
 
   // 초기 선택된 허수아비 설정
   useEffect(() => {

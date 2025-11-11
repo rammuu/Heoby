@@ -223,7 +223,7 @@ function HeobyCard({
     <button
       type="button"
       onClick={onClick}
-      className={`w-full rounded-2xl border border-gray-100 px-4 py-3 text-left shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${
+      className={`cursor-pointer w-full rounded-2xl border border-gray-100 px-4 py-3 text-left shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${
         isSelected ? "bg-blue-50" : "bg-white"
       }`}
     >

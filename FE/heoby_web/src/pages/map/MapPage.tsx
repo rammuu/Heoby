@@ -1,4 +1,5 @@
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
+import "../../styles/pages/map.css";
 import { HeobyTable } from "../dashboard/_components/HeobyTable";
 import { HeobyDetail } from "./_components/HeobyDetail";
 import Map from "./_components/Map";

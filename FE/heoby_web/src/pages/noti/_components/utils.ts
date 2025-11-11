@@ -4,12 +4,12 @@ type LevelStyle = {
 
 const LEVEL_STYLES: Record<string, LevelStyle> = {
   긴급: {
-    badge: "border-red-200 bg-red-50 text-red-600",
+    badge: "border-red-200 bg-red-300 text-red-600",
   },
   주의: {
-    badge: "border-amber-200 bg-amber-50 text-amber-600",
+    badge: "border-amber-200 bg-amber-300 text-amber-600",
   },
-  정상: {
+  정보: {
     badge: "border-emerald-200 bg-emerald-50 text-emerald-600",
   },
   default: {
@@ -26,20 +26,20 @@ export function getTypeIcon(type: string) {
     return "🔔";
   }
 
-  if (type.includes("침입") || type.includes("외부")) {
+  if (type.includes("침입") || type.includes("경보")) {
     return "🚨";
   }
 
   if (type.includes("고장") || type.includes("오류") || type.includes("장애")) {
-    return "⚠️";
+    return "🛠️";
   }
 
   if (type.includes("화재") || type.includes("연기") || type.includes("온도")) {
     return "🔥";
   }
 
-  if (type.includes("위생") || type.includes("청결")) {
-    return "🧼";
+  if (type.includes("동물") || type.includes("조류")) {
+    return "🦉";
   }
 
   return "🔔";

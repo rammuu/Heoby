@@ -1,1 +1,1 @@
-export const getMockTotalWorkers = () => 7;
+// export const getMockTotalWorkers = () => 7;
