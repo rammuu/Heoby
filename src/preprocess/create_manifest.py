@@ -68,6 +68,12 @@ def parse_args() -> argparse.Namespace:
         default=["1.Training", "2.Validation"],
         help="Split folders (under 01.데이터) to process.",
     )
+    parser.add_argument(
+        "--log-level",
+        type=str,
+        default="INFO",
+        help="Logging level (DEBUG, INFO, WARNING, ...).",
+    )
     return parser.parse_args()
 
 
@@ -411,10 +417,10 @@ def build_manifest(args: argparse.Namespace) -> List[ManifestRow]:
             LOGGER.warning("Video roots not found for %s", split_dir)
 
         if args.include_images:
-            for data_root, label_root in collect_image_pairs(split_dir):
+            for image_data_root, label_root in collect_image_pairs(split_dir):
                 LOGGER.info("Scanning frame annotations under %s", label_root)
                 for json_path in label_root.rglob("*.json"):
-                    image_path = infer_image_path(data_root, label_root, json_path)
+                    image_path = infer_image_path(image_data_root, label_root, json_path)
                     if image_path is None:
                         LOGGER.debug("Missing paired image for %s", json_path)
                         continue
@@ -445,7 +451,8 @@ def write_manifest(rows: List[ManifestRow], output_path: Path) -> Path:
 
 def main() -> None:
     args = parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    log_level = getattr(logging, args.log_level.upper(), logging.INFO)
+    logging.basicConfig(level=log_level, format="%(levelname)s %(message)s")
     rows = build_manifest(args)
     out_path = write_manifest(rows, args.output)
     LOGGER.info("Manifest saved to %s (%d rows)", out_path, len(rows))
