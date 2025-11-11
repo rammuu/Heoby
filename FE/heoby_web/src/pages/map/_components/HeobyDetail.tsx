@@ -1,41 +1,82 @@
 import { useHeobyStore } from "@/features/heoby/store/heobyStore";
 import { BaseBox } from "@/shared/components/Box/BaseBox";
+import {
+  Battery,
+  Copy,
+  Droplets,
+  Home,
+  IdCard,
+  MapPin,
+  RefreshCw,
+  Thermometer,
+  User,
+} from "lucide-react";
 
 /* ───────────────── components ───────────────── */
 
-function Badge({
-  intent,
-  children,
-}: {
-  intent: "green" | "amber" | "red";
-  children: React.ReactNode;
-}) {
-  const tone = {
-    green: "bg-green-50 text-green-700 border-green-200",
-    amber: "bg-amber-50 text-amber-700 border-amber-200",
-    red: "bg-red-50 text-red-700 border-red-200",
-  }[intent];
-  const dot = {
-    green: "bg-green-500",
-    amber: "bg-amber-500",
-    red: "bg-red-500",
-  }[intent];
+interface InfoCardProps {
+  icon: React.ReactNode;
+  label: string;
+  value: React.ReactNode;
+  className?: string;
+  action?: React.ReactNode;
+}
 
+function InfoCard({ icon, label, value, className, action }: InfoCardProps) {
   return (
-    <span
-      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium ${tone}`}
+    <div
+      className={` rounded-2xl bg-[#F9F8F6] border border-[#EFEEEA] px-3 py-3 shadow ${
+        className || ""
+      }`}
     >
-      <span className={`h-2 w-2 rounded-full ${dot}`} />
-      {children}
-    </span>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm">
+              {icon}
+            </div>
+            <div className="text-md text-black">{label}</div>
+          </div>
+          {action}
+        </div>
+        <div>
+          <div className="font-semibold text-black text-md">{value}</div>
+        </div>
+      </div>
+    </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: React.ReactNode }) {
+interface InfoCardHorizontalProps {
+  icon: React.ReactNode;
+  label: string;
+  value: React.ReactNode;
+  className?: string;
+}
+
+function InfoCardHorizontal({
+  icon,
+  label,
+  value,
+  className,
+}: InfoCardHorizontalProps) {
   return (
-    <div className="rounded-xl bg-gray-50 px-3 py-2">
-      <dt className="text-[11px] text-gray-500">{label}</dt>
-      <dd className="mt-0.5 font-medium text-gray-900">{value}</dd>
+    <div
+      className={`rounded-2xl bg-[#F9F8F6] border border-[#EFEEEA] px-3 py-3 shadow ${
+        className || ""
+      }`}
+    >
+      <div className="flex flex-col items-start gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm">
+            {icon}
+          </div>
+          <div className="text-md text-black">{label}</div>
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="font-semibold text-black text-md">{value}</div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -47,43 +88,19 @@ function Meter({ value, suffix = "%" }: { value: number; suffix?: string }) {
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <span className="text-[11px] text-gray-500">배터리</span>
+        <span className="text-xs text-gray-500">배터리</span>
         <span className="text-sm font-semibold text-gray-900">
           {pct}
           {suffix}
         </span>
       </div>
-      <div className="mt-1 h-2 w-full rounded-full bg-gray-200">
+      <div className="mt-1.5 h-2 w-full rounded-full bg-gray-200">
         <div
-          className={`h-2 rounded-full ${color}`}
+          className={`h-2 rounded-full transition-all ${color}`}
           style={{ width: `${pct}%` }}
         />
       </div>
     </div>
-  );
-}
-
-function Chip({
-  label,
-  active,
-  icon,
-}: {
-  label: string;
-  active: boolean;
-  icon: string;
-}) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium
-      ${
-        active
-          ? "border-green-200 bg-green-50 text-green-700"
-          : "border-gray-200 bg-gray-50 text-gray-400"
-      }`}
-    >
-      <span className="text-sm leading-none">{icon}</span>
-      {label} {active ? "ON" : "OFF"}
-    </span>
   );
 }
 
@@ -102,81 +119,117 @@ export function HeobyDetail() {
     );
   }
 
-  const statusIntent =
-    status === "NORMAL" ? "green" : status === "WARNING" ? "amber" : "red";
+  const handleCopy = (text: string) => {
+    navigator.clipboard.writeText(text);
+  };
 
   return (
-    <BaseBox title="허비 상세 정보">
-      <div className="p-5 space-y-5 text-gray-800">
-        {/* 헤더: 이름 + 상태 */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="text-2xl font-bold tracking-tight">
-            {selectedHeoby.name}
-          </h3>
-          <Badge intent={statusIntent}>
-            {status === "NORMAL"
-              ? "정상"
-              : status === "WARNING"
-              ? "주의"
-              : "긴급"}
-          </Badge>
-        </div>
-
-        {/* 핵심 지표 */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <Stat
-            label="ID"
-            value={<span className="font-mono">{selectedHeoby.uuid}</span>}
+    <BaseBox title="감자밭 상세 정보">
+      <div className="p-5 text-gray-800">
+        {/* 2개씩 그리드 레이아웃 */}
+        <div className="grid grid-cols-2 gap-3">
+          {/* 주인 정보 */}
+          <InfoCard
+            icon={<User className="h-5 w-5 text-gray-600" />}
+            label="주인"
+            value={selectedHeoby.owner_name || "정보 없음"}
           />
-          <Stat label="주인" value={selectedHeoby.owner_name} />
-          <Stat label="온도" value={`${selectedHeoby.temperature}°C`} />
-          <Stat label="습도" value={`${selectedHeoby.humidity}%`} />
-          <Stat
+
+          {/* 위치 정보 */}
+          <InfoCard
+            icon={<Home className="h-5 w-5 text-gray-600" />}
+            label="위치"
+            value="주소 정보 없음"
+          />
+
+          {/* 업데이트 시간 */}
+          <InfoCard
+            icon={<RefreshCw className="h-5 w-5 text-gray-600" />}
             label="업데이트"
-            value={new Date(selectedHeoby.updated_at).toLocaleString("ko-KR")}
+            value={
+              <>
+                {new Date(selectedHeoby.updated_at)
+                  .toLocaleDateString("ko-KR", {
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                  })
+                  .replace(/\. /g, ".")}{" "}
+                {" · "}
+                {new Date(selectedHeoby.updated_at).toLocaleTimeString(
+                  "ko-KR",
+                  {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }
+                )}
+              </>
+            }
+          ></InfoCard>
+          {/* 배터리 */}
+          <InfoCard
+            icon={<Battery className="h-5 w-5 text-gray-600" />}
+            label="배터리"
+            value={<Meter value={selectedHeoby.battery ?? 0} />}
           />
-          <Meter value={selectedHeoby.battery ?? 40} />
-        </div>
 
-        {/* 기능 상태 */}
-        <div>
-          <h4 className="mb-2 text-sm font-medium text-gray-600">기능 상태</h4>
-          <div className="flex flex-wrap gap-2">
-            <Chip
-              label="카메라"
-              icon="🎥"
-              active={selectedHeoby.camera ?? false}
-            />
-            <Chip
-              label="열감지"
-              icon="🔥"
-              active={selectedHeoby.heatDetection ?? false}
-            />
-            <Chip
-              label="음성안내"
-              icon="🔊"
-              active={selectedHeoby.voice ?? false}
-            />
-          </div>
-        </div>
+          {/* 온도 */}
+          <InfoCard
+            icon={<Thermometer className="h-5 w-5 text-gray-600" />}
+            label="온도"
+            value={
+              selectedHeoby.temperature ? `${selectedHeoby.temperature}°C` : "—"
+            }
+          />
 
-        {/* 위치 */}
-        <div className="border-t pt-4">
-          <h4 className="mb-2 text-sm font-medium text-gray-600">위치</h4>
-          <div className="grid grid-cols-2 gap-3 text-sm text-gray-700">
-            <div>
-              <span className="text-[11px] text-gray-500">위도</span>
-              <div className="font-mono">
-                {selectedHeoby.location.lat.toFixed(6)}
-              </div>
-            </div>
-            <div>
-              <span className="text-[11px] text-gray-500">경도</span>
-              <div className="font-mono">
-                {selectedHeoby.location.lon.toFixed(6)}
-              </div>
-            </div>
-          </div>
+          {/* 습도 */}
+          <InfoCard
+            icon={<Droplets className="h-5 w-5 text-gray-600" />}
+            label="습도"
+            value={selectedHeoby.humidity ? `${selectedHeoby.humidity}%` : "—"}
+          />
+
+          {/* 위도 */}
+          <InfoCard
+            icon={<MapPin className="h-5 w-5 text-gray-600" />}
+            label="위도"
+            value={selectedHeoby.location.lat.toFixed(6)}
+            action={
+              <button
+                onClick={() =>
+                  handleCopy(selectedHeoby.location.lat.toString())
+                }
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white shadow-sm hover:bg-gray-100 transition-colors"
+              >
+                <Copy className="h-4 w-4 text-gray-600" />
+              </button>
+            }
+          />
+
+          {/* 경도 */}
+          <InfoCard
+            icon={<MapPin className="h-5 w-5 text-gray-600" />}
+            label="경도"
+            value={selectedHeoby.location.lon.toFixed(6)}
+            action={
+              <button
+                onClick={() =>
+                  handleCopy(selectedHeoby.location.lon.toString())
+                }
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white shadow-sm hover:bg-gray-100 transition-colors"
+              >
+                <Copy className="h-4 w-4 text-gray-600" />
+              </button>
+            }
+          />
+
+          {/* ID - 전체 너비 */}
+          <InfoCardHorizontal
+            icon={<IdCard className="h-5 w-5 text-gray-600" />}
+            label="ID"
+            value={selectedHeoby.uuid}
+            className="col-span-2"
+          />
         </div>
       </div>
     </BaseBox>
