@@ -1,5 +1,6 @@
 package com.heoby.global.config;
 
+import jakarta.annotation.PostConstruct;
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -49,6 +50,11 @@ public class MqttConfig {
     adapter.setQos(qos);
     adapter.setOutputChannel(mqttInputChannel());
     return adapter;
+  }
+
+  @PostConstruct
+  public void checkEnv() {
+    System.out.println("[MQTT-CONFIG] brokerUrl=" + brokerUrl + ", topic=" + topicFilter + ", username=" + username);
   }
 }
 
