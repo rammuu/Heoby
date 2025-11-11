@@ -62,6 +62,14 @@ class UserApi {
   static const String me = '/users/me';
 }
 
+/// Notification Controller
+class NotificationApi {
+  NotificationApi._();
+
+  /// POST /notifications/blood-pressure
+  static const String bloodPressureAlert = '/notifications/blood-pressure';
+}
+
 /// Health Check
 /// 서버 상태 확인용 API
 class HealthApi {

@@ -1,4 +1,5 @@
 import ApiClient, { ENDPOINTS } from "@/shared/api/rest";
+
 import {
   LoginMapper,
   type LoginReqDto,
@@ -14,11 +15,19 @@ import {
 export const AuthApi = {
   async login(credentials: LoginReqDto): Promise<LoginResDto> {
     const { data } = await ApiClient.post(ENDPOINTS.AUTH.LOGIN, credentials);
+
     return LoginMapper.assertRes(data);
   },
 
   async logout(credentials: LogoutReqDto): Promise<void> {
-    await ApiClient.post(ENDPOINTS.AUTH.LOGOUT, credentials);
+    try {
+      await ApiClient.post(ENDPOINTS.AUTH.LOGOUT, credentials);
+    } catch (error) {
+      console.warn(
+        "[mock:logout] 서버에 연결할 수 없어도 로컬에서 로그아웃 처리합니다.",
+        error
+      );
+    }
   },
 
   async refresh(credentials: RefreshReqDto): Promise<RefreshResDto> {

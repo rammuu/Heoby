@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:heoby_mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:heoby_mobile/features/auth/presentation/providers/user_provider.dart';
+import 'package:heoby_mobile/core/theme/theme.dart';
 import 'package:heoby_mobile/shared/widgets/app_bar/base_app_bar.dart';
 
 /// 프로필 페이지
@@ -42,20 +43,16 @@ class ProfilePage extends ConsumerWidget {
           children: [
             // 프로필 헤더 섹션
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.paddingLg,
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl3, horizontal: AppSpacing.xl2),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF667eea), Color(0xFF764ba2)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
+                  gradient: AppColors.profileGradient,
+                  borderRadius: AppSpacing.borderRadiusXl,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF667eea).withOpacity(0.3),
+                      color: const Color(0xFF667eea).withValues(alpha: 0.3),
                       blurRadius: 20,
                       offset: const Offset(0, 10),
                     ),
@@ -76,51 +73,46 @@ class ProfilePage extends ConsumerWidget {
                         child: Icon(Icons.person, size: 50, color: Color(0xFF667eea)),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    AppSpacing.gapVerticalLg,
 
                     // 사용자 이름
                     Text(
-                      user.username ?? '이름 없음',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                      user.username,
+                      style: AppTypography.headlineLarge.copyWith(
+                        color: AppColors.textOnPrimary,
                       ),
                     ),
 
-                    const SizedBox(height: 8),
+                    AppSpacing.gapVerticalSm,
 
                     // 이메일
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs + 2),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(20),
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: AppSpacing.borderRadiusXl,
                       ),
                       child: Text(
-                        user.email ?? '이메일 없음',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.white,
+                        user.email,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textOnPrimary,
                         ),
                       ),
                     ),
 
-                    const SizedBox(height: 8),
+                    AppSpacing.gapVerticalSm,
 
                     // 역할 뱃지
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
+                        color: AppColors.textOnPrimary,
+                        borderRadius: AppSpacing.borderRadiusXl,
                       ),
                       child: Text(
-                        user.role.displayName ?? '',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF667eea),
+                        user.role.displayName,
+                        style: AppTypography.labelMedium.copyWith(
+                          color: const Color(0xFF667eea),
                         ),
                       ),
                     ),
@@ -134,7 +126,7 @@ class ProfilePage extends ConsumerWidget {
 
             // 로그아웃 버튼
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.paddingLg,
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -164,25 +156,24 @@ class ProfilePage extends ConsumerWidget {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFFef4444),
+                    backgroundColor: AppColors.surface,
+                    foregroundColor: AppColors.danger,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: AppSpacing.paddingVerticalLg,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: const BorderSide(color: Color(0xFFef4444), width: 1.5),
+                      borderRadius: AppSpacing.borderRadiusMd,
+                      side: BorderSide(color: AppColors.danger, width: 1.5),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.logout_rounded),
-                      SizedBox(width: 8),
+                      const Icon(Icons.logout_rounded),
+                      const SizedBox(width: AppSpacing.sm),
                       Text(
                         '로그아웃',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                        style: AppTypography.button.copyWith(
+                          color: AppColors.danger,
                         ),
                       ),
                     ],

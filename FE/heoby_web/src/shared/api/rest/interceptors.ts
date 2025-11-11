@@ -3,7 +3,6 @@ import { useAuthStore } from "@/features/auth/store/authStore";
 import type { RefreshResDto } from "@/features/auth/type/dto/refresh.dto";
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { AxiosError } from "axios";
-import toast from "react-hot-toast";
 import ApiClient from "./client";
 import {
   convertAxiosError,
@@ -11,6 +10,7 @@ import {
   isTimeoutError,
   isUnauthorizedError,
 } from "./errors";
+import { showErrorToast } from "@/shared/lib/toast";
 
 // 토큰 갱신 중복 방지를 위한 변수
 let refreshPromise: Promise<string> | null = null;
@@ -156,7 +156,7 @@ ApiClient.interceptors.response.use(
 
           // 토큰 갱신 실패 - 로그아웃 처리
           useAuthStore.getState().clearAuth();
-          toast.error("인증이 만료되었습니다. 다시 로그인해주세요.");
+          showErrorToast("인증이 만료되었습니다. 다시 로그인해주세요.");
 
           // 로그인 페이지로 리다이렉트
           if (typeof window !== "undefined") {
@@ -191,18 +191,18 @@ ApiClient.interceptors.response.use(
     // 에러 타입별 처리 및 토스트 표시
     if (isUnauthorizedError(customError)) {
       // 인증 실패 (토큰 갱신도 실패한 경우)
-      toast.error("인증이 만료되었습니다. 다시 로그인해주세요.");
+      showErrorToast("인증이 만료되었습니다. 다시 로그인해주세요.");
     } else if (isNetworkError(customError)) {
       // 네트워크 에러
-      toast.error("서버와 연결할 수 없습니다. 네트워크를 확인해주세요.");
+      showErrorToast("서버와 연결할 수 없습니다. 네트워크를 확인해주세요.");
     } else if (isTimeoutError(customError)) {
       // 타임아웃 에러
-      toast.error("요청 시간이 초과되었습니다. 다시 시도해주세요.");
+      showErrorToast("요청 시간이 초과되었습니다. 다시 시도해주세요.");
     } else {
       // 기타 API 에러
       const errorMessage =
         (customError as Error).message || "알 수 없는 오류가 발생했습니다.";
-      toast.error(errorMessage);
+      showErrorToast(errorMessage);
     }
 
     // 커스텀 에러를 반환

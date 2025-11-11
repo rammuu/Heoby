@@ -10,6 +10,8 @@ import '../../features/cctv/presentation/pages/cctv_page.dart';
 import '../../features/home/presentation/pages/dashboard_page.dart';
 import '../../features/map/presentation/pages/map_page.dart';
 import '../../features/notification/presentation/pages/notification_page.dart';
+import '../../features/notification/presentation/pages/notification_detail_page.dart';
+import '../../features/notification/domain/entities/notification_entity.dart';
 import '../../features/auth/presentation/pages/profile_page.dart';
 import '../../shared/widgets/layout/scaffold_with_nav_bar.dart';
 
@@ -94,7 +96,22 @@ GoRouter appRouter(Ref ref) {
         ],
       ),
       // 알림 페이지 (AppBar에서 접근)
-      GoRoute(path: '/notification', name: 'notification', builder: (context, state) => const NotificationPage()),
+      GoRoute(
+        path: '/notification',
+        name: 'notification',
+        builder: (context, state) => const NotificationPage(),
+        routes: [
+          // 알림 상세 페이지
+          GoRoute(
+            path: 'detail',
+            name: 'notificationDetail',
+            builder: (context, state) {
+              final alert = state.extra as NotificationAlertEntity;
+              return NotificationDetailPage(alert: alert);
+            },
+          ),
+        ],
+      ),
     ],
     errorBuilder: (context, state) => Scaffold(body: Center(child: Text('Page not found: ${state.uri}'))),
   );

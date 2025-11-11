@@ -1,3 +1,4 @@
+import { useUserStore } from "@/features/auth";
 import { useQuery } from "@tanstack/react-query";
 import { getNotifications } from "../api/notificationApi";
 import type { Notification } from "../types/domain/notification";
@@ -9,13 +10,16 @@ export const NOTIFICATION_KEYS = {
 };
 
 export const useNotifications = () => {
+  const role = useUserStore((s) => s.role);
+
   const query = useQuery<Notification, Error>({
     queryKey: NOTIFICATION_KEYS.base(),
     queryFn: async () => {
-      const res = await getNotifications();
+      const res = await getNotifications(role!);
 
       return NotificationMapper.fromDto(res);
     },
+    enabled: !!role,
   });
 
   return query;

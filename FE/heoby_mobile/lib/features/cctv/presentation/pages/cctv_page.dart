@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heoby_mobile/core/theme/theme.dart';
 import 'package:heoby_mobile/shared/widgets/box/base_box.dart';
 import 'package:heoby_mobile/shared/widgets/box/stats_bar.dart';
 import 'package:heoby_mobile/shared/widgets/layout/base_layout.dart';
@@ -10,7 +11,7 @@ class CctvData {
   final String status;
   final String lastUpdate;
 
-  const CctvData({
+  CctvData({
     required this.id,
     required this.name,
     required this.location,
@@ -19,11 +20,14 @@ class CctvData {
   });
 }
 
-const cctvList = [
+final cctvList = [
   CctvData(id: 1, name: '입구 CCTV', location: '일번 마을 입구', status: '온라인', lastUpdate: '1분 전'),
   CctvData(id: 2, name: '중앙 CCTV', location: '일번 마을 중앙', status: '온라인', lastUpdate: '방금 전'),
   CctvData(id: 3, name: '출구 CCTV', location: '일번 마을 출구', status: '오프라인', lastUpdate: '10분 전'),
   CctvData(id: 4, name: '북쪽 CCTV', location: '이번 마을 북쪽', status: '온라인', lastUpdate: '2분 전'),
+  CctvData(id: 5, name: '남쪽 CCTV', location: '이번 마을 남쪽', status: '온라인', lastUpdate: '3분 전'),
+  CctvData(id: 6, name: '동쪽 CCTV', location: '삼번 마을 동쪽', status: '온라인', lastUpdate: '1분 전'),
+  CctvData(id: 7, name: '서쪽 CCTV', location: '삼번 마을 서쪽', status: '온라인', lastUpdate: '4분 전'),
 ];
 
 /// CCTV 페이지 (카메라 피드)
@@ -37,6 +41,7 @@ class CctvPage extends StatefulWidget {
 class _CctvPageState extends State<CctvPage> {
   CctvData selectedCctv = cctvList[0];
   bool isPlaying = true;
+  String connectionStatus = 'disconnected'; // connecting, connected, disconnected, failed
 
   @override
   Widget build(BuildContext context) {
@@ -44,10 +49,8 @@ class _CctvPageState extends State<CctvPage> {
     final offlineCount = cctvList.where((c) => c.status == '오프라인').length;
 
     final statsItems = [
-      const StatItem(icon: Icons.videocam, label: '전체', value: 4, color: StatColor.gray),
       StatItem(icon: Icons.videocam, label: '온라인', value: onlineCount, color: StatColor.green),
       StatItem(icon: Icons.videocam_off, label: '오프라인', value: offlineCount, color: StatColor.red),
-      const StatItem(icon: Icons.settings, label: '점검 중', value: 0, color: StatColor.yellow),
     ];
 
     return BaseLayout(
@@ -55,264 +58,193 @@ class _CctvPageState extends State<CctvPage> {
       children: [
         // 통계 섹션
         StatsBar(items: statsItems),
-        const SizedBox(height: 16),
+        AppSpacing.gapVerticalLg,
 
         // CCTV 피드 화면
         BaseBox(
           title: selectedCctv.name,
+          padding: EdgeInsets.all(0),
           child: Column(
             children: [
               // 비디오 피드
               AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Container(
-                  decoration: BoxDecoration(color: Colors.grey.shade900, borderRadius: BorderRadius.circular(8)),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1F1F1F),
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(AppSpacing.md),
+                      bottomRight: Radius.circular(AppSpacing.md),
+                    ),
+                  ),
                   child: Stack(
                     children: [
-                      // 카메라 아이콘 중앙
-                      Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.videocam, size: 64, color: Colors.grey.shade600),
-                            const SizedBox(height: 16),
-                            Text('CCTV 피드', style: TextStyle(fontSize: 18, color: Colors.grey.shade600)),
-                            const SizedBox(height: 8),
-                            Text(selectedCctv.location, style: TextStyle(fontSize: 14, color: Colors.grey.shade600)),
-                            const SizedBox(height: 4),
-                            Text(
-                              '마지막 업데이트: ${selectedCctv.lastUpdate}',
-                              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                            ),
-                          ],
+                      // 스트림 없을 때 플레이스홀더
+                      if (connectionStatus != 'connected')
+                        Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.videocam,
+                                size: AppSpacing.iconXl2,
+                                color: AppColors.textMuted,
+                              ),
+                              AppSpacing.gapVerticalLg,
+                              Text(
+                                connectionStatus == 'connecting' ? '연결 중...' : 'CCTV 피드',
+                                style: AppTypography.titleMedium.copyWith(
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                              AppSpacing.gapVerticalSm,
+                              Text(
+                                selectedCctv.location,
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                              AppSpacing.gapVerticalXs,
+                              Text(
+                                connectionStatus == 'failed'
+                                    ? '연결 실패'
+                                    : connectionStatus == 'connecting'
+                                    ? '연결 시도 중...'
+                                    : '연결 대기 중',
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
                       // 상태 배지 (좌측 상단)
                       Positioned(
-                        top: 16,
-                        left: 16,
+                        top: AppSpacing.lg,
+                        left: AppSpacing.lg,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.xs + 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: selectedCctv.status == '온라인' ? Colors.green.shade500 : Colors.red.shade500,
-                            borderRadius: BorderRadius.circular(20),
+                            color: connectionStatus == 'connected'
+                                ? AppColors.success
+                                : connectionStatus == 'connecting'
+                                ? AppColors.warning
+                                : AppColors.danger,
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
                           ),
                           child: Text(
-                            selectedCctv.status,
-                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            connectionStatus == 'connected'
+                                ? '연결됨'
+                                : connectionStatus == 'connecting'
+                                ? '연결 중'
+                                : '연결 안됨',
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.textOnPrimary,
+                              fontWeight: AppTypography.fontWeightSemiBold,
+                            ),
                           ),
-                        ),
-                      ),
-                      // 컨트롤 버튼 (하단 중앙)
-                      Positioned(
-                        bottom: 16,
-                        left: 0,
-                        right: 0,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // 재생/일시정지 버튼
-                            Container(
-                              decoration: BoxDecoration(color: Colors.white.withOpacity(0.9), shape: BoxShape.circle),
-                              child: IconButton(
-                                icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.grey.shade800),
-                                onPressed: () {
-                                  setState(() {
-                                    isPlaying = !isPlaying;
-                                  });
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            // 전체화면 버튼
-                            Container(
-                              decoration: BoxDecoration(color: Colors.white.withOpacity(0.9), shape: BoxShape.circle),
-                              child: IconButton(
-                                icon: Icon(Icons.fullscreen, color: Colors.grey.shade800),
-                                onPressed: () {},
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              // 하단 정보
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: Colors.grey.shade200)),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('위치:', style: TextStyle(fontSize: 14, color: Colors.grey.shade600)),
-                          const SizedBox(height: 4),
-                          Text(
-                            selectedCctv.location,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('상태:', style: TextStyle(fontSize: 14, color: Colors.grey.shade600)),
-                          const SizedBox(height: 4),
-                          Text(
-                            selectedCctv.status,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: selectedCctv.status == '온라인' ? Colors.green.shade600 : Colors.red.shade600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        AppSpacing.gapVerticalLg,
 
         // CCTV 목록
         BaseBox(
           title: 'CCTV 목록',
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: cctvList.map((cctv) {
+          padding: EdgeInsetsGeometry.all(0),
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height * 0.4,
+            child: ListView.separated(
+              padding: AppSpacing.paddingLg,
+              itemCount: cctvList.length,
+              separatorBuilder: (context, index) => AppSpacing.gapVerticalMd,
+              itemBuilder: (context, index) {
+                final cctv = cctvList[index];
                 final isSelected = selectedCctv.id == cctv.id;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: InkWell(
-                    onTap: () {
-                      setState(() {
-                        selectedCctv = cctv;
-                      });
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: isSelected ? Colors.blue.shade500 : Colors.grey.shade300,
-                          width: isSelected ? 2 : 1,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                        color: isSelected ? Colors.blue.shade50 : Colors.transparent,
+
+                return InkWell(
+                  onTap: () {
+                    setState(() {
+                      selectedCctv = cctv;
+                    });
+                  },
+                  child: Container(
+                    padding: AppSpacing.paddingMd,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: isSelected ? AppColors.info : AppColors.border,
+                        width: isSelected ? 2 : 1,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(cctv.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                                    const SizedBox(height: 4),
-                                    Text(cctv.location, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: cctv.status == '온라인' ? Colors.green.shade100 : Colors.red.shade100,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  cctv.status,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: cctv.status == '온라인' ? Colors.green.shade700 : Colors.red.shade700,
+                      borderRadius: AppSpacing.borderRadiusMd,
+                      color: isSelected ? AppColors.info.withValues(alpha: 0.05) : Colors.transparent,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    cctv.name,
+                                    style: AppTypography.bodyLarge.copyWith(
+                                      fontWeight: AppTypography.fontWeightSemiBold,
+                                    ),
                                   ),
+                                  AppSpacing.gapVerticalXs,
+                                  Text(
+                                    cctv.location,
+                                    style: AppTypography.bodySmall.copyWith(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.xs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: cctv.status == '온라인'
+                                    ? AppColors.successLight.withValues(alpha: 0.2)
+                                    : AppColors.dangerLight.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                              ),
+                              child: Text(
+                                cctv.status,
+                                style: AppTypography.caption.copyWith(
+                                  color: cctv.status == '온라인' ? AppColors.successDark : AppColors.dangerDark,
                                 ),
                               ),
-                            ],
+                            ),
+                          ],
+                        ),
+                        AppSpacing.gapVerticalSm,
+                        Text(
+                          cctv.lastUpdate,
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.textMuted,
                           ),
-                          const SizedBox(height: 8),
-                          Text(cctv.lastUpdate, style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 );
-              }).toList(),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // 빠른 기능
-        BaseBox(
-          title: '빠른 기능',
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue.shade500,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child: const Text('전체 화면 보기'),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child: const Text('녹화 시작'),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child: const Text('스냅샷 저장'),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child: const Text('설정'),
-                  ),
-                ),
-              ],
+              },
             ),
           ),
         ),

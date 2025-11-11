@@ -5,9 +5,9 @@ export function MapTable() {
 
   return (
     <div
-      className={`${round} bg-amber-50 shadow-md aspect-square relative hidden md:block`}
+      className={`${round} relative hidden h-full w-full overflow-hidden bg-amber-50 shadow-md lg:block`}
     >
-      <Map className={`${round}`} />
+      <Map className={`${round} h-full w-full`} />
     </div>
   );
 }

@@ -11,13 +11,22 @@ class WorkingSummary extends ConsumerWidget {
     final cctvState = ref.watch(cctvProvider);
     final workers = cctvState.data?.workers ?? 0;
 
-    return BaseBox(
-      title: '작업 중',
-      child: _WorkingSummaryValue(value: workers),
+    return AspectRatio(
+      aspectRatio: 1,
+      child: BaseBox(
+        title: '작업 중',
+        padding: EdgeInsets.all(0),
+        child: Center(
+          child: Text(
+            '$workers',
+            style: const TextStyle(
+              fontSize: 48,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF3B82F6),
+            ),
+          ),
+        ),
+      ),
     );
   }
-}
-
-Widget _WorkingSummaryValue({required int value}) {
-  return Text('$value 명', style: const TextStyle(fontSize: 36));
 }

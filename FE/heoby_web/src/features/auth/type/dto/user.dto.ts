@@ -1,11 +1,7 @@
 import typia from "typia";
-import {
-  USER_ROLE,
-  type UserRole,
-  type UserState,
-} from "../domain/user.domain";
+import { type USERROLE, type UserState } from "../domain/user.domain";
 
-export type UserRoleDto = "USER" | "LEADER" | "ADMIN";
+export type UserRoleDto = "USER" | "LEADER";
 
 export interface UserDto {
   userUuid: string;
@@ -37,11 +33,6 @@ export const UserMapper = {
   },
 };
 
-const roleDtoToDomain = (dtoRole: UserRoleDto): UserRole => {
-  const roleMap: Record<UserRoleDto, UserRole> = {
-    USER: USER_ROLE.USER,
-    LEADER: USER_ROLE.LEADER,
-    ADMIN: USER_ROLE.ADMIN,
-  };
-  return roleMap[dtoRole];
+const roleDtoToDomain = (dtoRole: UserRoleDto): USERROLE => {
+  return dtoRole as USERROLE;
 };

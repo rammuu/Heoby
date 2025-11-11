@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:heoby_mobile/features/weather/presentation/providers/weather_providers.dart';
 import 'package:heoby_mobile/shared/widgets/box/table_box.dart';
+import 'package:heoby_mobile/shared/widgets/table/table_column.dart';
+import 'package:heoby_mobile/shared/widgets/table/table_row_layout.dart';
+import 'package:heoby_mobile/shared/widgets/table/table_states.dart';
 
 class WeatherTable extends ConsumerWidget {
   const WeatherTable({super.key});
@@ -15,32 +19,39 @@ class WeatherTable extends ConsumerWidget {
         if (weather.forecasts.isEmpty) {
           return TableBox(
             title: '날씨 예보',
-            header: const [],
-            child: _EmptyRow(message: '예보 데이터가 없어요'),
+            child: const TablePlaceholder(message: '예보 데이터가 없어요'),
           );
         }
 
-        // 상위 6개만 추출
-        final items = weather.forecasts.take(6).toList();
+        final items = [
+          for (var i in [0, 2, 4, 6, 8, 10])
+            if (i < weather.forecasts.length) weather.forecasts[i],
+        ];
 
-        // 시간 헤더 생성 (HH시 형식)
-        final header = items.map((e) => '${int.parse(e.time.substring(11, 13))}시').toList();
+        final columns = items
+            .map(
+              (e) => TableColumnConfig(
+                label: '${int.parse(e.time.substring(11, 13))}시',
+              ),
+            )
+            .toList();
 
         return TableBox(
           title: '날씨 예보',
-          header: header,
-          child: WeatherSummary(items: items),
+          columns: columns,
+          bodyPadding: EdgeInsets.zero,
+          child: WeatherSummary(items: items, columns: columns),
         );
       },
       loading: () => TableBox(
         title: '날씨 예보',
-        header: const ['', '', '', '', '', ''],
-        child: const _LoadingRow(),
+        columns: List.generate(6, (_) => const TableColumnConfig(label: '')),
+        bodyPadding: EdgeInsets.zero,
+        child: const TableLoadingState(),
       ),
       error: (err, stack) => TableBox(
         title: '날씨 예보',
-        header: const [],
-        child: _EmptyRow(message: '불러오기 실패'),
+        child: const TablePlaceholder(message: '불러오기 실패'),
       ),
     );
   }
@@ -48,75 +59,52 @@ class WeatherTable extends ConsumerWidget {
 
 class WeatherSummary extends StatelessWidget {
   final List<dynamic> items;
+  final List<TableColumnConfig> columns;
 
-  const WeatherSummary({super.key, required this.items});
+  const WeatherSummary({super.key, required this.items, required this.columns});
 
-  String _getConditionEmoji(String condition) {
+  String _getConditionIconPath(String condition) {
     switch (condition.toUpperCase()) {
       case 'SUNNY':
-        return '☀️';
-      case 'CLOUDY':
-        return '☁️';
+        return 'assets/icons/sun.svg';
+      case 'OVERCAST':
+        return 'assets/icons/cloudy-forecast.svg';
       case 'RAINY':
-        return '🌧️';
+        return 'assets/icons/rainy.svg';
       case 'SNOWY':
-        return '❄️';
+        return 'assets/icons/snowy.svg';
       default:
-        return '🌤️';
+        return 'assets/icons/sun.svg';
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      child: Row(
-        children: items.map((e) {
-          return Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _getConditionEmoji(e.condition),
-                  style: const TextStyle(fontSize: 18),
+    return TableRowLayout(
+      columns: columns,
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 20),
+      cells: [
+        for (int i = 0; i < items.length; i++)
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SvgPicture.asset(
+                _getConditionIconPath(items[i].condition ?? 'SUNNY'),
+                width: 40,
+                height: 40,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${items[i].temperature.toStringAsFixed(0)}℃',
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF111827),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${e.temperature.toStringAsFixed(0)}℃',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-
-class _LoadingRow extends StatelessWidget {
-  const _LoadingRow();
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      alignment: Alignment.center,
-      child: const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-    );
-  }
-}
-
-class _EmptyRow extends StatelessWidget {
-  final String message;
-  const _EmptyRow({required this.message});
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      alignment: Alignment.center,
-      child: Text(message, style: const TextStyle(color: Colors.grey)),
+              ),
+            ],
+          ),
+      ],
     );
   }
 }

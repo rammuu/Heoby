@@ -9,6 +9,7 @@ import 'package:logger/logger.dart';
 import 'app.dart';
 import 'core/di/injection.dart';
 import 'core/services/fcm_service.dart';
+import 'core/services/wearable_service.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 import 'firebase_options.dart';
 
@@ -65,6 +66,16 @@ void main() async {
 
   // 앱 시작 전에 자동 로그인 시도
   await container.read(authProvider.notifier).initializeAuth();
+
+  // Wearable 혈압 알림 핸들러 설정
+  final logger = Logger();
+  WearableService.setBloodPressureAlertCallback((alert) {
+    logger.w('혈압 알림: ${alert.message}');
+    logger.w('심각도: ${alert.severityText}, 수축기: ${alert.systolic}, 이완기: ${alert.diastolic}');
+
+    // TODO: 여기서 UI 알림을 표시하거나 다른 처리를 할 수 있습니다
+    // 예: 로컬 알림 표시, 특정 화면으로 이동 등
+  });
 
   runApp(
     UncontrolledProviderScope(

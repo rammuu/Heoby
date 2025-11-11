@@ -3,117 +3,93 @@ import { BaseBox } from "@/shared/components/Box/BaseBox";
 
 export function NotificationSummary() {
   const { data, isLoading, error } = useNotifications();
-  if (isLoading) return <p>로딩 중...</p>;
-  if (error) return <p>에러: {error.message}</p>;
-
   const emergency = data?.summary.critical_unread ?? 0;
   const warning = data?.summary.warning_unread ?? 0;
-  const total = emergency + warning;
+  const hasAlert = emergency > 0 || warning > 0;
+  const highlighted =
+    emergency > 0
+      ? { label: "긴급", count: emergency, tone: "critical" as const }
+      : warning > 0
+      ? { label: "주의", count: warning, tone: "warning" as const }
+      : null;
 
   return (
-    <BaseBox title="알림">
-      <div className="p-4 w-full">
-        {/* 빈 상태 */}
-        {total === 0 ? (
-          <EmptyState />
-        ) : (
-          <div className="flex justify-around">
-            <AlertCard
-              label="긴급"
-              count={emergency}
-              accent="red"
-              subtitle=""
-              icon="🔴"
-            />
-            <AlertCard
-              label="주의"
-              count={warning}
-              accent="amber"
-              subtitle=""
-              icon="🟡"
-            />
-          </div>
-        )}
-      </div>
+    <BaseBox
+      title="최근 알림"
+      className="h-full w-full md:max-w-none lg:max-w-[320px] cursor-pointer"
+      contentClassName="items-center justify-center"
+      contentPadding={20}
+    >
+      {isLoading ? (
+        <p className="text-sm text-gray-500">로딩 중...</p>
+      ) : error ? (
+        <p className="text-sm text-red-500">
+          에러: {error.message ?? "잠시 후 다시 시도해주세요."}
+        </p>
+      ) : (
+        <div className="w-full">
+          {!hasAlert || !highlighted ? (
+            <EmptyState />
+          ) : (
+            <AlertHighlight severity={highlighted} />
+          )}
+        </div>
+      )}
     </BaseBox>
   );
 }
 
-/* ====== Sub Components ====== */
-
 function EmptyState() {
   return (
-    <div className="flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-gray-200 bg-gray-50 py-10">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-gray-50 py-10 text-center">
       <div className="mb-2 text-3xl">🔔</div>
-      <p className="text-gray-700 font-medium">새 알림이 없어요</p>
-      <p className="text-gray-500 text-sm mt-1">
+      <p className="font-medium text-gray-700">새 알림이 없어요</p>
+      <p className="mt-1 text-sm text-gray-500">
         긴급/주의 알림이 도착하면 여기에서 확인할 수 있어요.
       </p>
     </div>
   );
 }
 
-function AlertCard({
-  label,
-  count,
-  accent,
-  subtitle,
-  icon,
+function AlertHighlight({
+  severity,
 }: {
-  label: string;
-  count: number;
-  accent: "red" | "amber";
-  subtitle: string;
-  icon: string;
+  severity: { label: string; count: number; tone: "critical" | "warning" };
 }) {
-  const has = count > 0;
-
-  const tone = has
-    ? accent === "red"
-      ? "bg-red-50 border-red-200"
-      : "bg-amber-50 border-amber-200"
-    : "bg-gray-50 border-gray-200 opacity-70";
-
-  const chip = has
-    ? accent === "red"
-      ? "bg-red-100 text-red-700"
-      : "bg-amber-100 text-amber-700"
-    : "bg-gray-100 text-gray-500";
-
-  const dot = has
-    ? accent === "red"
-      ? "bg-red-500"
-      : "bg-amber-500"
-    : "bg-gray-300";
+  const isCritical = severity.tone === "critical";
+  const tone = isCritical
+    ? {
+        card: "border-red-100 bg-red-50/70",
+        dot: "bg-red-500",
+        pill: "bg-white/90 text-red-600",
+        accent: "text-red-600",
+      }
+    : {
+        card: "border-amber-100 bg-amber-50/70",
+        dot: "bg-amber-500",
+        pill: "bg-white/90 text-amber-600",
+        accent: "text-amber-600",
+      };
 
   return (
     <div
-      className={`rounded-2xl border ${tone} p-4 flex items-start justify-between`}
-      aria-live="polite"
+      className={`rounded-2xl border px-4 py-5 shadow-sm ${tone.card}`}
+      aria-live="assertive"
     >
-      <div>
-        <div className="flex items-center gap-2">
-          <span className="text-xl">{icon}</span>
-          <h4 className="font-semibold text-gray-900">{label}</h4>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+          <span className={`h-2.5 w-2.5 rounded-full ${tone.dot}`} />
+          <span>{severity.label}</span>
         </div>
-        <p className="text-sm text-gray-600 mt-1">{subtitle}</p>
-
-        <div className="mt-3 inline-flex items-center gap-2">
-          <span
-            className={`px-2 py-1 rounded-full text-sm font-medium ${chip}`}
-          >
-            {count}건
-          </span>
-          <span
-            className={`inline-block h-2 w-2 rounded-full ${dot} ${
-              has ? "animate-pulse" : ""
-            }`}
-          />
-        </div>
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-semibold ${tone.pill}`}
+        >
+          {severity.count}건
+        </span>
       </div>
-
-      {/* 우측 액션 자리 (필요시 링크/버튼 달기) */}
-      {/* <button className="text-sm text-gray-600 hover:underline">전체 보기</button> */}
+      <p className={`mt-4 text-sm font-medium ${tone.accent}`}>
+        가장 최근 {severity.label} 알림이 도착했어요.
+      </p>
     </div>
   );
 }

@@ -1,34 +1,32 @@
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
+import "../../styles/pages/dashboard.css";
 import { HeobyTable } from "./_components/HeobyTable";
 import { MapTable } from "./_components/MapTable";
 import { NotificationSummary } from "./_components/NotificationSummary";
 import { WeatherTable } from "./_components/WeatherTable";
 import { WorkingSummary } from "./_components/WorkingSummary";
 
-export const DashboardPage = () => {
+export const DashboardPage: React.FC = () => {
   return (
     <BaseLayout>
-      <div className="flex flex-col md:flex-row gap-4 my-4 ">
-        <div className="flex-1 flex gap-4 flex-col md:flex-row">
-          <div className="flex-1">
+      <div className="py-4">
+        <section className="custom-dashboard-grid">
+          <div className="custom-dashboard-working">
             <WorkingSummary />
           </div>
-          <div className="flex-2">
+          <div className="custom-dashboard-notification">
             <NotificationSummary />
           </div>
-        </div>
-        <div className="flex-1">
-          <WeatherTable />
-        </div>
-      </div>
-
-      <div className="flex flex-col md:flex-row gap-4 my-4 ">
-        <div className="flex-1 aspect-square">
-          <HeobyTable />
-        </div>
-        <div className="flex-1">
-          <MapTable />
-        </div>
+          <div className="custom-dashboard-heoby">
+            <HeobyTable className="heoby-list-responsive" />
+          </div>
+          <div className="custom-dashboard-weather">
+            <WeatherTable />
+          </div>
+          <div className="custom-dashboard-map">
+            <MapTable />
+          </div>
+        </section>
       </div>
     </BaseLayout>
   );

@@ -48,6 +48,7 @@ flutter {
 dependencies {
     implementation("com.google.firebase:firebase-messaging:24.0.0")
     implementation("com.google.android.gms:play-services-wearable:18.1.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
     // 기타 firebase 의존성들...
 }

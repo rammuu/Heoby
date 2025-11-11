@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import HeobyIcon from "../../../assets/icons/heoby.svg";
 import { useAutoSelectHeoby } from "../../../features/heoby/hooks/useHeoby";
 import { useHeobyStore } from "../../../features/heoby/store/heobyStore";
@@ -89,7 +89,7 @@ export default function Map({ className }: MapProps) {
   };
 
   // 모든 마커 생성
-  const createMarkers = () => {
+  const createMarkers = useCallback(() => {
     if (!mapRef.current || !heobyList) return;
 
     // 기존 마커 제거
@@ -161,10 +161,10 @@ export default function Map({ className }: MapProps) {
 
       markersRef.current.push(marker);
     });
-  };
+  }, [heobyList, selectedHeoby, setSelectedHeoby]);
 
   // 지도 초기화
-  const initializeMap = () => {
+  const initializeMap = useCallback(() => {
     const map = new naver.maps.Map("map", {
       center: new naver.maps.LatLng(37.3595316, 127.1052133),
       zoom: 15,
@@ -185,7 +185,7 @@ export default function Map({ className }: MapProps) {
 
     // 마커 생성
     createMarkers();
-  };
+  }, [createMarkers]);
 
   // Naver Maps 스크립트 동적 로드
   useEffect(() => {
@@ -211,14 +211,14 @@ export default function Map({ className }: MapProps) {
         script.parentNode.removeChild(script);
       }
     };
-  }, []);
+  }, [initializeMap]);
 
   // 허수아비 리스트가 변경될 때 마커 재생성
   useEffect(() => {
     if (mapRef.current) {
       createMarkers();
     }
-  }, [heobyList]);
+  }, [heobyList, createMarkers]);
 
   // 선택된 허수아비 위치로 지도 이동
   useEffect(() => {
@@ -245,26 +245,21 @@ export default function Map({ className }: MapProps) {
         <div style="padding: 10px; min-width: 200px;">
           <h4 style="margin: 0 0 5px 0;">${selectedHeoby.name}</h4>
           <p style="margin: 0; font-size: 12px;">주인: ${selectedHeoby.owner_name}</p>
- 
+
         </div>
       `);
-      //      <p style="margin: 5px 0 0 0; font-size: 11px; color: #666;">
-      //   온도: ${selectedHeoby.temperature}°C | 습도: ${selectedHeoby.humidity}%<br/>
-      //   배터리: ${selectedHeoby.battery}% | 상태: ${selectedHeoby.status}
-      // </p>
-      // infoRef.current.open(mapRef.current, latlng);
     }
 
     // 주소 검색
     searchCoordinateToAddress(latlng);
-  }, [selectedHeoby]);
+  }, [selectedHeoby, createMarkers]);
 
   return (
     <div style={{ width: "100%", height: "100%", position: "relative" }}>
       <div
         id="map"
         style={{ width: "100%", height: "100%" }}
-        className={`sh ${className ?? ""}`}
+        className={`sh ${className ?? ""} custom-surface-card`}
       />
 
       {/* 상단 주소 표시 */}

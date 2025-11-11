@@ -1,26 +1,97 @@
 import 'package:flutter/material.dart';
 
+/// 앱 색상 팔레트
+/// heoby_web의 theme.css를 기반으로 한 색상 시스템
+/// OKLCH 색상을 Flutter Color로 변환
 class AppColors {
-  // Primary Colors
-  static const Color primary = Color(0xFF6200EE);
-  static const Color primaryVariant = Color(0xFF3700B3);
-  static const Color secondary = Color(0xFF03DAC6);
-  static const Color secondaryVariant = Color(0xFF018786);
+  AppColors._();
 
-  // Background Colors
-  static const Color background = Color(0xFFFFFFFF);
+  // Primary Colors (따뜻한 갈색/오렌지 톤 - 노인 친화적)
+  static const Color primary600 = Color(0xFFB8875C); // oklch(50% 0.13 40)
+  static const Color primary700 = Color(0xFF8F6540); // oklch(43% 0.13 40)
+  static const Color primary = primary600;
+  static const Color primaryDark = primary700;
+
+  // Accent Colors (BottomNavBar 등에 사용)
+  static const Color accent = Color(0xFFFFD54F); // 따뜻한 금색/노란색
+  static const Color accentLight = Color(0xFFFFE082);
+  static const Color accentDark = Color(0xFFFFC107);
+
+  // Background Colors (따뜻한 흰색)
+  static const Color background = Color(0xFFFDFCFB); // oklch(99% 0.005 80)
+  static const Color backgroundAlt = Color(0xFFF5F3EF); // oklch(96% 0.01 85) - 연한 베이지
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color error = Color(0xFFB00020);
+  static const Color surfaceAlt = Color(0xFFF9F8F6);
 
-  // Text Colors
-  static const Color onPrimary = Color(0xFFFFFFFF);
-  static const Color onSecondary = Color(0xFF000000);
-  static const Color onBackground = Color(0xFF000000);
-  static const Color onSurface = Color(0xFF000000);
-  static const Color onError = Color(0xFFFFFFFF);
+  // Text Colors (갈색 계열)
+  static const Color textPrimary = Color(0xFF2B2622); // oklch(15% 0.01 70) - 어두운 갈색
+  static const Color textSecondary = Color(0xFF5C5349); // oklch(30% 0.01 70) - 중간 갈색
+  static const Color textMuted = Color(0xFF8A8179); // 연한 갈색
+  static const Color textDisabled = Color(0xFFBDB9B3);
+  static const Color textOnPrimary = Color(0xFFFFFFFF);
 
-  // Additional Colors
-  static const Color grey = Color(0xFF9E9E9E);
-  static const Color greyLight = Color(0xFFE0E0E0);
-  static const Color greyDark = Color(0xFF616161);
+  // Semantic Colors
+  static const Color success = Color(0xFF7CB342); // oklch(55% 0.1 140) - 따뜻한 톤의 녹색
+  static const Color successLight = Color(0xFF9CCC65);
+  static const Color successDark = Color(0xFF558B2F);
+
+  static const Color warning = Color(0xFFFFA726); // oklch(60% 0.12 75) - 노란색/오렌지 경고
+  static const Color warningLight = Color(0xFFFFB74D);
+  static const Color warningDark = Color(0xFFF57C00);
+
+  static const Color danger = Color(0xFFE53935); // oklch(50% 0.12 25) - 빨간색 경고
+  static const Color dangerLight = Color(0xFFEF5350);
+  static const Color dangerDark = Color(0xFFC62828);
+
+  static const Color info = Color(0xFF42A5F5);
+  static const Color infoLight = Color(0xFF64B5F6);
+  static const Color infoDark = Color(0xFF1976D2);
+
+  // Border Colors
+  static const Color border = Color(0xFFE5E3DF);
+  static const Color borderLight = Color(0xFFF0EEE9);
+  static const Color borderDark = Color(0xFFD0CCC5);
+  static const Color borderFocus = Color(0xFF403D38); // oklch(25% 0 0)
+
+  // Status Colors (허수아비 상태)
+  static const Color statusNormal = success; // 정상
+  static const Color statusWarning = warning; // 주의
+  static const Color statusDanger = danger; // 위험
+  static const Color statusOffline = Color(0xFF9E9E9E); // 오프라인
+
+  // Shadow Colors
+  static const Color shadow = Color(0x1A000000);
+  static const Color shadowMedium = Color(0x33000000);
+  static const Color shadowStrong = Color(0x4D000000);
+
+  // Focus Ring Color (접근성)
+  static Color focusRing = primary600.withValues(alpha: 0.85);
+
+  // Gradient Colors
+  static const LinearGradient primaryGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFFEEEDEC), // 연한 베이지
+      Color(0xFFF0E6C6), // 연한 크림색
+    ],
+  );
+
+  static const LinearGradient profileGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFF667EEA), // 보라-파랑
+      Color(0xFF764BA2), // 보라
+    ],
+  );
+
+  // Chart/Graph Colors (데이터 시각화)
+  static const List<Color> chartColors = [
+    Color(0xFFB8875C), // primary
+    Color(0xFF7CB342), // success
+    Color(0xFF42A5F5), // info
+    Color(0xFFFFA726), // warning
+    Color(0xFFE53935), // danger
+  ];
 }
