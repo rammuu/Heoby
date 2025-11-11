@@ -11,6 +11,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
+import re
+
 import pandas as pd
 
 LOGGER = logging.getLogger("preprocess.create_manifest")
@@ -67,6 +69,54 @@ def parse_args() -> argparse.Namespace:
         help="Split folders (under 01.데이터) to process.",
     )
     return parser.parse_args()
+
+
+_VARIANT_SUFFIX = re.compile(r"_[0-9]{3,}_add$", re.IGNORECASE)
+
+
+def _normalize_segment(name: str) -> str:
+    lowered = name.lower()
+    if lowered.endswith("_add"):
+        name = _VARIANT_SUFFIX.sub("", name)
+        if name.lower().endswith("_add"):
+            name = name[: -len("_add")]
+    return name
+
+
+def _iter_children(parent: Path, expect_dir: bool):
+    try:
+        for child in parent.iterdir():
+            if expect_dir and not child.is_dir():
+                continue
+            if not expect_dir and not child.is_file():
+                continue
+            yield child
+    except FileNotFoundError:
+        return
+
+
+def resolve_with_variants(root: Path, relative: Path) -> Optional[Path]:
+    candidate = root / relative
+    if candidate.exists():
+        return candidate
+    parts = list(relative.parts)
+    current = root
+    for idx, part in enumerate(parts):
+        is_last = idx == len(parts) - 1
+        next_path = current / part
+        if next_path.exists():
+            current = next_path
+            continue
+        normalized = _normalize_segment(part)
+        match = None
+        for child in _iter_children(current, expect_dir=not is_last):
+            if child.name == part or _normalize_segment(child.name) == normalized:
+                match = child
+                break
+        if match is None:
+            return None
+        current = match
+    return current if current.exists() else None
 
 
 def _coerce_float(value: object) -> Optional[float]:
@@ -303,11 +353,16 @@ def collect_image_pairs(split_dir: Path) -> List[Tuple[Path, Path]]:
     pairs: List[Tuple[Path, Path]] = []
     if not data_candidates or not label_candidates:
         return pairs
-    for idx, label_root in enumerate(label_candidates):
-        if idx < len(data_candidates):
-            pairs.append((data_candidates[idx], label_root))
-        else:
+    data_map: Dict[str, Path] = {}
+    for data_root in data_candidates:
+        data_map.setdefault(_normalize_segment(data_root.name), data_root)
+    for label_root in label_candidates:
+        key = _normalize_segment(label_root.name)
+        data_root = data_map.get(key)
+        if data_root is None:
             LOGGER.warning("No matching image data root for %s", label_root)
+            continue
+        pairs.append((data_root, label_root))
     return pairs
 
 
@@ -316,11 +371,11 @@ def infer_image_path(image_data_root: Path, label_root: Path, json_path: Path) -
         rel = json_path.relative_to(label_root)
     except ValueError:
         return None
-    candidate = image_data_root / rel
     for ext in (".jpg", ".jpeg", ".png", ".JPG", ".PNG"):
-        replaced = candidate.with_suffix(ext)
-        if replaced.exists():
-            return replaced
+        rel_with_ext = rel.with_suffix(ext)
+        candidate = resolve_with_variants(image_data_root, rel_with_ext)
+        if candidate is not None and candidate.exists():
+            return candidate
     return None
 
 
@@ -343,9 +398,12 @@ def build_manifest(args: argparse.Namespace) -> List[ManifestRow]:
         if video_root.exists() and video_ann_root.exists():
             for json_path in video_ann_root.rglob("*.json"):
                 rel = json_path.relative_to(video_ann_root)
-                video_path = video_root / rel
-                video_path = video_path.with_suffix(".mp4")
-                if not video_path.exists():
+                rel_mp4 = rel.with_suffix(".mp4")
+                video_path = resolve_with_variants(video_root, rel_mp4)
+                if video_path is None:
+                    rel_mp4_upper = rel.with_suffix(".MP4")
+                    video_path = resolve_with_variants(video_root, rel_mp4_upper)
+                if video_path is None:
                     LOGGER.debug("Missing video for %s", json_path)
                     continue
                 rows.extend(parse_video_json(json_path, video_path, split_name, args.ffprobe_bin))
