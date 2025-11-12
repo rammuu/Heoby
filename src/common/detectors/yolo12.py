@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 """
@@ -42,7 +41,9 @@ import numpy as np
 try:
     from ultralytics import YOLO
 except Exception as e:
-    print("[ERROR] Ultralytics is not installed or failed to import. Run: pip install ultralytics")
+    print(
+        "[ERROR] Ultralytics is not installed or failed to import. Run: pip install ultralytics"
+    )
     print(e)
     sys.exit(1)
 
@@ -176,7 +177,9 @@ def cmd_export(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description="YOLOv12 helper CLI (train/val/predict/export).")
+    ap = argparse.ArgumentParser(
+        description="YOLOv12 helper CLI (train/val/predict/export)."
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     # Common defaults
@@ -184,10 +187,26 @@ def build_parser() -> argparse.ArgumentParser:
     default_name = "exp"
 
     # train
-    ap_train = sub.add_parser("train", help="Train a new model or resume training.")
-    ap_train.add_argument("--data", type=str, help="Path to data.yaml (required for fresh training).")
-    ap_train.add_argument("--weights", type=str, default=None, help="Start from custom weights path (otherwise --size is used).")
-    ap_train.add_argument("--size", type=str, default="s", help="Model size: n/s/m/l/x (ignored if --weights specified).")
+    ap_train = sub.add_parser(
+        "train", help="Train a new model or resume training."
+    )
+    ap_train.add_argument(
+        "--data",
+        type=str,
+        help="Path to data.yaml (required for fresh training).",
+    )
+    ap_train.add_argument(
+        "--weights",
+        type=str,
+        default=None,
+        help="Start from custom weights path (otherwise --size is used).",
+    )
+    ap_train.add_argument(
+        "--size",
+        type=str,
+        default="s",
+        help="Model size: n/s/m/l/x (ignored if --weights specified).",
+    )
     ap_train.add_argument("--epochs", type=int, default=100)
     ap_train.add_argument("--imgsz", type=int, default=640)
     ap_train.add_argument("--batch", type=int, default=16)
@@ -195,20 +214,43 @@ def build_parser() -> argparse.ArgumentParser:
     ap_train.add_argument("--project", type=str, default=default_project)
     ap_train.add_argument("--name", type=str, default="y12_train")
     ap_train.add_argument("--workers", type=int, default=8)
-    ap_train.add_argument("--resume", type=str, default=None, help="Path to last.pt to resume from.")
-    ap_train.add_argument("--close_mosaic", action="store_true", help="Close mosaic augmentation for final epochs.")
+    ap_train.add_argument(
+        "--resume",
+        type=str,
+        default=None,
+        help="Path to last.pt to resume from.",
+    )
+    ap_train.add_argument(
+        "--close_mosaic",
+        action="store_true",
+        help="Close mosaic augmentation for final epochs.",
+    )
     ap_train.add_argument("--seed", type=int, default=42)
     ap_train.add_argument("--patience", type=int, default=50)
     ap_train.add_argument("--optimizer", type=str, default="auto")
     ap_train.add_argument("--lr0", type=float, default=0.01)
     ap_train.add_argument("--lrf", type=float, default=0.01)
-    ap_train.add_argument("--degrees", type=float, default=0.0, help="Rotation degrees for augmentation.")
+    ap_train.add_argument(
+        "--degrees",
+        type=float,
+        default=0.0,
+        help="Rotation degrees for augmentation.",
+    )
     ap_train.add_argument("--hsv_h", type=float, default=0.015)
     ap_train.add_argument("--hsv_s", type=float, default=0.7)
     ap_train.add_argument("--hsv_v", type=float, default=0.4)
-    ap_train.add_argument("--no_mosaic", action="store_true", help="Disable mosaic augmentation.")
-    ap_train.add_argument("--cos_lr", action="store_true", help="Use cosine LR scheduler.")
-    ap_train.add_argument("--save_period", type=int, default=-1, help="Save checkpoint every n epochs. -1 to disable.")
+    ap_train.add_argument(
+        "--no_mosaic", action="store_true", help="Disable mosaic augmentation."
+    )
+    ap_train.add_argument(
+        "--cos_lr", action="store_true", help="Use cosine LR scheduler."
+    )
+    ap_train.add_argument(
+        "--save_period",
+        type=int,
+        default=-1,
+        help="Save checkpoint every n epochs. -1 to disable.",
+    )
     ap_train.set_defaults(func=cmd_train)
 
     # val
@@ -226,16 +268,29 @@ def build_parser() -> argparse.ArgumentParser:
     ap_val.set_defaults(func=cmd_val)
 
     # predict
-    ap_pred = sub.add_parser("predict", help="Run inference on images or videos.")
+    ap_pred = sub.add_parser(
+        "predict", help="Run inference on images or videos."
+    )
     ap_pred.add_argument("--weights", type=str, required=True)
-    ap_pred.add_argument("--source", type=str, required=True, help="Path to image/video/dir/glob.")
+    ap_pred.add_argument(
+        "--source",
+        type=str,
+        required=True,
+        help="Path to image/video/dir/glob.",
+    )
     ap_pred.add_argument("--imgsz", type=int, default=640)
     ap_pred.add_argument("--device", type=str, default="0")
     ap_pred.add_argument("--conf", type=float, default=0.25)
     ap_pred.add_argument("--iou", type=float, default=0.45)
-    ap_pred.add_argument("--save", action="store_true", help="Save visualized predictions.")
-    ap_pred.add_argument("--save_txt", action="store_true", help="Save labels to txt.")
-    ap_pred.add_argument("--save_conf", action="store_true", help="Save confidences in labels.")
+    ap_pred.add_argument(
+        "--save", action="store_true", help="Save visualized predictions."
+    )
+    ap_pred.add_argument(
+        "--save_txt", action="store_true", help="Save labels to txt."
+    )
+    ap_pred.add_argument(
+        "--save_conf", action="store_true", help="Save confidences in labels."
+    )
     ap_pred.add_argument("--project", type=str, default=default_project)
     ap_pred.add_argument("--name", type=str, default="y12_pred")
     ap_pred.add_argument("--vid_stride", type=int, default=1)
@@ -243,9 +298,17 @@ def build_parser() -> argparse.ArgumentParser:
     ap_pred.set_defaults(func=cmd_predict)
 
     # export
-    ap_exp = sub.add_parser("export", help="Export to various formats (onnx, openvino, tflite, etc.).")
+    ap_exp = sub.add_parser(
+        "export",
+        help="Export to various formats (onnx, openvino, tflite, etc.).",
+    )
     ap_exp.add_argument("--weights", type=str, required=True)
-    ap_exp.add_argument("--format", type=str, default="onnx", help="onnx, openvino, tflite, tfjs, coreml, torchscript, etc.")
+    ap_exp.add_argument(
+        "--format",
+        type=str,
+        default="onnx",
+        help="onnx, openvino, tflite, tfjs, coreml, torchscript, etc.",
+    )
     ap_exp.add_argument("--imgsz", type=int, default=640)
     ap_exp.add_argument("--dynamic", action="store_true")
     ap_exp.add_argument("--simplify", action="store_true")

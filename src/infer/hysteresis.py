@@ -10,11 +10,11 @@ from typing import Dict, List, Optional
 
 @dataclass
 class HysteresisConfig:
-    tau: float = 0.7
-    tau_low: float = 0.5
-    n_consecutive: int = 6
-    m_consecutive: int = 6
-    cooldown_sec: float = 30.0
+    tau: float = 0.5
+    tau_low: float = 0.3
+    n_consecutive: int = 4
+    m_consecutive: int = 4
+    cooldown_sec: float = 15.0
 
 
 @dataclass
