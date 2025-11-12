@@ -24,6 +24,14 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--video", type=Path, required=True)
     parser.add_argument("--det-weights", type=str, default="yolov12n.pt")
+    parser.add_argument("--det-conf", type=float, default=0.2)
+    parser.add_argument("--det-iou", type=float, default=0.45)
+    parser.add_argument(
+        "--det-classes",
+        type=str,
+        default="",
+        help="Comma-separated class ids to keep (e.g., 0 for person)",
+    )
     parser.add_argument("--cls-checkpoint", type=Path, required=True)
     parser.add_argument("--clip-len", type=int, default=32)
     parser.add_argument("--out", type=Path, default=Path("runs/events.json"))
@@ -31,6 +39,11 @@ def parse_args() -> argparse.Namespace:
         "--tracker", choices=["botsort", "bytetrack"], default="botsort"
     )
     parser.add_argument("--device", type=str, default="cuda")
+    parser.add_argument("--tau", type=float, default=0.65)
+    parser.add_argument("--tau-low", type=float, default=0.45)
+    parser.add_argument("--n-consec", type=int, default=6)
+    parser.add_argument("--m-consec", type=int, default=6)
+    parser.add_argument("--cooldown", type=float, default=20.0)
     parser.add_argument(
         "--debug",
         action="store_true",
@@ -58,15 +71,34 @@ def main() -> None:
     args = parse_args()
     device = torch.device(args.device if torch.cuda.is_available() else "cpu")
 
+    classes = (
+        [int(x) for x in args.det_classes.split(",") if x.strip()]
+        if args.det_classes
+        else None
+    )
     detector = YOLO12Detector(
-        DetectorConfig(weights=args.det_weights, device=str(device))
+        DetectorConfig(
+            weights=args.det_weights,
+            device=str(device),
+            conf=args.det_conf,
+            iou=args.det_iou,
+            classes=classes,
+        )
     )
     if args.tracker == "botsort":
         tracker = BotSortReID(BotSortConfig())
     else:
         tracker = ByteTrack(ByteTrackConfig())
 
-    monitor = HysteresisMonitor(HysteresisConfig())
+    monitor = HysteresisMonitor(
+        HysteresisConfig(
+            tau=args.tau,
+            tau_low=args.tau_low,
+            n_consecutive=args.n_consec,
+            m_consecutive=args.m_consec,
+            cooldown_sec=args.cooldown,
+        )
+    )
     classifier = FallTemporalCNN().to(device)
     checkpoint = torch.load(
         args.cls_checkpoint, map_location=device, weights_only=True
