@@ -5,6 +5,7 @@ public enum DetectionType {
     BOAR,
     ROE_DEER,
     MAGPIE,
+    BEAR,
     OTHER,
     HEAT_STRESS,
     FALL_DETECTED,
