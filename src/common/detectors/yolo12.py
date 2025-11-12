@@ -32,8 +32,11 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional, Sequence
+
+import numpy as np
 
 # Try to import ultralytics.
 try:
@@ -263,3 +266,65 @@ def main(argv: Optional[list[str]] = None) -> None:
 
 if __name__ == "__main__":
     main()
+
+
+@dataclass
+class DetectorConfig:
+    """Configuration for YOLOv12 detector wrapper."""
+
+    weights: str = "yolo12n.pt"
+    device: str = "cuda"
+    imgsz: int = 640
+    conf: float = 0.25
+    iou: float = 0.45
+    max_det: int = 200
+    classes: Optional[Sequence[int]] = None
+
+
+class YOLO12Detector:
+    """Thin wrapper around Ultralytics YOLOv12 for detector/tracker pipelines."""
+
+    def __init__(self, config: Optional[DetectorConfig] = None) -> None:
+        self.config = config or DetectorConfig()
+        self.model = YOLO(self.config.weights)
+        try:
+            self.model.to(self.config.device)
+        except Exception:
+            # Older ultralytics versions move to device during predict
+            pass
+        self.names = getattr(self.model, "names", {})
+
+    def detect(self, frame: np.ndarray) -> List[dict]:
+        """Run detection on a single frame and return list of dicts."""
+        results = self.model.predict(
+            source=frame,
+            imgsz=self.config.imgsz,
+            conf=self.config.conf,
+            iou=self.config.iou,
+            device=self.config.device,
+            classes=self.config.classes,
+            max_det=self.config.max_det,
+            verbose=False,
+        )
+        if not results:
+            return []
+        result = results[0]
+        boxes = getattr(result, "boxes", None)
+        if boxes is None:
+            return []
+        detections: List[dict] = []
+        for box in boxes:
+            xyxy = box.xyxy.squeeze().tolist()
+            if not isinstance(xyxy, list):
+                xyxy = list(xyxy)
+            score = float(box.conf.squeeze().tolist())
+            cls_id = int(box.cls.squeeze().tolist())
+            detections.append(
+                {
+                    "bbox": xyxy,
+                    "score": score,
+                    "class_id": cls_id,
+                    "label": self.names.get(cls_id, str(cls_id)),
+                }
+            )
+        return detections

@@ -116,13 +116,43 @@ def resolve_with_variants(root: Path, relative: Path) -> Optional[Path]:
         normalized = _normalize_segment(part)
         match = None
         for child in _iter_children(current, expect_dir=not is_last):
-            if child.name == part or _normalize_segment(child.name) == normalized:
+            if (
+                child.name == part
+                or _normalize_segment(child.name) == normalized
+            ):
                 match = child
                 break
         if match is None:
             return None
         current = match
     return current if current.exists() else None
+
+
+def build_video_index(video_root: Path) -> Dict[str, List[Path]]:
+    index: Dict[str, List[Path]] = {}
+    for pattern in ("*.mp4", "*.MP4"):
+        for path in video_root.rglob(pattern):
+            index.setdefault(path.name.lower(), []).append(path)
+    return index
+
+
+def lookup_video_by_name(
+    rel_path: Path, index: Dict[str, List[Path]]
+) -> Optional[Path]:
+    name = rel_path.name.lower()
+    matches = index.get(name)
+    if not matches:
+        return None
+    if len(matches) == 1:
+        return matches[0]
+    target_parent = rel_path.parent.name.lower() if rel_path.parent.name else ""
+    for candidate in matches:
+        cand_parent = (
+            candidate.parent.name.lower() if candidate.parent.name else ""
+        )
+        if target_parent and cand_parent == target_parent:
+            return candidate
+    return matches[0]
 
 
 def _coerce_float(value: object) -> Optional[float]:
@@ -177,10 +207,17 @@ def detect_fps(video_path: Path, ffprobe_bin: str) -> Optional[float]:
 def _extract_event_list(payload: object) -> List[Dict]:
     candidates: Sequence = []
     if isinstance(payload, dict):
+        obj = payload.get("object")
+        if isinstance(obj, list):
+            return obj
         for key in ("annotations", "events", "actions", "labels", "segments"):
             node = payload.get(key)
             if isinstance(node, list):
                 return node
+            if isinstance(node, dict):
+                nested = _extract_event_list(node)
+                if nested:
+                    return nested
         data_node = payload.get("data")
         if isinstance(data_node, dict):
             return _extract_event_list(data_node)
@@ -193,6 +230,9 @@ def _extract_frame_annotations(payload: object) -> List[Dict]:
     if isinstance(payload, dict):
         if isinstance(payload.get("annotations"), list):
             return payload["annotations"]
+        obj = payload.get("object")
+        if isinstance(obj, list):
+            return obj
         if isinstance(payload.get("objects"), list):
             return payload["objects"]
         data_node = payload.get("data")
@@ -203,8 +243,15 @@ def _extract_frame_annotations(payload: object) -> List[Dict]:
     return []
 
 
-def _extract_bbox(entry: Dict) -> Tuple[Optional[float], Optional[float], Optional[float], Optional[float]]:
-    cand = entry.get("bbox") or entry.get("box") or entry.get("rect") or entry.get("points")
+def _extract_bbox(
+    entry: Dict,
+) -> Tuple[Optional[float], Optional[float], Optional[float], Optional[float]]:
+    cand = (
+        entry.get("bbox")
+        or entry.get("box")
+        or entry.get("rect")
+        or entry.get("points")
+    )
     if isinstance(cand, dict):
         x = _coerce_float(cand.get("x") or cand.get("left"))
         y = _coerce_float(cand.get("y") or cand.get("top"))
@@ -255,27 +302,50 @@ def parse_video_json(
         LOGGER.warning("Failed to read %s: %s", json_path, exc)
         return []
 
-    fps = _coerce_float(
-        payload.get("fps")
-        or payload.get("FPS")
-        or payload.get("frameRate")
-        or payload.get("framesPerSecond")
+    info = payload
+    if isinstance(payload.get("annotations"), dict):
+        info = payload["annotations"]
+
+    def _lookup(meta: Dict, key: str) -> Optional[float]:
+        return _coerce_float(meta.get(key)) if isinstance(meta, dict) else None
+
+    fps = (
+        _lookup(info, "fps")
+        or _lookup(info, "FPS")
+        or _lookup(info, "frameRate")
+        or _lookup(info, "framesPerSecond")
+        or _lookup(payload, "fps")
+        or _lookup(payload, "FPS")
+        or _lookup(payload, "frameRate")
+        or _lookup(payload, "framesPerSecond")
     )
     if fps is None:
         fps = detect_fps(video_path, ffprobe_bin)
 
     rows: List[ManifestRow] = []
-    for entry in _extract_event_list(payload):
-        label = entry.get("label") or entry.get("actionName") or entry.get("event") or entry.get("behavior")
-        actor = entry.get("actor") or entry.get("actorId") or entry.get("trackId")
+    for entry in _extract_event_list(info):
+        label = (
+            entry.get("label")
+            or entry.get("actionName")
+            or entry.get("event")
+            or entry.get("behavior")
+        )
+        actor = (
+            entry.get("actor") or entry.get("actorId") or entry.get("trackId")
+        )
         start = _coerce_int(
             entry.get("start")
             or entry.get("startFrame")
             or entry.get("start_frame")
             or entry.get("startFrameIndex")
         )
+        start_pos = _coerce_float(
+            entry.get("startPosition") or entry.get("startTime")
+        )
         # Some entries expose direct time.
-        t_sec = _coerce_float(entry.get("time") or entry.get("timestamp"))
+        t_sec = _coerce_float(
+            entry.get("time") or entry.get("timestamp") or start_pos
+        )
         if t_sec is None and start is not None and fps:
             t_sec = start / fps if fps else None
         x, y, w, h = _extract_bbox(entry)
@@ -300,7 +370,9 @@ def parse_video_json(
     return rows
 
 
-def parse_frame_json(json_path: Path, image_path: Path, split: str) -> List[ManifestRow]:
+def parse_frame_json(
+    json_path: Path, image_path: Path, split: str
+) -> List[ManifestRow]:
     try:
         payload = json.loads(json_path.read_text(encoding="utf-8"))
     except Exception as exc:
@@ -321,7 +393,11 @@ def parse_frame_json(json_path: Path, image_path: Path, split: str) -> List[Mani
 
     rows: List[ManifestRow] = []
     annotations = _extract_frame_annotations(payload)
-    if not annotations and isinstance(payload, dict) and isinstance(payload.get("annotations"), dict):
+    if (
+        not annotations
+        and isinstance(payload, dict)
+        and isinstance(payload.get("annotations"), dict)
+    ):
         annotations = list(payload["annotations"].values())  # type: ignore
 
     for ann in annotations:
@@ -354,8 +430,12 @@ def parse_frame_json(json_path: Path, image_path: Path, split: str) -> List[Mani
 
 
 def collect_image_pairs(split_dir: Path) -> List[Tuple[Path, Path]]:
-    data_candidates = sorted(p for p in (split_dir / "원천데이터").glob("이미지*") if p.is_dir())
-    label_candidates = sorted(p for p in (split_dir / "라벨링데이터").glob("이미지*") if p.is_dir())
+    data_candidates = sorted(
+        p for p in (split_dir / "원천데이터").glob("이미지*") if p.is_dir()
+    )
+    label_candidates = sorted(
+        p for p in (split_dir / "라벨링데이터").glob("이미지*") if p.is_dir()
+    )
     pairs: List[Tuple[Path, Path]] = []
     if not data_candidates or not label_candidates:
         return pairs
@@ -372,7 +452,9 @@ def collect_image_pairs(split_dir: Path) -> List[Tuple[Path, Path]]:
     return pairs
 
 
-def infer_image_path(image_data_root: Path, label_root: Path, json_path: Path) -> Optional[Path]:
+def infer_image_path(
+    image_data_root: Path, label_root: Path, json_path: Path
+) -> Optional[Path]:
     try:
         rel = json_path.relative_to(label_root)
     except ValueError:
@@ -402,17 +484,26 @@ def build_manifest(args: argparse.Namespace) -> List[ManifestRow]:
         video_root = split_dir / "원천데이터" / "동영상"
         video_ann_root = split_dir / "라벨링데이터" / "동영상"
         if video_root.exists() and video_ann_root.exists():
+            video_index = build_video_index(video_root)
             for json_path in video_ann_root.rglob("*.json"):
                 rel = json_path.relative_to(video_ann_root)
                 rel_mp4 = rel.with_suffix(".mp4")
                 video_path = resolve_with_variants(video_root, rel_mp4)
                 if video_path is None:
                     rel_mp4_upper = rel.with_suffix(".MP4")
-                    video_path = resolve_with_variants(video_root, rel_mp4_upper)
+                    video_path = resolve_with_variants(
+                        video_root, rel_mp4_upper
+                    )
+                if video_path is None:
+                    video_path = lookup_video_by_name(rel_mp4, video_index)
                 if video_path is None:
                     LOGGER.debug("Missing video for %s", json_path)
                     continue
-                rows.extend(parse_video_json(json_path, video_path, split_name, args.ffprobe_bin))
+                rows.extend(
+                    parse_video_json(
+                        json_path, video_path, split_name, args.ffprobe_bin
+                    )
+                )
         else:
             LOGGER.warning("Video roots not found for %s", split_dir)
 
@@ -420,11 +511,15 @@ def build_manifest(args: argparse.Namespace) -> List[ManifestRow]:
             for image_data_root, label_root in collect_image_pairs(split_dir):
                 LOGGER.info("Scanning frame annotations under %s", label_root)
                 for json_path in label_root.rglob("*.json"):
-                    image_path = infer_image_path(image_data_root, label_root, json_path)
+                    image_path = infer_image_path(
+                        image_data_root, label_root, json_path
+                    )
                     if image_path is None:
                         LOGGER.debug("Missing paired image for %s", json_path)
                         continue
-                    rows.extend(parse_frame_json(json_path, image_path, split_name))
+                    rows.extend(
+                        parse_frame_json(json_path, image_path, split_name)
+                    )
 
     return rows
 
