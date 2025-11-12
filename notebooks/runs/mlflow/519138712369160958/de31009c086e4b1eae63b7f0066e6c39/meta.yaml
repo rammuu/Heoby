@@ -1,0 +1,14 @@
+artifact_uri: /home/j-k13e106/S13P31E106/notebooks/runs/mlflow/519138712369160958/de31009c086e4b1eae63b7f0066e6c39/artifacts
+end_time: 1762495377836
+entry_point_name: ''
+experiment_id: '519138712369160958'
+lifecycle_stage: active
+run_id: de31009c086e4b1eae63b7f0066e6c39
+run_name: wildlife_y12_smoketest_1107_0247
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1762483657303
+status: 3
+tags: []
+user_id: j-k13e106

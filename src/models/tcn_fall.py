@@ -49,7 +49,7 @@ class FrameEncoder(nn.Module):
     def forward(self, frames: torch.Tensor) -> torch.Tensor:
         # frames: (B, C, T, H, W)
         b, c, t, h, w = frames.shape
-        frames = frames.view(b * t, c, h, w)
+        frames = frames.reshape(b * t, c, h, w)
         feats = self.encoder(frames)  # (B*T, embed_dim, 1, 1)
         feats = feats.view(b, t, -1).permute(0, 2, 1)  # (B, embed_dim, T)
         return feats
