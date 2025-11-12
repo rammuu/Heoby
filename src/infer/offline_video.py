@@ -31,6 +31,11 @@ def parse_args() -> argparse.Namespace:
         "--tracker", choices=["botsort", "bytetrack"], default="botsort"
     )
     parser.add_argument("--device", type=str, default="cuda")
+    parser.add_argument(
+        "--debug",
+        action="store_true",
+        help="Print per-frame detection/track counts and scores",
+    )
     return parser.parse_args()
 
 
@@ -82,9 +87,10 @@ def main() -> None:
         for det in detections:
             det["crop"] = crop_patch(frame, det["bbox"])
         track_objects = tracker.update(detections)
-        print(
-            f"frame {frame_idx}: dets={len(detections)} tracks={len(track_objects)}"
-        )
+        if args.debug:
+            print(
+                f"[frame {frame_idx:05d}] dets={len(detections)} tracks={len(track_objects)}"
+            )
         timestamp = frame_idx / fps
 
         for track in track_objects:
@@ -104,6 +110,10 @@ def main() -> None:
                 )
                 with torch.no_grad():
                     score = torch.sigmoid(classifier(clip_tensor)).item()
+                if args.debug:
+                    print(
+                        f"    track={track.track_id:03d} score={score:.3f} bbox={track.bbox}"
+                    )
                 event = monitor.update(track.track_id, score, timestamp)
                 if event:
                     event["end_ms"] = event["start_ms"] + int(
