@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const DEFAULT_BASE_URL = import.meta.env.VITE_CCTV_BASE_URL
-  ? String(import.meta.env.VITE_CCTV_BASE_URL)
-  : import.meta.env.DEV
-  ? ""
-  : "https://k13e106.p.ssafy.io";
+const DEFAULT_BASE_URL = import.meta.env.VITE_CCTV_BASE_URL;
 
 interface CCTVPlayerProps {
   baseUrl?: string;
@@ -43,9 +39,8 @@ export function CCTVPlayer({
       const offer = await peer.createOffer();
       await peer.setLocalDescription(offer);
 
-      // const sanitizedStreamPath = streamPath.replace(/^\/+/, "");
-      const whepEndpoint = `https://k13e106.p.ssafy.io/stream/cctv/whep`;
-      // const whepEndpoint = `${sanitizedBaseUrl}/stream/cctv/`;
+      // cctv <= 시리얼 넘버
+      const whepEndpoint = `${baseUrl}/cctv/whep`;
       console.log("Connecting to WHEP endpoint:", whepEndpoint);
 
       const response = await fetch(whepEndpoint, {

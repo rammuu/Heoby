@@ -36,7 +36,8 @@ export function CctvPage() {
     if (serialNumber == null) {
       return null;
     }
-    return `cctv-${serialNumber}`;
+    // 시리얼 넘버를 그대로 사용
+    return serialNumber;
   }, []);
 
   // 초기 선택된 허수아비 설정
@@ -57,8 +58,13 @@ export function CctvPage() {
       return;
     }
 
+    // 시리얼 넘버로 먼저 연결 시도, 실패하면 "cctv"로 폴백
     void switchCctv(path).catch((err) => {
-      console.error("CCTV 스트림 전환 실패:", err);
+      console.error(`CCTV 스트림 전환 실패 (${path}):`, err);
+      console.log("기본 스트림(cctv)으로 연결 시도...");
+      return switchCctv("cctv").catch((fallbackErr) => {
+        console.error("기본 스트림 연결도 실패:", fallbackErr);
+      });
     });
   }, [buildStreamPath, isInitialized, selectedHeoby, switchCctv]);
 

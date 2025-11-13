@@ -2,41 +2,30 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useCctvStore } from "../store/cctvStore";
 import { CONNECTION_STATUS } from "../type/domain/cctv.domain";
 
-const DEFAULT_WHEP_URL = "https://k13e106.p.ssafy.io/whep";
-const DEFAULT_WHEP_PATH = "cctv";
-
 interface WhepOptions {
   url: string;
-  defaultPath: string;
 }
 
 const useWhepOptions = (): WhepOptions => {
-  const url =
-    import.meta.env.VITE_WHEP_URL?.trim() && import.meta.env.VITE_WHEP_URL !== ""
-      ? import.meta.env.VITE_WHEP_URL.trim()
-      : DEFAULT_WHEP_URL;
+  const url = import.meta.env.VITE_CCTV_BASE_URL;
 
-  const defaultPath =
-    import.meta.env.VITE_WHEP_DEFAULT_PATH?.trim() &&
-    import.meta.env.VITE_WHEP_DEFAULT_PATH !== ""
-      ? import.meta.env.VITE_WHEP_DEFAULT_PATH.trim()
-      : DEFAULT_WHEP_PATH;
-
-  return { url, defaultPath };
+  return { url };
 };
 
-const buildRequestUrl = (baseUrl: string, path: string) => {
-  const searchParam = `path=${encodeURIComponent(path)}`;
-  return baseUrl.includes("?") ? `${baseUrl}&${searchParam}` : `${baseUrl}?${searchParam}`;
+const buildRequestUrl = (baseUrl: string, serialNumber: string) => {
+  // ${VITE_CCTV_BASE_URL}/${serial_number}/whep 형식
+  return `${baseUrl}/${serialNumber}/whep`;
 };
 
 export function useCctvStream() {
-  const { url: whepUrl, defaultPath } = useWhepOptions();
+  const { url: whepUrl } = useWhepOptions();
   const videoRef = useRef<HTMLVideoElement>(null);
   const peerRef = useRef<RTCPeerConnection | null>(null);
 
   const connectionStatus = useCctvStore((state) => state.connectionStatus);
-  const setConnectionStatus = useCctvStore((state) => state.setConnectionStatus);
+  const setConnectionStatus = useCctvStore(
+    (state) => state.setConnectionStatus
+  );
   const stream = useCctvStore((state) => state.stream);
   const setStream = useCctvStore((state) => state.setStream);
   const clearStream = useCctvStore((state) => state.clearStream);
@@ -46,7 +35,9 @@ export function useCctvStream() {
   const [error, setError] = useState<Error | null>(null);
 
   const cleanupPeer = useCallback(() => {
-    peerRef.current?.getReceivers().forEach((receiver) => receiver.track?.stop());
+    peerRef.current
+      ?.getReceivers()
+      .forEach((receiver) => receiver.track?.stop());
     peerRef.current?.getSenders().forEach((sender) => sender.track?.stop());
     peerRef.current?.close();
     peerRef.current = null;
@@ -109,8 +100,7 @@ export function useCctvStream() {
   }, [setConnectionStatus, setStream]);
 
   const connectToPath = useCallback(
-    async (path?: string | null) => {
-      const targetPath = path?.trim() ? path.trim() : defaultPath;
+    async (serialNumber: string) => {
       setIsSwitching(true);
       setError(null);
       setConnectionStatus(CONNECTION_STATUS.CONNECTING);
@@ -123,7 +113,7 @@ export function useCctvStream() {
         const offer = await peer.createOffer();
         await peer.setLocalDescription(offer);
 
-        const endpoint = buildRequestUrl(whepUrl, targetPath);
+        const endpoint = buildRequestUrl(whepUrl, serialNumber);
         const response = await fetch(endpoint, {
           method: "POST",
           headers: {
@@ -151,7 +141,7 @@ export function useCctvStream() {
         setIsSwitching(false);
       }
     },
-    [cleanupPeer, createPeer, defaultPath, setConnectionStatus, whepUrl]
+    [cleanupPeer, createPeer, setConnectionStatus, whepUrl]
   );
 
   useEffect(() => {
