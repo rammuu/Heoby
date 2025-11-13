@@ -1,5 +1,6 @@
 package com.heoby.sensor.service;
 
+import com.heoby.global.common.entity.Scarecrow;
 import com.heoby.global.common.entity.Sensor;
 import com.heoby.global.common.enums.ComponentStatus;
 import com.heoby.scarecrow.repository.ScarecrowRepository;
@@ -63,4 +64,16 @@ public class SensorService {
     log.info("✅ [COMMIT] deviceId={} | Temp={} | Humi={}",
         req.deviceId(), req.temperature(), req.humidity());
   }
+
+  @Transactional
+  public void updateWorker(Scarecrow crow, int worker) {
+    var sOpt = sensorRepository.findTopByScarecrowOrderByUpdatedAtDesc(crow);
+    var s = sOpt.orElseGet(() -> com.heoby.global.common.entity.Sensor.builder()
+        .scarecrow(crow)
+        .worker(0)
+        .build());
+    s.setWorker(worker);
+    sensorRepository.save(s);
+  }
+
 }

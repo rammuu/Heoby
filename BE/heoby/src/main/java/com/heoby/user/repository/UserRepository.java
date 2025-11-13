@@ -30,4 +30,5 @@ public interface UserRepository extends JpaRepository<User, String> {
         @Param("userUuid") String userUuid,
         @Param("role") Role role
     );
+    Optional<User> findFirstByRole(Role role);
 }
