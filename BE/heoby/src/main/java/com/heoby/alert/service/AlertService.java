@@ -18,10 +18,11 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AlertService {
@@ -33,9 +34,6 @@ public class AlertService {
   private final DetectionRepository detectionRepository;
   private final DeviceTokenRepository deviceTokenRepository;
   private final FcmPushService fcmPushService;
-
-  @Value("${alert.admin-uuid:}")
-  private String adminUuid;
 
   @Transactional
   public void emitDetectionAlert(
@@ -59,9 +57,9 @@ public class AlertService {
         ? detectionRepository.findById(detectionId).orElse(null)
         : null;
 
-    User sender = (adminUuid != null && !adminUuid.isBlank())
-        ? userRepository.findByUserUuid(adminUuid).orElse(null)
-        : null;
+    User sender = userRepository.findFirstByRole(Role.ADMIN)
+        .orElseThrow(() -> new IllegalStateException(
+            "No ADMIN user found in database. At least one ADMIN user must exist."));
 
     User owner = crow.getUser();
     Optional<User> leaderOpt = Optional.empty();
@@ -96,9 +94,10 @@ public class AlertService {
           .filter(Objects::nonNull)
           .distinct()
           .collect(Collectors.toList());
-      if (tokens.isEmpty()) {
-        continue;
-      }
+
+      log.info("📨 FCM target user={} tokens={}", receiver.getUserUuid(), tokens);
+
+      if (tokens.isEmpty()) continue;
 
       String notiTitle = switch (severity) {
         case CRITICAL -> "⚠️ 긴급 알림";
@@ -110,27 +109,64 @@ public class AlertService {
       Map<String, String> data = new LinkedHashMap<>();
       data.put("alert_uuid", alertUuid);
       data.put("severity", severity.name());
-
-      String finalType = (type != null && !type.isBlank())
+      data.put("type", (type != null && !type.isBlank())
           ? type
-          : (detection != null && detection.getType() != null ? detection.getType().name() : "UNKNOWN");
-      data.put("type", finalType);
-
+          : (detection != null && detection.getType() != null ? detection.getType().name() : "UNKNOWN"));
       data.put("message", message);
       data.put("crow_uuid", crowUuid);
       data.put("scarecrow_name", (crow.getCrowName() != null) ? crow.getCrowName() : "");
       data.put("occurred_at", alert.getCreatedAt().toString());
-
       String thumb = (thumbnailUrl != null && !thumbnailUrl.isBlank())
           ? thumbnailUrl
           : (detection != null ? String.valueOf(detection.getSnapshotUrl()) : "");
       data.put("thumbnail_url", thumb);
-
       if (confidence != null) data.put("confidence", String.valueOf(confidence));
       if (lat != null) data.put("lat", String.valueOf(lat));
       if (lon != null) data.put("lon", String.valueOf(lon));
 
       fcmPushService.sendToTokens(tokens, notiTitle, notiBody, data);
     }
+  }
+
+  @Transactional
+  public void createWildlifeAlert(Detection detection) {
+    if (detection == null || detection.getScarecrow() == null)
+      throw new IllegalArgumentException("detection/scarecrow is null");
+
+    String crowUuid = detection.getScarecrow().getCrowUuid();
+    String type = detection.getType() != null ? detection.getType().name() : "WILDLIFE";
+    String title = "야생동물 감지";
+    String message = "허수아비 주변에서 야생동물이 감지되었습니다.";
+    AlertSeverity severity = switch (type) {
+      case "BOAR", "BEAR" -> AlertSeverity.CRITICAL;
+      default -> AlertSeverity.WARNING;
+    };
+    emitDetectionAlert(
+        crowUuid,
+        detection.getDetectionId(),
+        severity,
+        type,
+        title,
+        message,
+        null,
+        detection.getSnapshotUrl()
+    );
+  }
+
+  @Transactional
+  public void createIntruderAlert(Detection detection) {
+    if (detection == null || detection.getScarecrow() == null)
+      throw new IllegalArgumentException("detection/scarecrow is null");
+
+    emitDetectionAlert(
+        detection.getScarecrow().getCrowUuid(),
+        detection.getDetectionId(),
+        AlertSeverity.CRITICAL,
+        "INTRUDER",
+        "침입자 감지",
+        "야간에 사람이 감지되었습니다.",
+        null,
+        detection.getSnapshotUrl()
+    );
   }
 }
