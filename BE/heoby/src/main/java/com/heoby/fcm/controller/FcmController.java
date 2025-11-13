@@ -23,9 +23,6 @@ public class FcmController {
     return new RegisterTokenResponse("등록 완료", req.token());
   }
 
-  // ------------------------------
-  // 2) 토큰 비활성화 (로그아웃/해제)
-  // ------------------------------
   @PostMapping("/unregister")
   public UnregisterTokenResponse unregister(@Valid @RequestBody UnregisterTokenRequest req) {
     deviceTokenService.unregister(req.token());
@@ -35,13 +32,11 @@ public class FcmController {
   @PostMapping("/send")
   public SingleFcmResponse sendSingle(@Valid @RequestBody SendSingleDetectionRequest req) {
 
-    // DTO -> data-only payload로 변환
     Map<String, String> data = new LinkedHashMap<>();
     data.put("type", req.type());
     data.put("severity", req.severity());
     data.put("snapshot_url", req.snapshot_url());
 
-    // data-only 구현이므로 title은 null, body는 message만 넘김
     fcmPushService.sendToToken(req.token(), null, req.message(), data);
 
     return new SingleFcmResponse("단일 발송 요청 완료", 1);
