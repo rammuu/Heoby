@@ -110,7 +110,8 @@ export function NotificationsSection() {
         <BaseBox
           title="알림 목록"
           className="notification-grid__list"
-          contentClassName="flex-col items-stretch min-h-0"
+          contentClassName="items-stretch min-h-0"
+          scrollable={true}
         >
           <div className="flex flex-1 flex-col gap-3 p-6">
             {["first", "second", "third", "fourth"].map((placeholder) => (
@@ -146,6 +147,7 @@ export function NotificationsSection() {
           title="알림 목록"
           className="notification-grid__list"
           contentClassName="flex-col items-stretch min-h-0"
+          scrollable={true}
         >
           <div className="flex w-full flex-col min-h-0">
             <div className="flex items-center gap-2 border-t border-gray-100 px-4 py-3">
@@ -197,6 +199,7 @@ export function NotificationsSection() {
           <BaseBox
             title="상세 정보"
             contentClassName="flex-col items-stretch min-h-0"
+            scrollable={true}
           >
             <div className="flex-1 overflow-y-auto p-6">
               {selectedNotification ? (

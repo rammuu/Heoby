@@ -1,4 +1,5 @@
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+
 import '../../data/datasources/webrtc_client.dart';
 import '../../data/models/webrtc_models.dart';
 
@@ -27,7 +28,7 @@ class WebRTCService {
   }
 
   /// CCTV 연결
-  Future<void> connectToCctv(int cctvId) async {
+  Future<void> connectToCctv(String cctvId) async {
     if (_client == null) {
       throw Exception('WebRTC not initialized');
     }
@@ -46,7 +47,7 @@ class WebRTCService {
   }
 
   /// 원격 스트림 가져오기
-  Stream<MediaStream>? getRemoteStream(int cctvId) {
+  Stream<MediaStream>? getRemoteStream(String cctvId) {
     if (_client == null) return null;
     return _client!.getRemoteStream('cctv-$cctvId');
   }

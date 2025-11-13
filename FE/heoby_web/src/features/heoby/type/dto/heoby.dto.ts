@@ -9,6 +9,7 @@ export interface HeobyDto {
   owner_name: string;
   status: string;
   updated_at: string;
+  serial_number: string;
 }
 
 export interface HeobyListDto {
@@ -33,6 +34,7 @@ export const HeobyMapper = {
       heatDetection: null,
       voice: null,
       battery: null,
+      serial_number: dto.serial_number,
     };
   },
 };

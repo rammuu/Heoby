@@ -69,7 +69,7 @@ class WebRTCClient {
       _signaling.connect();
 
       if (roomId != null) {
-        _signaling.send({
+        await _signaling.send({
           'type': 'join',
           'payload': {'roomId': roomId},
         });
@@ -121,11 +121,15 @@ class WebRTCClient {
 
     // ICE Candidate 전송
     peer.on('ice-candidate', (candidate) {
-      _signaling.send({
-        'type': 'ice-candidate',
-        'to': peerId,
-        'payload': candidate,
-      });
+      if (_signaling.supportsTrickleIce) {
+        unawaited(
+          _signaling.send({
+            'type': 'ice-candidate',
+            'to': peerId,
+            'payload': candidate,
+          }),
+        );
+      }
     });
 
     // Track 수신
@@ -161,7 +165,7 @@ class WebRTCClient {
     final peer = await _createPeerConnection(peerId);
     final offer = await peer.createOffer();
 
-    _signaling.send({
+    await _signaling.send({
       'type': 'offer',
       'to': peerId,
       'payload': offer,
@@ -176,7 +180,7 @@ class WebRTCClient {
     await peer.setRemoteDescription(offer);
 
     final answer = await peer.createAnswer();
-    _signaling.send({
+    await _signaling.send({
       'type': 'answer',
       'to': peerId,
       'payload': answer,

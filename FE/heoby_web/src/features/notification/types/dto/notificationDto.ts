@@ -40,6 +40,7 @@ export const DetectionTypeDto = {
   HEAT_STRESS: "열",
   FALL_DETECTED: "낙상",
   NO_MOVEMENT: "움직임 없음",
+  BEAR: "곰",
 } as const;
 
 export type SeverityDto = typeof SeverityDto;

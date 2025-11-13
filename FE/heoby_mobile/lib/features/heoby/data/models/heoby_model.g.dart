@@ -14,6 +14,7 @@ _$HeobyModelImpl _$$HeobyModelImplFromJson(Map<String, dynamic> json) =>
       ownerName: json['owner_name'] as String,
       status: json['status'] as String,
       updatedAt: json['updated_at'] as String,
+      serialNumber: json['serial_number'] as String,
     );
 
 Map<String, dynamic> _$$HeobyModelImplToJson(_$HeobyModelImpl instance) =>
@@ -24,6 +25,7 @@ Map<String, dynamic> _$$HeobyModelImplToJson(_$HeobyModelImpl instance) =>
       'owner_name': instance.ownerName,
       'status': instance.status,
       'updated_at': instance.updatedAt,
+      'serial_number': instance.serialNumber,
     };
 
 _$HeobyListResponseImpl _$$HeobyListResponseImplFromJson(

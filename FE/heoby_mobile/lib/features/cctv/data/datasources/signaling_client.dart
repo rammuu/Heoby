@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../../core/utils/logger.dart';
 import '../models/webrtc_models.dart';
@@ -12,6 +13,10 @@ class SignalingClient {
   final int maxReconnectAttempts;
   final String? Function()? getToken;
 
+  final bool _useHttp;
+  final Dio _httpClient;
+  final Map<String, Uri> _httpResources = {};
+
   WebSocketChannel? _channel;
   SignalingStatus _status = SignalingStatus.disconnected;
   int _reconnectAttempts = 0;
@@ -23,11 +28,23 @@ class SignalingClient {
     required this.url,
     this.maxReconnectAttempts = 5,
     this.getToken,
-  });
+  })  : _useHttp = _isHttp(url),
+        _httpClient = Dio(BaseOptions(responseType: ResponseType.plain));
+
+  static bool _isHttp(String targetUrl) {
+    final scheme = Uri.parse(targetUrl).scheme;
+    return scheme == 'http' || scheme == 'https';
+  }
 
   /// 연결 시작
   void connect() {
     if (_status == SignalingStatus.connected || _status == SignalingStatus.connecting) {
+      return;
+    }
+
+    if (_useHttp) {
+      _setStatus(SignalingStatus.connected);
+      AppLogger.i('Signaling (HTTP/WHEP) ready: $url');
       return;
     }
 
@@ -62,7 +79,12 @@ class SignalingClient {
   }
 
   /// 메시지 전송
-  void send(Map<String, dynamic> message) {
+  Future<void> send(Map<String, dynamic> message) async {
+    if (_useHttp) {
+      await _handleHttpMessage(message);
+      return;
+    }
+
     if (_status != SignalingStatus.connected || _channel == null) {
       AppLogger.w('Cannot send message: not connected');
       return;
@@ -75,6 +97,84 @@ class SignalingClient {
     } catch (e) {
       AppLogger.e('Failed to send message: $e');
     }
+  }
+
+  Future<void> _handleHttpMessage(Map<String, dynamic> message) async {
+    final type = message['type'] as String?;
+    if (type == null) return;
+
+    switch (type) {
+      case 'offer':
+        await _sendWhepOffer(message);
+        break;
+      case 'ice-candidate':
+        await _sendWhepIceCandidate(message);
+        break;
+      default:
+        break;
+    }
+  }
+
+  Future<void> _sendWhepOffer(Map<String, dynamic> message) async {
+    final payload = message['payload'] as Map<String, dynamic>?;
+    final peerId = message['to'] as String?;
+    final sdp = payload?['sdp'] as String?;
+    if (sdp == null) return;
+
+    final uri = _buildHttpUri(peerId);
+
+    try {
+      final response = await _httpClient.postUri(
+        uri,
+        data: sdp,
+        options: Options(
+          headers: {'Content-Type': 'application/sdp'},
+        ),
+      );
+
+      final answerSdp = response.data as String?;
+      if (peerId != null) {
+        final location = response.headers.value('location');
+        if (location != null && location.isNotEmpty) {
+          _httpResources[peerId] = Uri.parse(location);
+        }
+      }
+
+      if (answerSdp != null) {
+        _emit(
+          SignalingMessageType.answer,
+          {
+            'from': peerId,
+            'payload': {
+              'sdp': answerSdp,
+              'type': 'answer',
+            },
+          },
+        );
+      }
+    } catch (e) {
+      AppLogger.e('Failed WHEP offer: $e');
+    }
+  }
+
+  Future<void> _sendWhepIceCandidate(Map<String, dynamic> message) async {
+    // 현재 WHEP 엔드포인트에서는 Trickle ICE가 필요하지 않습니다.
+    // 필요 시 Location 헤더를 사용해 PATCH 요청을 구현하세요.
+  }
+
+  Uri _buildHttpUri(String? peerId) {
+    final uri = Uri.parse(url);
+    final query = Map<String, String>.from(uri.queryParameters);
+    if (getToken != null) {
+      final token = getToken!();
+      if (token != null && token.isNotEmpty) {
+        query['token'] = token;
+      }
+    }
+    if (peerId != null) {
+      query['peer'] = peerId;
+    }
+    return uri.replace(queryParameters: query);
   }
 
   /// 메시지 수신 처리
@@ -119,18 +219,23 @@ class SignalingClient {
   /// 에러 처리
   void _handleError(dynamic error) {
     AppLogger.e('Signaling error: $error');
-    _tryReconnect();
+    if (!_useHttp) {
+      _tryReconnect();
+    }
   }
 
   /// 연결 해제 처리
   void _handleDisconnect() {
     AppLogger.w('Signaling disconnected');
     _setStatus(SignalingStatus.disconnected);
-    _tryReconnect();
+    if (!_useHttp) {
+      _tryReconnect();
+    }
   }
 
   /// 재연결 시도
   void _tryReconnect() {
+    if (_useHttp) return;
     if (_reconnectAttempts >= maxReconnectAttempts) {
       AppLogger.e('Max reconnect attempts reached');
       return;
@@ -183,10 +288,15 @@ class SignalingClient {
   /// 연결 종료
   void close() {
     _reconnectTimer?.cancel();
-    _channel?.sink.close();
-    _channel = null;
+    if (_channel != null) {
+      _channel?.sink.close();
+      _channel = null;
+    }
+    _httpResources.clear();
     _eventHandlers.clear();
     _setStatus(SignalingStatus.disconnected);
     AppLogger.i('Signaling client closed');
   }
+
+  bool get supportsTrickleIce => !_useHttp;
 }

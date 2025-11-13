@@ -35,6 +35,11 @@ export default defineConfig(({ command }) => ({
               changeOrigin: true,
               ws: true,
             },
+            "/whep": {
+              target: HTTPS_API_ORIGIN,
+              changeOrigin: true,
+              secure: false,
+            },
           },
         }
       : undefined,

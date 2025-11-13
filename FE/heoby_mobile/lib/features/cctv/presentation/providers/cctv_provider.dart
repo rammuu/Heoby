@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:heoby_mobile/core/di/injection.dart';
+import 'package:heoby_mobile/features/auth/domain/entities/user_entity.dart';
+import 'package:heoby_mobile/features/auth/presentation/providers/user_provider.dart';
 import 'package:heoby_mobile/features/cctv/domain/entities/workers_entity.dart';
 import 'package:heoby_mobile/features/cctv/domain/usecases/get_workers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -33,7 +35,9 @@ class Cctv extends _$Cctv {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final workers = await _getWorkers();
+      final user = ref.watch(userProvider);
+      final role = user?.role ?? UserRole.user;
+      final workers = await _getWorkers(role);
       state = state.copyWith(
         data: workers,
         isLoading: false,

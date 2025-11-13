@@ -37,8 +37,6 @@ extension UserModelX on UserModel {
         return UserRole.user;
       case 'LEADER':
         return UserRole.leader;
-      case 'ADMIN':
-        return UserRole.admin;
       default:
         return UserRole.user;
     }

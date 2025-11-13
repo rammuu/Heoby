@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:heoby_mobile/core/constants/api_endpoints.dart';
+import 'package:heoby_mobile/shared/widgets/log/debug_log.dart';
 
 import 'auth_interceptor.dart';
 
@@ -18,31 +19,31 @@ class DioClient {
     );
 
     // Auth Interceptor 추가 (AccessToken 자동 추가 & 401 에러 시 자동 갱신)
-    _dio.interceptors.add(AuthInterceptor(container));
+    _dio.interceptors.add(AuthInterceptor(container, _dio));
 
     // Logging Interceptor 추가 (간결한 request/response 로깅)
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          print('-----REQUEST-----');
-          print('${options.method} ${options.uri}');
+          debugPrintLog('-----REQUEST-----');
+          debugPrintLog('${options.method} ${options.uri}');
           if (options.data != null) {
-            print('  Body: ${options.data}');
+            debugPrintLog('  Body: ${options.data}');
           }
           return handler.next(options);
         },
         onResponse: (response, handler) {
-          print('-----RESPONSE-----');
-          print('${response.statusCode} ${response.requestOptions.uri.path}');
+          debugPrintLog('-----RESPONSE-----');
+          debugPrintLog('${response.statusCode} ${response.requestOptions.uri.path}');
           if (response.data != null) {
-            print('  Data: ${response.data}');
+            debugPrintLog('  Data: ${response.data}');
           }
           return handler.next(response);
         },
         onError: (error, handler) {
-          print('✗ ${error.response?.statusCode ?? '???'} ${error.requestOptions.uri.path}');
+          debugPrintLog('✗ ${error.response?.statusCode ?? '???'} ${error.requestOptions.uri.path}');
           if (error.response?.data != null) {
-            print('  Error: ${error.response?.data}');
+            debugPrintLog('  Error: ${error.response?.data}');
           }
           return handler.next(error);
         },

@@ -24,6 +24,7 @@ mixin _$HeobyEntity {
   String get status => throw _privateConstructorUsedError;
   String get updatedAt => throw _privateConstructorUsedError;
   bool get isOwner => throw _privateConstructorUsedError;
+  String get serialNumber => throw _privateConstructorUsedError;
 
   /// Create a copy of HeobyEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -47,6 +48,7 @@ abstract class $HeobyEntityCopyWith<$Res> {
     String status,
     String updatedAt,
     bool isOwner,
+    String serialNumber,
   });
 
   $LocationCopyWith<$Res> get location;
@@ -74,6 +76,7 @@ class _$HeobyEntityCopyWithImpl<$Res, $Val extends HeobyEntity>
     Object? status = null,
     Object? updatedAt = null,
     Object? isOwner = null,
+    Object? serialNumber = null,
   }) {
     return _then(
       _value.copyWith(
@@ -105,6 +108,10 @@ class _$HeobyEntityCopyWithImpl<$Res, $Val extends HeobyEntity>
                 ? _value.isOwner
                 : isOwner // ignore: cast_nullable_to_non_nullable
                       as bool,
+            serialNumber: null == serialNumber
+                ? _value.serialNumber
+                : serialNumber // ignore: cast_nullable_to_non_nullable
+                      as String,
           )
           as $Val,
     );
@@ -138,6 +145,7 @@ abstract class _$$HeobyEntityImplCopyWith<$Res>
     String status,
     String updatedAt,
     bool isOwner,
+    String serialNumber,
   });
 
   @override
@@ -165,6 +173,7 @@ class __$$HeobyEntityImplCopyWithImpl<$Res>
     Object? status = null,
     Object? updatedAt = null,
     Object? isOwner = null,
+    Object? serialNumber = null,
   }) {
     return _then(
       _$HeobyEntityImpl(
@@ -196,6 +205,10 @@ class __$$HeobyEntityImplCopyWithImpl<$Res>
             ? _value.isOwner
             : isOwner // ignore: cast_nullable_to_non_nullable
                   as bool,
+        serialNumber: null == serialNumber
+            ? _value.serialNumber
+            : serialNumber // ignore: cast_nullable_to_non_nullable
+                  as String,
       ),
     );
   }
@@ -212,6 +225,7 @@ class _$HeobyEntityImpl extends _HeobyEntity {
     required this.status,
     required this.updatedAt,
     required this.isOwner,
+    required this.serialNumber,
   }) : super._();
 
   @override
@@ -228,10 +242,12 @@ class _$HeobyEntityImpl extends _HeobyEntity {
   final String updatedAt;
   @override
   final bool isOwner;
+  @override
+  final String serialNumber;
 
   @override
   String toString() {
-    return 'HeobyEntity(id: $id, name: $name, location: $location, ownerName: $ownerName, status: $status, updatedAt: $updatedAt, isOwner: $isOwner)';
+    return 'HeobyEntity(id: $id, name: $name, location: $location, ownerName: $ownerName, status: $status, updatedAt: $updatedAt, isOwner: $isOwner, serialNumber: $serialNumber)';
   }
 
   @override
@@ -248,7 +264,9 @@ class _$HeobyEntityImpl extends _HeobyEntity {
             (identical(other.status, status) || other.status == status) &&
             (identical(other.updatedAt, updatedAt) ||
                 other.updatedAt == updatedAt) &&
-            (identical(other.isOwner, isOwner) || other.isOwner == isOwner));
+            (identical(other.isOwner, isOwner) || other.isOwner == isOwner) &&
+            (identical(other.serialNumber, serialNumber) ||
+                other.serialNumber == serialNumber));
   }
 
   @override
@@ -261,6 +279,7 @@ class _$HeobyEntityImpl extends _HeobyEntity {
     status,
     updatedAt,
     isOwner,
+    serialNumber,
   );
 
   /// Create a copy of HeobyEntity
@@ -281,6 +300,7 @@ abstract class _HeobyEntity extends HeobyEntity {
     required final String status,
     required final String updatedAt,
     required final bool isOwner,
+    required final String serialNumber,
   }) = _$HeobyEntityImpl;
   const _HeobyEntity._() : super._();
 
@@ -298,6 +318,8 @@ abstract class _HeobyEntity extends HeobyEntity {
   String get updatedAt;
   @override
   bool get isOwner;
+  @override
+  String get serialNumber;
 
   /// Create a copy of HeobyEntity
   /// with the given fields replaced by the non-null parameter values.

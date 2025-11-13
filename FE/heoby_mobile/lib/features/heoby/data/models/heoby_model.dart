@@ -15,6 +15,7 @@ class HeobyModel with _$HeobyModel {
     @JsonKey(name: 'owner_name') required String ownerName,
     required String status,
     @JsonKey(name: 'updated_at') required String updatedAt,
+    @JsonKey(name: 'serial_number') required String serialNumber,
   }) = _HeobyModel;
 
   factory HeobyModel.fromJson(Map<String, dynamic> json) => _$HeobyModelFromJson(json);
@@ -30,6 +31,7 @@ extension HeobyModelX on HeobyModel {
     status: status,
     updatedAt: updatedAt,
     isOwner: isOwner,
+    serialNumber: serialNumber,
   );
 }
 
