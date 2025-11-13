@@ -30,6 +30,8 @@ mixin _$HeobyModel {
   String get status => throw _privateConstructorUsedError;
   @JsonKey(name: 'updated_at')
   String get updatedAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'serial_number')
+  String get serialNumber => throw _privateConstructorUsedError;
 
   /// Serializes this HeobyModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -55,6 +57,7 @@ abstract class $HeobyModelCopyWith<$Res> {
     @JsonKey(name: 'owner_name') String ownerName,
     String status,
     @JsonKey(name: 'updated_at') String updatedAt,
+    @JsonKey(name: 'serial_number') String serialNumber,
   });
 
   $LocationCopyWith<$Res> get location;
@@ -81,6 +84,7 @@ class _$HeobyModelCopyWithImpl<$Res, $Val extends HeobyModel>
     Object? ownerName = null,
     Object? status = null,
     Object? updatedAt = null,
+    Object? serialNumber = null,
   }) {
     return _then(
       _value.copyWith(
@@ -107,6 +111,10 @@ class _$HeobyModelCopyWithImpl<$Res, $Val extends HeobyModel>
             updatedAt: null == updatedAt
                 ? _value.updatedAt
                 : updatedAt // ignore: cast_nullable_to_non_nullable
+                      as String,
+            serialNumber: null == serialNumber
+                ? _value.serialNumber
+                : serialNumber // ignore: cast_nullable_to_non_nullable
                       as String,
           )
           as $Val,
@@ -140,6 +148,7 @@ abstract class _$$HeobyModelImplCopyWith<$Res>
     @JsonKey(name: 'owner_name') String ownerName,
     String status,
     @JsonKey(name: 'updated_at') String updatedAt,
+    @JsonKey(name: 'serial_number') String serialNumber,
   });
 
   @override
@@ -166,6 +175,7 @@ class __$$HeobyModelImplCopyWithImpl<$Res>
     Object? ownerName = null,
     Object? status = null,
     Object? updatedAt = null,
+    Object? serialNumber = null,
   }) {
     return _then(
       _$HeobyModelImpl(
@@ -193,6 +203,10 @@ class __$$HeobyModelImplCopyWithImpl<$Res>
             ? _value.updatedAt
             : updatedAt // ignore: cast_nullable_to_non_nullable
                   as String,
+        serialNumber: null == serialNumber
+            ? _value.serialNumber
+            : serialNumber // ignore: cast_nullable_to_non_nullable
+                  as String,
       ),
     );
   }
@@ -208,6 +222,7 @@ class _$HeobyModelImpl implements _HeobyModel {
     @JsonKey(name: 'owner_name') required this.ownerName,
     required this.status,
     @JsonKey(name: 'updated_at') required this.updatedAt,
+    @JsonKey(name: 'serial_number') required this.serialNumber,
   });
 
   factory _$HeobyModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -228,10 +243,13 @@ class _$HeobyModelImpl implements _HeobyModel {
   @override
   @JsonKey(name: 'updated_at')
   final String updatedAt;
+  @override
+  @JsonKey(name: 'serial_number')
+  final String serialNumber;
 
   @override
   String toString() {
-    return 'HeobyModel(scarecrowUuid: $scarecrowUuid, name: $name, location: $location, ownerName: $ownerName, status: $status, updatedAt: $updatedAt)';
+    return 'HeobyModel(scarecrowUuid: $scarecrowUuid, name: $name, location: $location, ownerName: $ownerName, status: $status, updatedAt: $updatedAt, serialNumber: $serialNumber)';
   }
 
   @override
@@ -248,7 +266,9 @@ class _$HeobyModelImpl implements _HeobyModel {
                 other.ownerName == ownerName) &&
             (identical(other.status, status) || other.status == status) &&
             (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt));
+                other.updatedAt == updatedAt) &&
+            (identical(other.serialNumber, serialNumber) ||
+                other.serialNumber == serialNumber));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -261,6 +281,7 @@ class _$HeobyModelImpl implements _HeobyModel {
     ownerName,
     status,
     updatedAt,
+    serialNumber,
   );
 
   /// Create a copy of HeobyModel
@@ -285,6 +306,7 @@ abstract class _HeobyModel implements HeobyModel {
     @JsonKey(name: 'owner_name') required final String ownerName,
     required final String status,
     @JsonKey(name: 'updated_at') required final String updatedAt,
+    @JsonKey(name: 'serial_number') required final String serialNumber,
   }) = _$HeobyModelImpl;
 
   factory _HeobyModel.fromJson(Map<String, dynamic> json) =
@@ -305,6 +327,9 @@ abstract class _HeobyModel implements HeobyModel {
   @override
   @JsonKey(name: 'updated_at')
   String get updatedAt;
+  @override
+  @JsonKey(name: 'serial_number')
+  String get serialNumber;
 
   /// Create a copy of HeobyModel
   /// with the given fields replaced by the non-null parameter values.

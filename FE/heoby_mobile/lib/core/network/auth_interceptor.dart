@@ -9,8 +9,10 @@ import '../utils/logger.dart';
 /// - 401 에러 발생 시 RefreshToken으로 자동 갱신 후 재시도
 class AuthInterceptor extends Interceptor {
   final ProviderContainer container;
+  final Dio dio;
+  bool _isRefreshing = false;
 
-  AuthInterceptor(this.container);
+  AuthInterceptor(this.container, this.dio);
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -29,32 +31,41 @@ class AuthInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
+    // 로그인/회원가입/토큰갱신 API는 401 처리하지 않음
+    final publicPaths = ['/auth/login', '/auth/signup', '/auth/refresh'];
+    final isPublicApi = publicPaths.any((path) => err.requestOptions.path.contains(path));
+
     // 401 Unauthorized 에러인 경우 토큰 갱신 시도
-    if (err.response?.statusCode == 401) {
+    if (err.response?.statusCode == 401 && !isPublicApi && !_isRefreshing) {
+      _isRefreshing = true;
       AppLogger.w('🔑 토큰 갱신 시도...');
 
-      // 토큰 갱신 시도
-      final newAccessToken = await container.read(authProvider.notifier).refreshAccessToken();
+      try {
+        // 토큰 갱신 시도
+        final newAccessToken = await container.read(authProvider.notifier).refreshAccessToken();
 
-      if (newAccessToken != null) {
-        // 토큰 갱신 성공 → 원래 요청 재시도
-        AppLogger.i('🔑 토큰 갱신 완료');
+        if (newAccessToken != null) {
+          // 토큰 갱신 성공 → 원래 요청 재시도
+          AppLogger.i('🔑 토큰 갱신 완료');
 
-        final options = err.requestOptions;
-        options.headers['Authorization'] = 'Bearer $newAccessToken';
+          final options = err.requestOptions;
+          options.headers['Authorization'] = 'Bearer $newAccessToken';
 
-        try {
-          // 원래 요청 재시도
-          final response = await Dio().fetch(options);
-          return handler.resolve(response);
-        } catch (e) {
-          // 재시도 실패
+          try {
+            // 원래 Dio 인스턴스로 재시도 (interceptor는 이미 통과했으므로 재귀 방지됨)
+            final response = await dio.fetch(options);
+            return handler.resolve(response);
+          } catch (e) {
+            // 재시도 실패
+            return handler.next(err);
+          }
+        } else {
+          // 토큰 갱신 실패 → 로그아웃 처리됨 (refreshAccessToken에서 처리)
+          AppLogger.e('🔑 토큰 갱신 실패');
           return handler.next(err);
         }
-      } else {
-        // 토큰 갱신 실패 → 로그아웃 처리됨 (refreshAccessToken에서 처리)
-        AppLogger.e('🔑 토큰 갱신 실패');
-        return handler.next(err);
+      } finally {
+        _isRefreshing = false;
       }
     }
 

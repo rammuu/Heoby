@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:heoby_mobile/core/constants/api_endpoints.dart';
 import 'package:heoby_mobile/core/network/dio_client.dart';
+import 'package:heoby_mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:heoby_mobile/features/cctv/data/models/workers_model.dart';
 
 class CctvRemoteDatasource {
@@ -8,9 +9,9 @@ class CctvRemoteDatasource {
 
   CctvRemoteDatasource(this._client);
 
-  Future<WorkersModel> getWorkers() async {
+  Future<WorkersModel> getWorkers(UserRole role) async {
     try {
-      final response = await _client.get(DashboardApi.workers);
+      final response = await _client.get(CctvApi.workers(role));
 
       return WorkersModel.fromJson(response.data);
     } on DioException catch (e) {

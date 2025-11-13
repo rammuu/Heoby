@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:heoby_mobile/shared/widgets/log/debug_log.dart';
 import 'package:logger/logger.dart';
 
 import 'app.dart';
@@ -48,10 +49,10 @@ void main() async {
     onAuthFailed: (ex) {
       switch (ex) {
         case NQuotaExceededException(:final message):
-          print("사용량 초과 (message: $message)");
+          debugPrintLog("사용량 초과 (message: $message)");
           break;
         case NUnauthorizedClientException() || NClientUnspecifiedException() || NAnotherAuthFailedException():
-          print("인증 실패: $ex");
+          debugPrintLog("인증 실패: $ex");
           break;
       }
     },

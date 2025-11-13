@@ -6,7 +6,7 @@ part of 'heoby_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$heobyListHash() => r'1d6a3232d636eaa06e6305d2d3a8355bb134f11b';
+String _$heobyListHash() => r'20b00806ca608e0a28ca4ba6705777620d66017f';
 
 /// 전체 허수아비 목록 Provider
 /// 내 허수아비가 먼저, 마을 허수아비가 나중에 표시됨

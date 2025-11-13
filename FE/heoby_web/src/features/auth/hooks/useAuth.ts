@@ -1,6 +1,7 @@
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUserStore } from "@/features/auth/store/userStore";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { AuthApi } from "../api/authApi";
 import type { UserState } from "../type/domain/user.domain";
 import { type LoginReqDto, type LoginResDto } from "../type/dto/login.dto";
@@ -97,24 +98,28 @@ export const useAutoLogin = () => {
     retry: false, // 실패 시 재시도 안 함
   });
 
-  // 성공 시 처리
-  if (query.isSuccess && query.data) {
-    useAuthStore
-      .getState()
-      .setAuth(
-        query.data.accessToken,
-        query.data.refreshToken,
-        query.data.userUuid
-      );
-    queryClient.invalidateQueries({ queryKey: USER_KEY.get() });
-  }
+  // 성공 시 처리 - useEffect로 side effect 처리
+  useEffect(() => {
+    if (query.isSuccess && query.data) {
+      useAuthStore
+        .getState()
+        .setAuth(
+          query.data.accessToken,
+          query.data.refreshToken,
+          query.data.userUuid
+        );
+      queryClient.invalidateQueries({ queryKey: USER_KEY.get() });
+    }
+  }, [query.isSuccess, query.data, queryClient]);
 
-  // 실패 시 처리
-  if (query.isError) {
-    console.error("자동 로그인 실패:", query.error);
-    localStorage.removeItem("refreshToken");
-    useAuthStore.getState().clearAuth();
-  }
+  // 실패 시 처리 - useEffect로 side effect 처리
+  useEffect(() => {
+    if (query.isError) {
+      console.error("자동 로그인 실패:", query.error);
+      localStorage.removeItem("refreshToken");
+      useAuthStore.getState().clearAuth();
+    }
+  }, [query.isError, query.error]);
 
   return query;
 };

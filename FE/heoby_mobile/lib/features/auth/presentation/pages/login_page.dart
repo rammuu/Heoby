@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heoby_mobile/shared/widgets/box/base_box.dart';
+import 'package:heoby_mobile/shared/widgets/log/debug_log.dart';
 
 import '../providers/auth_provider.dart';
 
@@ -25,19 +26,28 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _handleLogin() async {
+    debugPrintLog('🔵 [LOGIN_PAGE] _handleLogin 호출됨');
+
     if (!_formKey.currentState!.validate()) {
+      debugPrintLog('🔵 [LOGIN_PAGE] 폼 검증 실패');
       return;
     }
 
+    debugPrintLog('🔵 [LOGIN_PAGE] 폼 검증 성공 - 로그인 시도');
+
     try {
       // AuthProvider를 사용한 로그인
+      debugPrintLog('🔵 [LOGIN_PAGE] authProvider.login 호출 직전');
       await ref.read(authProvider.notifier).login(email: _emailController.text, password: _passwordController.text);
+      debugPrintLog('🔵 [LOGIN_PAGE] authProvider.login 완료');
 
       if (mounted) {
+        debugPrintLog('🔵 [LOGIN_PAGE] 로그인 성공 - SnackBar 표시');
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('로그인 성공!')));
         // Router Guard가 자동으로 홈으로 리다이렉트
       }
     } catch (e) {
+      debugPrintLog('🔵 [LOGIN_PAGE] 로그인 실패: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('로그인에 실패했습니다: $e')));
       }

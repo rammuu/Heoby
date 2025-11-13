@@ -17,5 +17,6 @@ class HeobyEntity with _$HeobyEntity {
     required String status,
     required String updatedAt,
     required bool isOwner,
+    required String serialNumber,
   }) = _HeobyEntity;
 }

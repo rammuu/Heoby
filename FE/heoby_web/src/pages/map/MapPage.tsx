@@ -10,7 +10,7 @@ export function MapPage() {
       <div className="py-4">
         <section className="custom-map-grid">
           <div className="custom-map-grid__map">
-            <div className="relative w-full min-h-[360px] rounded-3xl bg-amber-50 shadow-md">
+            <div className="relative w-full h-[360px] md:h-[500px] lg:h-full rounded-3xl bg-amber-50 shadow-md">
               <Map className="rounded-3xl h-full w-full" />
             </div>
           </div>

@@ -10,7 +10,7 @@ import { TableRowLayout } from "@/shared/components/Table/TableRowLayout";
 
 export function WeatherTable() {
   const selectedHeoby = useHeobyStore((state) => state.selectedHeoby);
-  const { data, isLoading, error } = useWeather(selectedHeoby?.uuid || "");
+  const { data, isLoading, error } = useWeather(selectedHeoby?.uuid ?? null);
 
   const filteredData =
     data?.weather_forecast

@@ -17,4 +17,5 @@ export interface Heoby {
   heatDetection: boolean | null;
   voice: boolean | null;
   battery: number | null;
+  serial_number: string | null;
 }

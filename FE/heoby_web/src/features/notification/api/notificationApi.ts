@@ -20,3 +20,21 @@ export const markNotificationAsRead = async (
 ): Promise<void> => {
   await ApiClient.put(ENDPOINTS.NOTIFICATION.READ(alertUuid));
 };
+
+interface RegisterFcmPayload {
+  userUuid: string;
+  platform: string;
+  token: string;
+}
+
+export const registerFCM = async ({
+  userUuid,
+  platform,
+  token,
+}: RegisterFcmPayload): Promise<void> => {
+  await ApiClient.post(ENDPOINTS.FCM.REGISTER, {
+    userUuid,
+    platform,
+    token,
+  });
+};

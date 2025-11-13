@@ -6,7 +6,7 @@ part of 'notification_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$notificationListHash() => r'171630053cff70c7464d2ef8687eba645ead38f5';
+String _$notificationListHash() => r'18312f0c62f0822615089a2db5c08fb7e09696aa';
 
 /// 알림 목록 Provider
 ///
