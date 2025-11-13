@@ -48,7 +48,8 @@ export function CCTVPlayer({
           ? baseUrl.slice(0, -1)
           : baseUrl;
       // const sanitizedStreamPath = streamPath.replace(/^\/+/, "");
-      const whepEndpoint = `${sanitizedBaseUrl}/stream/cctv/`;
+      const whepEndpoint = `https://k13e106.p.ssafy.io/stream/cctv/whep`;
+      // const whepEndpoint = `${sanitizedBaseUrl}/stream/cctv/`;
       console.log("Connecting to WHEP endpoint:", whepEndpoint);
 
       const response = await fetch(whepEndpoint, {
