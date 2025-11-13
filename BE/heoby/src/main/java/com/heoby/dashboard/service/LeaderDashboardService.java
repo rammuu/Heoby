@@ -46,16 +46,12 @@ public class LeaderDashboardService {
   public WorkerResponse getWorkerCount(String userUuid) {
     User currentUser = userRepository.findByUserUuid(userUuid)
         .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-    if (currentUser.getUserVillageId() == null) {
+    Long villageId = currentUser.getUserVillageId();
+    if (villageId == null) {
       return new WorkerResponse(0);
     }
-
-    List<User> villageUsers = userRepository.findByUserVillageId(currentUser.getUserVillageId());
-    List<String> villageUserUuids = villageUsers.stream().map(User::getUserUuid).toList();
-
-    List<Scarecrow> scarecrows = scarecrowRepository.findByUser_UserUuidIn(villageUserUuids);
-    return new WorkerResponse(scarecrows.size());
+    int workers = sensorRepository.sumWorkerByVillageId(villageId);
+    return new WorkerResponse(workers);
   }
 
   @Transactional(readOnly = true)
