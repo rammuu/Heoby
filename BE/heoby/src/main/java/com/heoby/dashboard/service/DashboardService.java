@@ -41,10 +41,6 @@ public class DashboardService {
   private final UserRepository userRepository;
   private final KmaWeatherClient kmaWeatherClient;
 
-  /**
-   * 현재는 허수아비 수를 "작업자 수"로 임시 반환.
-   * 이후 AI 모델이 실제 작업자 수를 계산하게 되면 교체 예정.
-   */
   public WorkerResponse getWorkerCount(String userUuid) {
     List<Scarecrow> scarecrows = scarecrowRepository.findByUser_UserUuid(userUuid);
     return new WorkerResponse(scarecrows.size());
@@ -139,6 +135,7 @@ public class DashboardService {
     return new ScarecrowItem(
         s.getCrowUuid(),
         s.getCrowName(),
+        s.getSerialNumber(),
         location,
         (s.getUser() != null) ? s.getUser().getUsername() : null,
         resolveStatus(s),

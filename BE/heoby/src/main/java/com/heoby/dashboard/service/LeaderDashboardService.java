@@ -151,6 +151,7 @@ public class LeaderDashboardService {
     return new ScarecrowItem(
         s.getCrowUuid(),
         s.getCrowName(),
+        s.getSerialNumber(),
         location,
         (s.getUser() != null) ? s.getUser().getUsername() : null,
         resolveStatus(s),
