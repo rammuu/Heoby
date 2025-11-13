@@ -1,3 +1,5 @@
+import 'package:heoby_mobile/features/auth/domain/entities/user_entity.dart';
+
 /// Swagger API 엔드포인트 정의
 class ApiEndpoints {
   ApiEndpoints._();
@@ -7,74 +9,112 @@ class ApiEndpoints {
     defaultValue: 'https://k13e106.p.ssafy.io/dev/api',
   );
 
-  /// 연결 타임아웃 (밀리초)
   static const int connectTimeout = 30000;
-
-  /// 응답 타임아웃 (밀리초)
   static const int receiveTimeout = 30000;
 }
 
-/// Auth
 class AuthApi {
   AuthApi._();
 
-  /// POST /auth/login
   static const String login = '/auth/login';
-
-  /// POST /auth/signup
-  static const String signup = '/auth/signup';
-
-  /// POST /auth/refresh
-  static const String refresh = '/auth/refresh';
-
-  /// POST /auth/logout
   static const String logout = '/auth/logout';
+  static const String refresh = '/auth/refresh';
+  static const String signup = '/auth/signup';
 }
 
-/// Dashboard Controller
-class DashboardApi {
-  DashboardApi._();
-
-  /// GET /dashboard/scarecrows
-  static const String scarecrows = '/dashboard/scarecrows';
-
-  /// GET /dashboard/alarms
-  static const String alarms = '/dashboard/alarms';
-
-  /// GET /dashboard/workers
-  static const String workers = '/dashboard/workers';
-
-  /// GET /dashboard/map/{crowId}
-  static String mapLocation(String crowId) => '/dashboard/map/$crowId';
-
-  /// GET /dashboard/map/detail/{crowId}
-  static String mapDetail(String crowId) => '/dashboard/map/detail/$crowId';
-
-  /// GET /dashboard/weather/{crowId}
-  static String weather(String crowId) => '/dashboard/weather/$crowId';
-}
-
-/// User Controller
 class UserApi {
   UserApi._();
 
-  /// GET /users/me
-  static const String me = '/users/me';
+  static const String me = '/users/me'; // GET, DELETE, PATCH
 }
 
-/// Notification Controller
+class HeobyApi {
+  HeobyApi._();
+
+  static const Map<UserRole, String> _listByRole = {
+    UserRole.user: '/dashboard/scarecrows',
+    UserRole.leader: '/dashboard/leader/scarecrows',
+  };
+
+  static String list(UserRole role) => _listByRole[role] ?? _listByRole[UserRole.user]!;
+}
+
+class WeatherApi {
+  WeatherApi._();
+
+  static String forecast(UserRole role, String crowId) {
+    switch (role) {
+      case UserRole.leader:
+        return '/dashboard/leader/weather/$crowId';
+      case UserRole.user:
+      default:
+        return '/dashboard/weather/$crowId';
+    }
+  }
+}
+
 class NotificationApi {
   NotificationApi._();
 
-  /// POST /notifications/blood-pressure
-  static const String bloodPressureAlert = '/notifications/blood-pressure';
+  static String list(UserRole role) {
+    if (role == UserRole.leader) {
+      return '/dashboard/leader/alarms';
+    }
+    return '/dashboard/alarms';
+  }
+
+  static String markAsRead(String alertUuid) => '/dashboard/alarms/$alertUuid';
 }
 
-/// Health Check
-/// 서버 상태 확인용 API
+class MapApi {
+  MapApi._();
+
+  static String summary(UserRole role, String crowId) {
+    if (role == UserRole.leader) {
+      return '/dashboard/leader/map/$crowId';
+    }
+    return '/dashboard/map/$crowId';
+  }
+
+  static String detail(UserRole role, String crowId) {
+    if (role == UserRole.leader) {
+      return '/dashboard/leader/map/detail/$crowId';
+    }
+    return '/dashboard/map/detail/$crowId';
+  }
+}
+
+class CctvApi {
+  CctvApi._();
+
+  static const Map<UserRole, String> _workersByRole = {
+    UserRole.user: '/dashboard/workers',
+    UserRole.leader: '/dashboard/leader/workers',
+  };
+
+  static String workers(UserRole role) => _workersByRole[role] ?? _workersByRole[UserRole.user]!;
+}
+
+class FcmApi {
+  FcmApi._();
+
+  static const String register = '/fcm/register';
+  static const String unregister = '/fcm/unregister';
+  static const String send = '/fcm/send';
+  static const String sendMulti = '/fcm/send-multi';
+}
+
+class FileApi {
+  FileApi._();
+
+  static const String upload = '/files';
+  static const String update = '/files';
+  static const String delete = '/files';
+  static const String presign = '/files/presign';
+}
+
 class HealthApi {
   HealthApi._();
 
-  /// GET /health
   static const String check = '/health';
 }

@@ -12,7 +12,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // 백그라운드 isolate에서 Firebase 초기화 필요
   await Firebase.initializeApp();
   // 필요하면 로깅/분석 처리
-  // print('🔕 BG message: ${message.messageId}, data: ${message.data}');
+  // debugPrintLog('🔕 BG message: ${message.messageId}, data: ${message.data}');
 }
 
 /// Firebase Cloud Messaging + 로컬 알림 통합 서비스

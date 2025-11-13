@@ -10,7 +10,7 @@ part 'webrtc_provider.g.dart';
 @riverpod
 WebRTCService webrtcService(Ref ref) {
   // TODO: .env에서 URL 가져오기
-  const signalingUrl = 'ws://k13e106.p.ssafy.io/ws';
+  const signalingUrl = 'https://k13e106.p.ssafy.io/whep?path=cctv';
   final service = WebRTCService(signalingServerUrl: signalingUrl);
 
   ref.onDispose(() {
@@ -42,7 +42,7 @@ class WebrtcConnection extends _$WebrtcConnection {
   }
 
   /// CCTV 연결
-  Future<void> connectToCctv(int cctvId) async {
+  Future<void> connectToCctv(String cctvId) async {
     try {
       final service = ref.read(webrtcServiceProvider);
       await service.connectToCctv(cctvId);
@@ -62,18 +62,18 @@ class WebrtcConnection extends _$WebrtcConnection {
 @riverpod
 class ConnectedCctv extends _$ConnectedCctv {
   @override
-  int? build() {
+  String? build() {
     return null;
   }
 
-  void setCctv(int? cctvId) {
+  void setCctv(String? cctvId) {
     state = cctvId;
   }
 }
 
 /// CCTV 스트림 Provider
 @riverpod
-Stream<MediaStream>? cctvStream(Ref ref, int cctvId) {
+Stream<MediaStream> cctvStream(Ref ref, String cctvId) {
   final service = ref.watch(webrtcServiceProvider);
-  return service.getRemoteStream(cctvId);
+  return service.getRemoteStream(cctvId) ?? Stream<MediaStream>.empty();
 }

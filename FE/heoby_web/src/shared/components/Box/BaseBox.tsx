@@ -6,6 +6,7 @@ interface BaseBoxProps {
   className?: string;
   contentClassName?: string;
   contentPadding?: number | string;
+  scrollable?: boolean;
 }
 
 export const BaseBox: FC<BaseBoxProps> = ({
@@ -14,9 +15,13 @@ export const BaseBox: FC<BaseBoxProps> = ({
   className,
   contentClassName,
   contentPadding = 0,
+  scrollable = false,
 }) => {
   const bodyPadding =
     typeof contentPadding === "number" ? `${contentPadding}px` : contentPadding;
+  const contentOverflowClass = scrollable
+    ? "overflow-y-auto"
+    : "flex flex-col items-center justify-center";
 
   return (
     <div
@@ -28,7 +33,9 @@ export const BaseBox: FC<BaseBoxProps> = ({
       <div className="custom-divider" />
       <div className="flex-1 min-h-0 w-full overflow-hidden rounded-b-[20px]">
         <div
-          className={`h-full w-full overflow-y-auto ${contentClassName ?? ""}`}
+          className={`h-full w-full ${contentOverflowClass} ${
+            contentClassName ?? ""
+          }`}
           style={{ padding: bodyPadding }}
         >
           {children}

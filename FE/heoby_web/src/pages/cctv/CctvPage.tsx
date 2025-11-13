@@ -3,12 +3,12 @@ import { useHeobyList } from "@/features/heoby/hooks/useHeoby";
 import { useHeobyStore } from "@/features/heoby/store/heobyStore";
 import type { Heoby } from "@/features/heoby/type/domain/heoby.domain";
 import { Camera, Settings, Video, VideoOff } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BaseBox } from "../../shared/components/Box/BaseBox";
 import { StatsBar } from "../../shared/components/Box/StatsBar";
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
-import "../../styles/pages/cctv.css";
 import { Loading } from "../../shared/components/Loading/Loading";
+import "../../styles/pages/cctv.css";
 
 export function CctvPage() {
   const { isLoading } = useHeobyList();
@@ -27,12 +27,24 @@ export function CctvPage() {
     return [...myHeobys, ...otherHeobys];
   }, [heobyList]);
 
+  const heobysWithSerial = useMemo(
+    () => allHeobys.filter((heoby) => heoby.serial_number != null),
+    [allHeobys]
+  );
+
+  const buildStreamPath = useCallback((serialNumber?: string | null) => {
+    if (serialNumber == null) {
+      return null;
+    }
+    return `cctv-${serialNumber}`;
+  }, []);
+
   // 초기 선택된 허수아비 설정
   useEffect(() => {
-    if (allHeobys.length > 0 && !selectedHeoby) {
-      setSelectedHeoby(allHeobys[0]);
+    if (heobysWithSerial.length > 0 && !selectedHeoby) {
+      setSelectedHeoby(heobysWithSerial[0]);
     }
-  }, [allHeobys, selectedHeoby]);
+  }, [heobysWithSerial, selectedHeoby]);
 
   // 허수아비 선택 변경 시 CCTV 스트림 전환
   useEffect(() => {
@@ -40,10 +52,15 @@ export function CctvPage() {
       return;
     }
 
-    // TODO: Heoby 타입에 cctvId 추가 필요
-    // 임시로 heoby id를 cctvId로 사용
-    switchCctv(Number(selectedHeoby.uuid));
-  }, [isInitialized, selectedHeoby, switchCctv]);
+    const path = buildStreamPath(selectedHeoby.serial_number);
+    if (!path) {
+      return;
+    }
+
+    void switchCctv(path).catch((err) => {
+      console.error("CCTV 스트림 전환 실패:", err);
+    });
+  }, [buildStreamPath, isInitialized, selectedHeoby, switchCctv]);
 
   const statsItems = [
     {
@@ -107,6 +124,7 @@ export function CctvPage() {
               className="h-full"
               contentClassName="flex flex-col gap-3"
               contentPadding={16}
+              scrollable={true}
             >
               {allHeobys.map((heoby) => (
                 <button
@@ -162,7 +180,9 @@ export function CctvPage() {
                           ? "연결 중..."
                           : "CCTV 피드"}
                       </p>
-                      <p className="text-sm mt-2">주인: {selectedHeoby.owner_name}</p>
+                      <p className="text-sm mt-2">
+                        주인: {selectedHeoby.owner_name}
+                      </p>
                       <p className="text-xs mt-1">
                         {connectionStatus === "failed" && "연결 실패"}
                         {connectionStatus === "disconnected" && "연결 대기 중"}

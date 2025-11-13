@@ -53,6 +53,7 @@ export function HeobyTable({ className }: HeobyTableProps) {
           className={className}
           contentClassName="flex flex-col gap-3"
           contentPadding={16}
+          scrollable={true}
         >
           <ContentRenderer {...commonProps} renderType="compact" />
         </BaseBox>

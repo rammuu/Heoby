@@ -124,7 +124,7 @@ export function HeobyDetail() {
   };
 
   return (
-    <BaseBox title="감자밭 상세 정보">
+    <BaseBox title="감자밭 상세 정보" contentClassName="items-stretch">
       <div className="p-5 text-gray-800">
         {/* 2개씩 그리드 레이아웃 */}
         <div className="grid grid-cols-2 gap-3">
