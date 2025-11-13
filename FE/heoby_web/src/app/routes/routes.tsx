@@ -6,7 +6,6 @@ import { MapPage } from "@/pages/map/MapPage";
 import { NotificationPage } from "@/pages/noti/NotificationPage";
 import { APP_ROUTES } from "@/shared/constants/routes";
 import { ProtectedRoute } from "./ProtectedRoute";
-import { CctvTestPage } from "@/pages/cctv/CctvTestPage";
 
 export interface RouteConfig {
   path: string;
@@ -26,11 +25,8 @@ export const routes: RouteConfig[] = [
       { path: APP_ROUTES.home, element: <DashboardPage /> },
       { path: APP_ROUTES.map, element: <MapPage /> },
       { path: APP_ROUTES.notifications, element: <NotificationPage /> },
-      { path: "/noti", element: <NotificationPage /> },
-      { path: "/cctv", element: <CctvPage /> },
-      { path: "/cctv/test", element: <CctvTestPage /> },
+      { path: APP_ROUTES.cctv, element: <CctvPage /> },
       { path: APP_ROUTES.profile, element: <ProfilePage /> },
-      { path: APP_ROUTES.settings, element: <div>설정 페이지 (준비중)</div> },
     ],
   },
 ];
