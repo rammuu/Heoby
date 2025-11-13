@@ -43,10 +43,6 @@ export function CCTVPlayer({
       const offer = await peer.createOffer();
       await peer.setLocalDescription(offer);
 
-      const sanitizedBaseUrl =
-        baseUrl.length > 0 && baseUrl.endsWith("/")
-          ? baseUrl.slice(0, -1)
-          : baseUrl;
       // const sanitizedStreamPath = streamPath.replace(/^\/+/, "");
       const whepEndpoint = `https://k13e106.p.ssafy.io/stream/cctv/whep`;
       // const whepEndpoint = `${sanitizedBaseUrl}/stream/cctv/`;
