@@ -102,7 +102,8 @@ class _MapPageState extends ConsumerState<MapPage> {
               height: MediaQuery.of(context).size.height * 0.5,
               decoration: BoxDecoration(
                 borderRadius: AppSpacing.borderRadiusMd,
-                boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 2))],
+                border: Border.all(color: Color.fromRGBO(15, 23, 42, 0.3)),
+                // boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 2))],
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(

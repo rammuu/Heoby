@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
 import "../../styles/pages/dashboard.css";
 import { HeobyTable } from "./_components/HeobyTable";
@@ -5,6 +6,7 @@ import { MapTable } from "./_components/MapTable";
 import { NotificationSummary } from "./_components/NotificationSummary";
 import { WeatherTable } from "./_components/WeatherTable";
 import { WorkingSummary } from "./_components/WorkingSummary";
+import { APP_ROUTES } from "@/shared/constants/routes";
 
 export const DashboardPage: React.FC = () => {
   return (
@@ -15,7 +17,9 @@ export const DashboardPage: React.FC = () => {
             <WorkingSummary />
           </div>
           <div className="custom-dashboard-notification">
-            <NotificationSummary />
+            <Link to={APP_ROUTES.notifications}>
+              <NotificationSummary />
+            </Link>
           </div>
           <div className="custom-dashboard-heoby">
             <HeobyTable className="heoby-list-responsive" />

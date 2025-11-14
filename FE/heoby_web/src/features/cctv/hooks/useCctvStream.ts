@@ -14,6 +14,7 @@ const useWhepOptions = (): WhepOptions => {
 
 const buildRequestUrl = (baseUrl: string, serialNumber: string) => {
   // ${VITE_CCTV_BASE_URL}/${serial_number}/whep 형식
+  console.log(`${baseUrl}/${serialNumber}/whep`);
   return `${baseUrl}/${serialNumber}/whep`;
 };
 
