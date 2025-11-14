@@ -51,45 +51,45 @@ class CctvList extends StatelessWidget {
   Widget build(BuildContext context) {
     return BaseBox(
       title: 'CCTV 목록',
-      padding: EdgeInsets.zero,
-      child: SizedBox(
-        height: MediaQuery.of(context).size.height * 0.4,
-        child: ListView.separated(
-          padding: AppSpacing.paddingLg,
-          itemCount: heobys.length,
-          separatorBuilder: (_, __) => AppSpacing.gapVerticalMd,
-          itemBuilder: (context, index) {
-            final heoby = heobys[index];
-            final isSelected = selectedHeoby?.id == heoby.id;
-            final hasSerial = heoby.serialNumber != null;
+      padding: AppSpacing.paddingLg,
+      child: Column(
+        children: [
+          for (int index = 0; index < heobys.length; index++) ...[
+            _buildCctvItem(heobys[index]),
+            if (index < heobys.length - 1) AppSpacing.gapVerticalMd,
+          ],
+        ],
+      ),
+    );
+  }
 
-            return Opacity(
-              opacity: hasSerial ? 1 : 0.6,
-              child: InkWell(
-                onTap: hasSerial ? () => onSelectHeoby(heoby.id) : null,
-                child: Container(
-                  padding: AppSpacing.paddingMd,
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: isSelected ? AppColors.info : AppColors.border,
-                      width: isSelected ? 2 : 1,
-                    ),
-                    borderRadius: AppSpacing.borderRadiusMd,
-                    color: isSelected
-                        ? AppColors.info.withOpacity(0.05)
-                        : Colors.transparent,
-                  ),
-                  child: _CctvListTile(
-                    heoby: heoby,
-                    hasSerial: hasSerial,
-                    isOnline: _isOnlineStatus(heoby.status),
-                    coordinates: _formatCoordinates(heoby),
-                    relativeTime: _relativeTime(heoby.updatedAt),
-                  ),
-                ),
-              ),
-            );
-          },
+  Widget _buildCctvItem(HeobyEntity heoby) {
+    final isSelected = selectedHeoby?.id == heoby.id;
+    final hasSerial = heoby.serialNumber.isNotEmpty;
+
+    return Opacity(
+      opacity: hasSerial ? 1 : 0.6,
+      child: InkWell(
+        onTap: hasSerial ? () => onSelectHeoby(heoby.id) : null,
+        child: Container(
+          padding: AppSpacing.paddingMd,
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: isSelected ? AppColors.info : AppColors.border,
+              width: isSelected ? 2 : 1,
+            ),
+            borderRadius: AppSpacing.borderRadiusMd,
+            color: isSelected
+                ? AppColors.info.withValues(alpha: 0.05)
+                : Colors.transparent,
+          ),
+          child: _CctvListTile(
+            heoby: heoby,
+            hasSerial: hasSerial,
+            isOnline: _isOnlineStatus(heoby.status),
+            coordinates: _formatCoordinates(heoby),
+            relativeTime: _relativeTime(heoby.updatedAt),
+          ),
         ),
       ),
     );

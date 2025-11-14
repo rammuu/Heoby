@@ -101,33 +101,35 @@ class _MapPageState extends ConsumerState<MapPage> {
             Container(
               height: MediaQuery.of(context).size.height * 0.5,
               decoration: BoxDecoration(
-                borderRadius: AppSpacing.borderRadiusMd,
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: Color.fromRGBO(15, 23, 42, 0.3)),
                 // boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 2))],
               ),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                children: [
-                  // 네이버 맵
-                  NaverMap(
-                    options: NaverMapViewOptions(
-                      initialCameraPosition: NCameraPosition(target: initialLocation, zoom: 13),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(19),
+                child: Stack(
+                  children: [
+                    // 네이버 맵
+                    NaverMap(
+                      options: NaverMapViewOptions(
+                        initialCameraPosition: NCameraPosition(target: initialLocation, zoom: 13),
+                      ),
+                      onMapReady: (controller) {
+                        _mapController = controller;
+                        if (!_markersInitialized) {
+                          _addAllMarkers(heobyList, selectedHeoby?.id);
+                          _markersInitialized = true;
+                        }
+                      },
+                      onMapTapped: (point, latLng) {
+                        // 지도 배경 클릭 시 (마커가 아닌 경우)
+                      },
+                      onSymbolTapped: (symbol) {
+                        // 심볼 클릭 시
+                      },
                     ),
-                    onMapReady: (controller) {
-                      _mapController = controller;
-                      if (!_markersInitialized) {
-                        _addAllMarkers(heobyList, selectedHeoby?.id);
-                        _markersInitialized = true;
-                      }
-                    },
-                    onMapTapped: (point, latLng) {
-                      // 지도 배경 클릭 시 (마커가 아닌 경우)
-                    },
-                    onSymbolTapped: (symbol) {
-                      // 심볼 클릭 시
-                    },
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             AppSpacing.gapVerticalLg,

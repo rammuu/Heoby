@@ -21,8 +21,9 @@ class NotificationDetailPage extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: AppSpacing.borderRadiusLg,
+              
               border: Border.all(color: AppColors.borderLight),
-              boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 2))],
+              // boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 2))],
             ),
             padding: AppSpacing.paddingLg,
             child: Column(
@@ -48,7 +49,7 @@ class NotificationDetailPage extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
-                        child: const Text('삭제', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                        child: const Text('길 찾기', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                       ),
                     ),
                     AppSpacing.gapHorizontalSm,

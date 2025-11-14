@@ -28,9 +28,35 @@ class NotificationDetail extends StatelessWidget {
     return Colors.green.shade100;
   }
 
+  String _getLevelText() {
+    final level = alert.level.toLowerCase();
+    if (level == 'critical' || level == 'emergency') {
+      return '긴급';
+    } else if (level == 'warning') {
+      return '경고';
+    }
+    return '정보';
+  }
+
+  String _getTypeText() {
+    final type = alert.type.toLowerCase();
+    if (type.contains('boar') || type.contains('멧돼지')) {
+      return '멧돼지 감지';
+    } else if (type.contains('animal') || type.contains('동물')) {
+      return '동물 감지';
+    } else if (type.contains('person') || type.contains('사람')) {
+      return '사람 감지';
+    } else if (type.contains('weather') || type.contains('날씨')) {
+      return '날씨 알림';
+    }
+    return alert.type;
+  }
+
   String _getTypeIcon() {
     final type = alert.type.toLowerCase();
-    if (type.contains('animal') || type.contains('동물')) {
+    if (type.contains('boar') || type.contains('멧돼지')) {
+      return '🐗';
+    } else if (type.contains('animal') || type.contains('동물')) {
       return '🐾';
     } else if (type.contains('person') || type.contains('사람')) {
       return '👤';
@@ -68,22 +94,25 @@ class NotificationDetail extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: _getLevelBackgroundColor(),
-                      border: Border.all(color: _getLevelColor().withOpacity(0.3)),
+                      border: Border.all(color: _getLevelColor().withValues(alpha: 0.3)),
                       borderRadius: AppSpacing.borderRadiusFull,
                     ),
                     child: Text(
-                      alert.level.toUpperCase(),
+                      _getLevelText(),
                       style: AppTypography.labelMedium.copyWith(
                         fontWeight: AppTypography.fontWeightExtraBold,
-                        color: _getLevelColor().withOpacity(0.9),
+                        color: _getLevelColor().withValues(alpha: 0.9),
                         letterSpacing: AppTypography.letterSpacingWide,
                       ),
                     ),
                   ),
                   AppSpacing.gapVerticalSm,
                   Text(
-                    alert.type,
-                    style: AppTypography.titleMedium.copyWith(color: AppColors.textSecondary),
+                    _getTypeText(),
+                    style: AppTypography.titleMedium.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: AppTypography.fontWeightSemiBold,
+                    ),
                   ),
                 ],
               ),
@@ -94,12 +123,13 @@ class NotificationDetail extends StatelessWidget {
         // 허수아비 이름
         Row(
           children: [
-            Icon(Icons.location_on, size: AppSpacing.iconSm, color: AppColors.textMuted),
+            Icon(Icons.location_on, size: AppSpacing.iconSm, color: AppColors.textPrimary),
             AppSpacing.gapHorizontalSm,
             Text(
               alert.heobyName,
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: AppTypography.fontWeightSemiBold,
+                color: AppColors.textPrimary,
               ),
             ),
           ],
@@ -108,11 +138,13 @@ class NotificationDetail extends StatelessWidget {
         // 날짜/시간
         Row(
           children: [
-            Icon(Icons.access_time, size: 16, color: Colors.grey.shade500),
+            Icon(Icons.access_time, size: 16, color: AppColors.textPrimary),
             const SizedBox(width: 8),
             Text(
               dateFormat.format(parsedDate),
-              style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textPrimary,
+              ),
             ),
           ],
         ),
@@ -123,7 +155,10 @@ class NotificationDetail extends StatelessWidget {
         // 메시지 내용
         Text(
           '알림 내용',
-          style: AppTypography.headlineMedium,
+          style: AppTypography.headlineMedium.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: AppTypography.fontWeightBold,
+          ),
         ),
         AppSpacing.gapVerticalSm,
         Text(
@@ -131,6 +166,7 @@ class NotificationDetail extends StatelessWidget {
           style: AppTypography.bodyLarge.copyWith(
             height: AppTypography.lineHeightRelaxed,
             color: AppColors.textPrimary,
+            fontSize: 16,
           ),
         ),
         // 스냅샷 이미지 (있으면)
@@ -138,7 +174,10 @@ class NotificationDetail extends StatelessWidget {
           const SizedBox(height: 20),
           Text(
             '캡처 이미지',
-            style: AppTypography.headlineMedium,
+            style: AppTypography.headlineMedium.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: AppTypography.fontWeightBold,
+            ),
           ),
           const SizedBox(height: 12),
           ClipRRect(
@@ -154,8 +193,20 @@ class NotificationDetail extends StatelessWidget {
                     color: Colors.grey.shade200,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Center(
-                    child: Icon(Icons.broken_image, size: 48, color: Colors.grey),
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.broken_image, size: 48, color: AppColors.textMuted),
+                        AppSpacing.gapVerticalSm,
+                        Text(
+                          '이미지를 불러올 수 없습니다',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },

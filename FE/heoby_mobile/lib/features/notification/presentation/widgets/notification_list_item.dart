@@ -29,9 +29,21 @@ class NotificationListItem extends StatelessWidget {
     return Colors.green.shade100;
   }
 
+  String _getLevelText() {
+    final level = alert.level.toLowerCase();
+    if (level == 'critical' || level == 'emergency') {
+      return '긴급';
+    } else if (level == 'warning') {
+      return '경고';
+    }
+    return '정보';
+  }
+
   String _getTypeIcon() {
     final type = alert.type.toLowerCase();
-    if (type.contains('animal') || type.contains('동물')) {
+    if (type.contains('boar') || type.contains('멧돼지')) {
+      return '🐗';
+    } else if (type.contains('animal') || type.contains('동물')) {
       return '🐾';
     } else if (type.contains('person') || type.contains('사람')) {
       return '👤';
@@ -59,7 +71,7 @@ class NotificationListItem extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: !alert.isRead ? Colors.blue.shade50.withOpacity(0.3) : Colors.transparent,
+          color: !alert.isRead ? Colors.blue.shade50.withValues(alpha: 0.3) : Colors.transparent,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +82,7 @@ class NotificationListItem extends StatelessWidget {
               child: Icon(
                 alert.isRead ? Icons.mail_outline : Icons.mail,
                 size: 20,
-                color: alert.isRead ? Colors.grey.shade400 : Colors.blue.shade500,
+                color: alert.isRead ? Colors.grey.shade800 : Colors.blue.shade600,
               ),
             ),
             const SizedBox(width: 12),
@@ -88,15 +100,15 @@ class NotificationListItem extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: _getLevelBackgroundColor(),
-                          border: Border.all(color: _getLevelColor().withOpacity(0.3)),
+                          border: Border.all(color: _getLevelColor().withValues(alpha: 0.3)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          alert.level,
+                          _getLevelText(),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: _getLevelColor().withOpacity(0.9),
+                            color: _getLevelColor().withValues(alpha: 0.9),
                           ),
                         ),
                       ),
@@ -105,10 +117,10 @@ class NotificationListItem extends StatelessWidget {
                       Expanded(
                         child: Text(
                           alert.heobyName,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 12,
-                            color: Colors.grey.shade600,
-                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
+                            fontWeight: FontWeight.w600,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -122,8 +134,8 @@ class NotificationListItem extends StatelessWidget {
                     alert.message,
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: !alert.isRead ? FontWeight.w600 : FontWeight.normal,
-                      color: !alert.isRead ? Colors.black87 : Colors.grey.shade700,
+                      fontWeight: !alert.isRead ? FontWeight.w600 : FontWeight.w500,
+                      color: Colors.black87,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -132,11 +144,11 @@ class NotificationListItem extends StatelessWidget {
                   // 날짜/시간
                   Row(
                     children: [
-                      Icon(Icons.access_time, size: 12, color: Colors.grey.shade500),
+                      const Icon(Icons.access_time, size: 12, color: Colors.black54),
                       const SizedBox(width: 4),
                       Text(
                         dateFormat.format(parsedDate),
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                        style: const TextStyle(fontSize: 12, color: Colors.black54),
                       ),
                     ],
                   ),
