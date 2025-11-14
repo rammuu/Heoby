@@ -42,8 +42,8 @@ public class DashboardService {
   private final KmaWeatherClient kmaWeatherClient;
 
   public WorkerResponse getWorkerCount(String userUuid) {
-    List<Scarecrow> scarecrows = scarecrowRepository.findByUser_UserUuid(userUuid);
-    return new WorkerResponse(scarecrows.size());
+    int workers = sensorRepository.sumWorkerByUserUuid(userUuid);
+    return new WorkerResponse(workers);
   }
 
   @Transactional(readOnly = true)

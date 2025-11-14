@@ -27,19 +27,29 @@ public class FcmPushServiceImpl implements FcmPushService {
     }
 
     Map<String, String> payload = toDataOnly(title, body, data);
+    String notiTitle = payload.getOrDefault("title",
+        title != null && !title.isBlank() ? title : "Heoby 알림");
+    String notiBody = payload.getOrDefault("message",
+        body != null && !body.isBlank() ? body : "");
 
     Message msg = Message.builder()
         .setToken(token)
+        .setNotification(
+            Notification.builder()
+                .setTitle(notiTitle)
+                .setBody(notiBody)
+                .build()
+        )
         .putAllData(payload)
         .setAndroidConfig(buildAndroid())
         .setApnsConfig(buildApns())
-        .setWebpushConfig(buildWebpush(payload.get("title"), payload.get("message"))) // ✅ 웹 푸시 추가
+        .setWebpushConfig(buildWebpush(notiTitle, notiBody))
         .build();
 
     try {
       String id = FirebaseMessaging.getInstance().send(msg);
       deviceTokenRepository.touchLastSeen(token, LocalDateTime.now());
-      log.info("✅ FCM single sent (data-only): id={}", id);
+      log.info("✅ FCM single sent: id={}", id);
     } catch (FirebaseMessagingException e) {
       handleSingleFailure(token, e);
     }
@@ -62,19 +72,31 @@ public class FcmPushServiceImpl implements FcmPushService {
         .distinct()
         .toList();
 
+    // 1) data payload + notification 텍스트 준비
     Map<String, String> payload = toDataOnly(title, body, data);
+    String notiTitle = payload.getOrDefault("title",
+        title != null && !title.isBlank() ? title : "Heoby 알림");
+    String notiBody = payload.getOrDefault("message",
+        body != null && !body.isBlank() ? body : "");
 
     int requested = distinct.size();
     int success = 0, failure = 0, disabled = 0, retriedTotal = 0;
 
     for (int i = 0; i < distinct.size(); i += 500) {
       List<String> batch = distinct.subList(i, Math.min(i + 500, distinct.size()));
+
       MulticastMessage msg = MulticastMessage.builder()
           .addAllTokens(batch)
+          .setNotification(
+              Notification.builder()
+                  .setTitle(notiTitle)
+                  .setBody(notiBody)
+                  .build()
+          )
           .putAllData(payload)
           .setAndroidConfig(buildAndroid())
           .setApnsConfig(buildApns())
-          .setWebpushConfig(buildWebpush(payload.get("title"), payload.get("message")))
+          .setWebpushConfig(buildWebpush(notiTitle, notiBody))
           .build();
 
       var r = sendBatchWithRetry(msg, batch, 2);
@@ -92,15 +114,15 @@ public class FcmPushServiceImpl implements FcmPushService {
 
   private Map<String, String> toDataOnly(String title, String body, Map<String, String> data) {
     Map<String, String> base = sanitize(data);
+
+    Map<String, String> result = new HashMap<>(base);
     if (title != null && !title.isBlank()) {
-      base = new HashMap<>(base);
-      base.putIfAbsent("title", title);
+      result.putIfAbsent("title", title);
     }
     if (body != null && !body.isBlank()) {
-      base = new HashMap<>(base);
-      base.putIfAbsent("message", body); // ✅ body → message 키로 변경
+      result.putIfAbsent("message", body);
     }
-    return base;
+    return result;
   }
 
   private static Map<String, String> sanitize(Map<String, String> data) {
@@ -113,24 +135,26 @@ public class FcmPushServiceImpl implements FcmPushService {
   private AndroidConfig buildAndroid() {
     return AndroidConfig.builder()
         .setPriority(AndroidConfig.Priority.HIGH)
-        .setTtl(3_600_000) // 1시간
+        .setTtl(3_600_000)
         .build();
   }
 
   private ApnsConfig buildApns() {
     return ApnsConfig.builder()
-        .putHeader("apns-push-type", "background")
-        .putHeader("apns-priority", "5")
-        .setAps(Aps.builder().setContentAvailable(true).build())
+        .putHeader("apns-push-type", "alert")
+        .putHeader("apns-priority", "10")
+        .setAps(Aps.builder()
+            .setContentAvailable(true)
+            .build())
         .build();
   }
 
-  private WebpushConfig buildWebpush(String fallbackTitle, String fallbackMessage) {
+  private WebpushConfig buildWebpush(String title, String message) {
+    String t = (title != null && !title.isBlank()) ? title : "Heoby 알림";
+    String m = (message != null && !message.isBlank()) ? message : "(no message)";
+
     return WebpushConfig.builder()
-        .setNotification(new WebpushNotification(
-            fallbackTitle != null && !fallbackTitle.isBlank() ? fallbackTitle : "Heoby 알림",
-            fallbackMessage != null && !fallbackMessage.isBlank() ? fallbackMessage : "(no message)"
-        ))
+        .setNotification(new WebpushNotification(t, m))
         .putHeader("TTL", "3600")
         .build();
   }
