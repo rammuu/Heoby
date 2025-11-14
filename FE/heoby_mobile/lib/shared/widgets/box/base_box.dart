@@ -19,10 +19,7 @@ class BaseBox extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         color: Colors.white,
-        boxShadow: const [
-          BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.10), offset: Offset(0, 4), blurRadius: 6, spreadRadius: -1),
-          BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.10), offset: Offset(0, 2), blurRadius: 4, spreadRadius: -2),
-        ],
+        border: Border.all(color: Color.fromRGBO(15, 23, 42, 0.3)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

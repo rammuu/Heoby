@@ -5,6 +5,9 @@
   gap: 1.5rem;
   padding-block: 2rem;
   min-height: calc(100vh - 12rem);
+  height: calc(100vh - 12rem);
+  max-height: calc(100vh - 12rem);
+  overflow: hidden;
 }
 
 /* Common vertical stack inside the page */
@@ -13,6 +16,9 @@
   flex-direction: column;
   gap: 1.5rem;
   flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 
 /* Responsive grid for list/detail layout */
@@ -21,12 +27,15 @@
   gap: 1.5rem;
   flex: 1;
   min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 
 .notification-grid__list,
 .notification-grid__detail {
   min-height: 0;
   height: 100%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }

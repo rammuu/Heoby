@@ -136,7 +136,7 @@ export function CctvPage() {
                 <button
                   key={heoby.uuid}
                   onClick={() => setSelectedHeoby(heoby)}
-                  className={`w-full p-3 text-left border rounded-lg transition ${
+                  className={`w-full p-3 text-left border rounded-[20px] transition ${
                     selectedHeoby.uuid === heoby.uuid
                       ? "border-blue-500 bg-blue-50"
                       : "border-gray-300 hover:bg-gray-50"
@@ -168,7 +168,7 @@ export function CctvPage() {
 
           <div className="custom-cctv-grid__video">
             <BaseBox title={selectedHeoby.name} contentPadding={0}>
-              <div className="relative w-full aspect-video bg-gray-900 rounded-lg overflow-hidden">
+              <div className="relative w-full aspect-video bg-gray-900 rounded-[20px] overflow-hidden">
                 <video
                   ref={videoRef}
                   autoPlay

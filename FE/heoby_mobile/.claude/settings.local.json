@@ -3,7 +3,9 @@
     "allow": [
       "Bash(flutter pub get:*)",
       "Bash(flutter analyze:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(./gradlew:*)",
+      "Bash(flutter clean:*)"
     ],
     "deny": [],
     "ask": []

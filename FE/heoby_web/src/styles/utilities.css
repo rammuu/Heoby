@@ -5,9 +5,10 @@
 /* 카드 서피스 */
 .custom-surface-card {
   border-radius: 20px;
-  border: 1px solid var(--surface-card-border);
+  border: 2px solid var(--surface-card-border);
   background: var(--surface-card-bg);
-  box-shadow: var(--surface-card-shadow);
+
+  /* box-shadow: var(--surface-card-shadow); */
 }
 
 /* Box header */

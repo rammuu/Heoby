@@ -1,12 +1,14 @@
 import type { NotificationAlert } from "@/features/notification/types/domain/notification";
-import { Clock, Fingerprint, MapPin, Mail, MailOpen } from "lucide-react";
+import { Clock, Fingerprint, Mail, MailOpen, MapPin } from "lucide-react";
 import { getLevelStyle, getTypeIcon } from "./utils";
 
 interface NotificationDetailProps {
   notification: NotificationAlert;
 }
 
-export function NotificationDetailCard({ notification }: NotificationDetailProps) {
+export function NotificationDetailCard({
+  notification,
+}: NotificationDetailProps) {
   const levelStyle = getLevelStyle(notification.level);
   const isUnread = !notification.isRead;
   const ReadIcon = isUnread ? Mail : MailOpen;
@@ -48,12 +50,11 @@ export function NotificationDetailCard({ notification }: NotificationDetailProps
             <Fingerprint className="h-4 w-4 text-gray-400" />
             <div>
               <p className="text-xs font-semibold tracking-wide text-gray-400">
-                허수아비
+                허수아비 이름
               </p>
               <p className="font-semibold text-gray-900">
                 {notification.heoby_name}
               </p>
-              <p className="text-xs text-gray-500">{notification.heoby_uuid}</p>
             </div>
           </div>
           <div className="flex items-start gap-2">
