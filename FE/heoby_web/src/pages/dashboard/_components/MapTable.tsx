@@ -1,13 +1,11 @@
 import Map from "@/pages/map/_components/Map";
 
 export function MapTable() {
-  const round = "rounded-3xl";
-
   return (
     <div
-      className={`${round} bg-amber-50 shadow-md aspect-square relative hidden md:block`}
+      className={`rounded-[20px] relative hidden h-full w-full overflow-hidden bg-amber-50 lg:block`}
     >
-      <Map className={`${round}`} />
+      <Map className={`h-full w-full`} />
     </div>
   );
 }

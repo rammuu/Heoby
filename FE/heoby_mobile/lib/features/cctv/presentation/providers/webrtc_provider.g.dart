@@ -6,7 +6,7 @@ part of 'webrtc_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$webrtcServiceHash() => r'3235348f1ff2f65f9a394d83dbe1e151e930e1fe';
+String _$webrtcServiceHash() => r'33b3433e0f39bf5cda4a8303f80e5fa5f190c788';
 
 /// WebRTC 서비스 Provider
 ///
@@ -25,7 +25,7 @@ final webrtcServiceProvider = AutoDisposeProvider<WebRTCService>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef WebrtcServiceRef = AutoDisposeProviderRef<WebRTCService>;
-String _$cctvStreamHash() => r'bfb5d118739140b02ef36df5fc42423faa78df35';
+String _$cctvStreamHash() => r'ca5ada36b5d98e2fb0871b879ea9e188a78e9b23';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -66,7 +66,7 @@ class CctvStreamFamily extends Family<AsyncValue<MediaStream>> {
   /// CCTV 스트림 Provider
   ///
   /// Copied from [cctvStream].
-  CctvStreamProvider call(int cctvId) {
+  CctvStreamProvider call(String cctvId) {
     return CctvStreamProvider(cctvId);
   }
 
@@ -99,7 +99,7 @@ class CctvStreamProvider extends AutoDisposeStreamProvider<MediaStream> {
   /// CCTV 스트림 Provider
   ///
   /// Copied from [cctvStream].
-  CctvStreamProvider(int cctvId)
+  CctvStreamProvider(String cctvId)
     : this._internal(
         (ref) => cctvStream(ref as CctvStreamRef, cctvId),
         from: cctvStreamProvider,
@@ -122,11 +122,11 @@ class CctvStreamProvider extends AutoDisposeStreamProvider<MediaStream> {
     required this.cctvId,
   }) : super.internal();
 
-  final int cctvId;
+  final String cctvId;
 
   @override
   Override overrideWith(
-    Stream<MediaStream>? Function(CctvStreamRef provider) create,
+    Stream<MediaStream> Function(CctvStreamRef provider) create,
   ) {
     return ProviderOverride(
       origin: this,
@@ -165,7 +165,7 @@ class CctvStreamProvider extends AutoDisposeStreamProvider<MediaStream> {
 // ignore: unused_element
 mixin CctvStreamRef on AutoDisposeStreamProviderRef<MediaStream> {
   /// The parameter `cctvId` of this provider.
-  int get cctvId;
+  String get cctvId;
 }
 
 class _CctvStreamProviderElement
@@ -174,10 +174,10 @@ class _CctvStreamProviderElement
   _CctvStreamProviderElement(super.provider);
 
   @override
-  int get cctvId => (origin as CctvStreamProvider).cctvId;
+  String get cctvId => (origin as CctvStreamProvider).cctvId;
 }
 
-String _$webrtcConnectionHash() => r'205e75ede2b0bfe09dc75b64393b598c2502f1af';
+String _$webrtcConnectionHash() => r'a5398a6b90ec005f743bb814055df900329f1170';
 
 /// WebRTC 연결 상태
 ///
@@ -195,14 +195,14 @@ final webrtcConnectionProvider =
     );
 
 typedef _$WebrtcConnection = AutoDisposeNotifier<RTCStatus>;
-String _$connectedCctvHash() => r'3a627f27f7c04603f5a6e252bb0b6176d7603761';
+String _$connectedCctvHash() => r'ffab5ae49f3bde5e3abf87c8e420e363b45dff4a';
 
 /// 현재 연결된 CCTV ID
 ///
 /// Copied from [ConnectedCctv].
 @ProviderFor(ConnectedCctv)
 final connectedCctvProvider =
-    AutoDisposeNotifierProvider<ConnectedCctv, int?>.internal(
+    AutoDisposeNotifierProvider<ConnectedCctv, String?>.internal(
       ConnectedCctv.new,
       name: r'connectedCctvProvider',
       debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -212,6 +212,6 @@ final connectedCctvProvider =
       allTransitiveDependencies: null,
     );
 
-typedef _$ConnectedCctv = AutoDisposeNotifier<int?>;
+typedef _$ConnectedCctv = AutoDisposeNotifier<String?>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

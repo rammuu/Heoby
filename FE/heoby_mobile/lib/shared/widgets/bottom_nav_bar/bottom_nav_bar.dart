@@ -12,9 +12,13 @@ class BottomNavBar extends StatelessWidget {
     return BottomNavigationBar(
       type: BottomNavigationBarType.fixed,
       backgroundColor: const Color(0xff333333),
-      elevation: 0,
+      elevation: 8,
       selectedItemColor: Colors.white,
       unselectedItemColor: Colors.white70,
+      selectedFontSize: 13,
+      unselectedFontSize: 12,
+      selectedIconTheme: const IconThemeData(size: 28),
+      unselectedIconTheme: const IconThemeData(size: 24),
       currentIndex: currentIndex,
       onTap: onTap,
       items: const [

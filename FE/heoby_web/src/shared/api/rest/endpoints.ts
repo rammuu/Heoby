@@ -1,40 +1,47 @@
-/**
- * API 엔드포인트 상수
- * 모든 API 엔드포인트를 중앙에서 관리합니다.
- */
+import type { USERROLE } from "@/features/auth/type/domain/user.domain";
 
 export const ENDPOINTS = {
-  // 인증
   AUTH: {
-    LOGIN: "/auth/login",
-    LOGOUT: "/auth/logout",
-    REFRESH: "/auth/refresh",
-    SIGNUP: "/auth/signup",
+    LOGIN: "/auth/login", // POST
+    LOGOUT: "/auth/logout", // POST
+    REFRESH: "/auth/refresh", // POST
+    SIGNUP: "/auth/signup", // POST
   },
 
-  // 유저
   USER: {
-    ME: "/users/me",
+    ME: "/users/me", // GET, DELETE, PATCH
   },
 
-  // 허수아비
   HEOBY: {
-    LIST: "/dashboard/scarecrows",
-  },
+    USER: "/dashboard/scarecrows", // GET
+    LEADER: "/dashboard/leader/scarecrows", // GET
+  } as Record<USERROLE, string>,
 
-  // 날씨
   WEATHER: {
-    FORECAST: (crowId: string) => `/dashboard/weather/${crowId}`,
+    USER: (crowId: string) => `/dashboard/weather/${crowId}`, // GET
+    LEADER: (crowId: string) => `/dashboard/leader/weather/${crowId}`, // GET
+  } as Record<USERROLE, (crowId: string) => string>,
+
+  NOTIFICATION: {
+    USER: "/dashboard/alarms", // GET
+    LEADER: "/dashboard/leader/alarms", // GET
+    READ: (alertUuid: string) => `/dashboard/alarms/${alertUuid}`, // PUT
   },
 
-  // 알림
-  NOTIFICATION: {
-    BASE: "/dashboard/alarms",
-    MARK_AS_READ: (alertId: string) => `/dashboard/alarms/${alertId}/read`,
-    DELETE: (alertId: string) => `/dashboard/alarms/${alertId}`,
+  MAP: {
+    USER: (crowId: string) => `/dashboard/map/${crowId}`, // GET
+    USER_DETAIL: (crowId: string) => `/dashboard/map/detail/${crowId}`, // GET
+    LEADER: (crowId: string) => `/dashboard/leader/map/${crowId}`, // GET
+    LEADER_DETAIL: (crowId: string) => `/dashboard/leader/map/detail/${crowId}`, // GET
   },
 
   CCTV: {
-    WORKERS: "/dashboard/workers",
+    USER: "/dashboard/workers", // GET
+    LEADER: "/dashboard/leader/workers", // GET
+  } as Record<USERROLE, string>,
+
+  FCM: {
+    REGISTER: "/fcm/register", // POST
+    UNREGISTER: "/fcm/unregister", // POST
   },
 } as const;

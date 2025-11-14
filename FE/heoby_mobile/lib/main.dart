@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:heoby_mobile/shared/widgets/log/debug_log.dart';
 import 'package:logger/logger.dart';
 
 import 'app.dart';
 import 'core/di/injection.dart';
 import 'core/services/fcm_service.dart';
+import 'core/services/wearable_service.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 import 'firebase_options.dart';
 
@@ -47,10 +49,10 @@ void main() async {
     onAuthFailed: (ex) {
       switch (ex) {
         case NQuotaExceededException(:final message):
-          print("사용량 초과 (message: $message)");
+          debugPrintLog("사용량 초과 (message: $message)");
           break;
         case NUnauthorizedClientException() || NClientUnspecifiedException() || NAnotherAuthFailedException():
-          print("인증 실패: $ex");
+          debugPrintLog("인증 실패: $ex");
           break;
       }
     },
@@ -65,6 +67,16 @@ void main() async {
 
   // 앱 시작 전에 자동 로그인 시도
   await container.read(authProvider.notifier).initializeAuth();
+
+  // Wearable 혈압 알림 핸들러 설정
+  final logger = Logger();
+  WearableService.setBloodPressureAlertCallback((alert) {
+    logger.w('혈압 알림: ${alert.message}');
+    logger.w('심각도: ${alert.severityText}, 수축기: ${alert.systolic}, 이완기: ${alert.diastolic}');
+
+    // TODO: 여기서 UI 알림을 표시하거나 다른 처리를 할 수 있습니다
+    // 예: 로컬 알림 표시, 특정 화면으로 이동 등
+  });
 
   runApp(
     UncontrolledProviderScope(

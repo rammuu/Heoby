@@ -5,15 +5,11 @@ import { NotificationDetailCard } from "./NotificationDetailCard";
 interface NotificationDetailDrawerProps {
   notification: NotificationAlert;
   onClose: () => void;
-  onMarkAsRead: (id: string) => void;
-  onDelete: (id: string) => void;
 }
 
 export function NotificationDetailDrawer({
   notification,
   onClose,
-  onMarkAsRead,
-  onDelete,
 }: NotificationDetailDrawerProps) {
   return (
     <div className="fixed inset-0 z-50 bg-white md:hidden">
@@ -28,16 +24,7 @@ export function NotificationDetailDrawer({
         </button>
       </div>
       <div className="h-[calc(100%-56px)] overflow-y-auto p-4">
-        <NotificationDetailCard
-          notification={notification}
-          onMarkAsRead={(id) => {
-            onMarkAsRead(id);
-          }}
-          onDelete={(id) => {
-            onDelete(id);
-            onClose();
-          }}
-        />
+        <NotificationDetailCard notification={notification} />
       </div>
     </div>
   );

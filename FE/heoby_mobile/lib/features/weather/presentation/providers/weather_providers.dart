@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../auth/domain/entities/user_entity.dart';
+import '../../../auth/presentation/providers/user_provider.dart';
 import '../../../heoby/presentation/providers/heoby_providers.dart';
 import '../../domain/entities/weather_entity.dart';
 import '../../domain/usecases/get_today_forecast.dart';
@@ -19,6 +21,8 @@ Future<WeatherEntity> todayForecast(Ref ref) async {
     throw Exception('선택된 허수아비가 없습니다');
   }
 
+  final user = ref.read(userProvider);
+  final role = user?.role ?? UserRole.user;
   final usecase = getIt<GetForecast>();
-  return usecase(selectedHeoby.id);
+  return usecase(role, selectedHeoby.id);
 }

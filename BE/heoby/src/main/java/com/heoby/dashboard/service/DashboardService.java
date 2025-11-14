@@ -41,13 +41,9 @@ public class DashboardService {
   private final UserRepository userRepository;
   private final KmaWeatherClient kmaWeatherClient;
 
-  /**
-   * 현재는 허수아비 수를 "작업자 수"로 임시 반환.
-   * 이후 AI 모델이 실제 작업자 수를 계산하게 되면 교체 예정.
-   */
   public WorkerResponse getWorkerCount(String userUuid) {
-    List<Scarecrow> scarecrows = scarecrowRepository.findByUser_UserUuid(userUuid);
-    return new WorkerResponse(scarecrows.size());
+    int workers = sensorRepository.sumWorkerByUserUuid(userUuid);
+    return new WorkerResponse(workers);
   }
 
   @Transactional(readOnly = true)
@@ -99,6 +95,19 @@ public class DashboardService {
     );
   }
 
+  @Transactional
+  public void alarmRead(String alertUuid, String userUuid) {
+    Alert alert = alertRepository.findById(alertUuid)
+        .orElseThrow(() -> new IllegalArgumentException("Alert not found: " + alertUuid));
+
+    if (!alert.getReceiver().getUserUuid().equals(userUuid)) {
+      throw new org.springframework.security.access.AccessDeniedException("Forbidden alert access: " + alertUuid);
+    }
+
+    alert.setIsRead(true);
+    alertRepository.save(alert);
+  }
+
   @Transactional(readOnly = true)
   public ScarecrowListResponse getScarecrows(String userUuid) {
     List<Scarecrow> myScarecrows = scarecrowRepository.findMyScarecrows(userUuid);
@@ -126,6 +135,7 @@ public class DashboardService {
     return new ScarecrowItem(
         s.getCrowUuid(),
         s.getCrowName(),
+        s.getSerialNumber(),
         location,
         (s.getUser() != null) ? s.getUser().getUsername() : null,
         resolveStatus(s),
@@ -201,7 +211,7 @@ public class DashboardService {
   private String resolveStatus(Scarecrow s) {
     ComponentStatus[] components = {
         s.getCameraStatus(), s.getThermalSensorStatus(),
-        s.getPirSensorStatus(), s.getSpeakerStatus(), s.getLightStatus()
+        s.getThermohygrometerSensorStatus(), s.getSpeakerStatus(), s.getLightStatus()
     };
     boolean hasError = false;
     boolean hasDisconnected = false;

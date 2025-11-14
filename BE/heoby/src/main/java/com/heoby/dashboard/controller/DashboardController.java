@@ -57,6 +57,14 @@ public class DashboardController {
         return ResponseEntity.ok(dashboardService.getAlarms(userUuid));
     }
 
+    @Operation(summary = "알림 읽음 처리", description = "특정 알림을 읽음 상태로 변경합니다.")
+    @PutMapping("/alarms/{alertUuid}")
+    public ResponseEntity<Void> alarmRead(@PathVariable String alertUuid, Authentication auth) {
+        String userUuid = auth.getName();
+        dashboardService.alarmRead(alertUuid, userUuid);
+        return ResponseEntity.noContent().build();
+    }
+
     @Operation(summary = "날씨조회", description = "허수아비 아이디를 받아 해당 위치의 이후 24시간 날씨를 반환합니다.")
     @GetMapping("/weather/{crowId}")
     public ResponseEntity<WeatherResponse> getWeather(

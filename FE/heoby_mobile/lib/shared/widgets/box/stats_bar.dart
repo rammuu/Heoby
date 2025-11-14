@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heoby_mobile/core/theme/theme.dart';
 
 enum StatColor { red, yellow, green, blue, gray }
 
@@ -24,30 +25,30 @@ class StatsBar extends StatelessWidget {
   Color _getIconBgColor(StatColor color) {
     switch (color) {
       case StatColor.red:
-        return Colors.red.shade100;
+        return AppColors.dangerLight.withValues(alpha: 0.2);
       case StatColor.yellow:
-        return Colors.yellow.shade100;
+        return AppColors.warningLight.withValues(alpha: 0.2);
       case StatColor.green:
-        return Colors.green.shade100;
+        return AppColors.successLight.withValues(alpha: 0.2);
       case StatColor.blue:
-        return Colors.blue.shade100;
+        return AppColors.infoLight.withValues(alpha: 0.2);
       case StatColor.gray:
-        return Colors.grey.shade100;
+        return AppColors.backgroundAlt;
     }
   }
 
   Color _getIconColor(StatColor color) {
     switch (color) {
       case StatColor.red:
-        return Colors.red.shade600;
+        return AppColors.danger;
       case StatColor.yellow:
-        return Colors.yellow.shade700;
+        return AppColors.warning;
       case StatColor.green:
-        return Colors.green.shade600;
+        return AppColors.success;
       case StatColor.blue:
-        return Colors.blue.shade600;
+        return AppColors.info;
       case StatColor.gray:
-        return Colors.grey.shade600;
+        return AppColors.textMuted;
     }
   }
 
@@ -55,92 +56,70 @@ class StatsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        color: AppColors.surface,
+        borderRadius: AppSpacing.borderRadiusLg,
+        border: Border.all(color: AppColors.borderLight),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: AppColors.shadow,
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // 화면 크기에 따라 열 개수 조정
-          final isSmall = constraints.maxWidth < 600;
-          return GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: isSmall ? 2 : 4,
-              childAspectRatio: isSmall ? 1.5 : 2.5,
-              crossAxisSpacing: 1,
-              mainAxisSpacing: 1,
-            ),
-            itemCount: items.length,
-            itemBuilder: (context, index) {
-              final item = items[index];
-              return Container(
-                decoration: BoxDecoration(
-                  border: Border(
-                    right: index % (isSmall ? 2 : 4) != (isSmall ? 1 : 3)
-                        ? BorderSide(color: Colors.grey.shade100)
-                        : BorderSide.none,
-                    bottom: index < items.length - (isSmall ? 2 : 4)
-                        ? BorderSide(color: Colors.grey.shade100)
-                        : BorderSide.none,
+      padding: AppSpacing.paddingMd,
+      child: Row(
+        children: items.asMap().entries.map((entry) {
+          final index = entry.key;
+          final item = entry.value;
+
+          return Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  right: index < items.length - 1 ? BorderSide(color: AppColors.borderLight) : BorderSide.none,
+                ),
+              ),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Row(
+                children: [
+                  Container(
+                    padding: AppSpacing.paddingSm,
+                    decoration: BoxDecoration(
+                      color: _getIconBgColor(item.color),
+                      borderRadius: AppSpacing.borderRadiusMd,
+                    ),
+                    child: Icon(
+                      item.icon,
+                      size: AppSpacing.iconMd,
+                      color: _getIconColor(item.color),
+                    ),
                   ),
-                ),
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: _getIconBgColor(item.color),
-                        borderRadius: BorderRadius.circular(16),
+                  AppSpacing.gapHorizontalMd,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        item.label,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                      child: Icon(
-                        item.icon,
-                        size: 28,
-                        color: _getIconColor(item.color),
+                      AppSpacing.gapVerticalXs,
+                      Text(
+                        '${item.value}',
+                        style: AppTypography.headlineMedium.copyWith(
+                          fontWeight: AppTypography.fontWeightBold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.label.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: Colors.grey.shade600,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${item.value}',
-                            style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
+                    ],
+                  ),
+                ],
+              ),
+            ),
           );
-        },
+        }).toList(),
       ),
     );
   }

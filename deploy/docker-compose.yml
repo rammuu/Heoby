@@ -5,6 +5,8 @@ services:
       dockerfile: deploy/backend/Dockerfile
     env_file:
       - ../config/${ENV_STAGE}/.env.backend
+    volumes:
+      - ../config/${ENV_STAGE}/heoby-7afdf-firebase-adminsdk-fbsvc-3c3337bafc.json:/app/heoby-7afdf-firebase-adminsdk-fbsvc-3c3337bafc.json:ro
     depends_on:
       - redis
     networks:

@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:heoby_mobile/core/di/injection.dart';
 import 'package:heoby_mobile/features/auth/domain/entities/auth_entity.dart';
+import 'package:heoby_mobile/shared/widgets/log/debug_log.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../domain/usecases/initialize_auth_usecase.dart';
@@ -54,21 +55,21 @@ class Auth extends _$Auth {
   }
 
   Future<void> login({required String email, required String password}) async {
-    print('🔑 로그인 시작: $email');
+    debugPrintLog('🔑 로그인 시작: $email');
     state = state.copyWith(isLoading: true, error: null);
     try {
-      print('🔑 LoginUseCase 호출');
+      debugPrintLog('🔑 LoginUseCase 호출');
       final result = await _loginUseCase(email: email, password: password);
-      print('🔑 로그인 성공: $result');
+      debugPrintLog('🔑 로그인 성공: $result');
 
       state = state.copyWith(
         data: result,
         isLoading: false,
       );
 
-      print('🔑 State 업데이트 완료: isAuthenticated=${state.data.isAuthenticated}');
+      debugPrintLog('🔑 State 업데이트 완료: isAuthenticated=${state.data.isAuthenticated}');
     } catch (e, s) {
-      print('🔑 로그인 실패: $e');
+      debugPrintLog('🔑 로그인 실패: $e');
       state = state.copyWith(isLoading: false, error: e.toString());
       Error.throwWithStackTrace(e, s);
     }

@@ -3,7 +3,11 @@
 @import "./styles/base.css";
 @import "./styles/utilities.css";
 
-/* 전역 스타일 추가 */
+.max-w-md {
+  max-width: 28rem;
+}
+
+/* Font registration */
 
 @font-face {
   font-family: "NanumMyeongjo";
@@ -30,3 +34,4 @@
 body {
   font-family: "NanumMyeongjo", system-ui, "Noto Sans KR", sans-serif;
 }
+

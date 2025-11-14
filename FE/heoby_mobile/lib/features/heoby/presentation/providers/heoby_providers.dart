@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:heoby_mobile/core/di/injection.dart';
+import 'package:heoby_mobile/features/auth/domain/entities/user_entity.dart';
+import 'package:heoby_mobile/features/auth/presentation/providers/user_provider.dart';
 import 'package:heoby_mobile/features/heoby/domain/entities/heoby_entity.dart';
 import 'package:heoby_mobile/features/heoby/domain/usecases/get_heoby_list.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -10,8 +12,10 @@ part 'heoby_providers.g.dart';
 /// 내 허수아비가 먼저, 마을 허수아비가 나중에 표시됨
 @riverpod
 Future<List<HeobyEntity>> heobyList(Ref ref) async {
+  final user = ref.read(userProvider);
+  final role = user?.role ?? UserRole.user;
   final usecase = getIt<GetHeobyList>();
-  return usecase();
+  return usecase(role);
 }
 
 /// 선택된 허수아비 ID Provider
@@ -49,3 +53,9 @@ class SelectedHeoby extends _$SelectedHeoby {
     state = null;
   }
 }
+
+/// 선택된 허수아비의 시리얼 넘버 Provider
+final selectedHeobySerialProvider = Provider<String?>((ref) {
+  final selected = ref.watch(selectedHeobyProvider);
+  return selected?.serialNumber;
+});

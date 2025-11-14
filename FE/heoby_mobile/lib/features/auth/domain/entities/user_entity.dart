@@ -1,7 +1,6 @@
 enum UserRole {
   user('주민'),
-  leader('이장'),
-  admin('관리자');
+  leader('이장');
 
   final String displayName;
   const UserRole(this.displayName);

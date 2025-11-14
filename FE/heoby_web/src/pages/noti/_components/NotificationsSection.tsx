@@ -2,10 +2,7 @@ import type { NotificationAlert } from "@/features/notification/types/domain/not
 import { BaseBox } from "@/shared/components/Box/BaseBox";
 import { AlertTriangle, Inbox, MailOpen } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import {
-  deleteNotification as deleteNotificationApi,
-  markNotificationAsRead,
-} from "../../../features/notification/api/notificationApi";
+import { markNotificationAsRead } from "../../../features/notification/api/notificationApi";
 import { useNotifications } from "../../../features/notification/hooks/useNotifications";
 import { EmptyState } from "./EmptyState";
 import { NotificationDetailCard } from "./NotificationDetailCard";
@@ -14,16 +11,24 @@ import { NotificationListItem } from "./NotificationListItem";
 import { SummarySkeleton } from "./SummarySkeleton";
 import type { FilterType } from "./types";
 
+const FILTER_OPTIONS: Array<{ value: FilterType; label: string }> = [
+  { value: "all", label: "전체" },
+  { value: "emergency", label: "긴급" },
+  { value: "warning", label: "주의" },
+  { value: "unread", label: "읽지 않음" },
+];
+
 export function NotificationsSection() {
   const { data, isLoading, error } = useNotifications();
-  const notifications = data?.alerts ?? [];
 
-  const [filter] = useState<FilterType>("all");
+  const [filter, setFilter] = useState<FilterType>("all");
   const [selectedNotification, setSelectedNotification] =
     useState<NotificationAlert | null>(null);
   const [showMobileDetail, setShowMobileDetail] = useState(false);
 
   const filteredNotifications = useMemo(() => {
+    const notifications = data?.alerts ?? [];
+
     switch (filter) {
       case "emergency":
         return notifications.filter(
@@ -38,7 +43,7 @@ export function NotificationsSection() {
       default:
         return notifications;
     }
-  }, [notifications, filter]);
+  }, [data?.alerts, filter]);
 
   useEffect(() => {
     if (!filteredNotifications.length) {
@@ -81,15 +86,6 @@ export function NotificationsSection() {
     }
   };
 
-  const deleteNotification = async (alertId: string) => {
-    try {
-      await deleteNotificationApi(alertId);
-      setShowMobileDetail(false);
-    } catch (deleteError) {
-      console.error("Failed to delete notification:", deleteError);
-    }
-  };
-
   const handleNotificationClick = (notification: NotificationAlert) => {
     const nextSelection = notification.isRead
       ? notification
@@ -109,11 +105,13 @@ export function NotificationsSection() {
 
   if (isLoading) {
     return (
-      <section className="flex flex-col gap-6">
+      <section className="notification-section">
         <SummarySkeleton />
         <BaseBox
           title="알림 목록"
-          contentClassName="flex-col items-stretch min-h-0"
+          className="notification-grid__list"
+          contentClassName="items-stretch min-h-0"
+          scrollable={true}
         >
           <div className="flex flex-1 flex-col gap-3 p-6">
             {["first", "second", "third", "fourth"].map((placeholder) => (
@@ -143,19 +141,40 @@ export function NotificationsSection() {
   }
 
   return (
-    <section className="flex flex-col gap-6">
-      <div className="grid gap-4 md:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+    <section className="notification-section">
+      <div className="notification-grid">
         <BaseBox
           title="알림 목록"
+          className="notification-grid__list"
           contentClassName="flex-col items-stretch min-h-0"
+          scrollable={true}
         >
           <div className="flex w-full flex-col min-h-0">
+            <div className="flex items-center gap-2 border-t border-gray-100 px-4 py-3">
+              {FILTER_OPTIONS.map((option) => {
+                const isActive = option.value === filter;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setFilter(option.value)}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                      isActive
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
             <div className="flex-1 overflow-y-auto border-t border-gray-100">
               {filteredNotifications.length === 0 ? (
                 <EmptyState
                   icon={<Inbox className="h-6 w-6" />}
-                  title="표시할 알림이 없습니다."
-                  description="선택한 조건에 해당하는 알림이 없어요."
+                  title="조건에 해당하는 알림이 없어요."
+                  description="다른 필터를 선택해 보세요."
                 />
               ) : (
                 <div className="flex flex-col gap-2 px-4 py-4">
@@ -176,23 +195,20 @@ export function NotificationsSection() {
           </div>
         </BaseBox>
 
-        <div className="hidden md:block">
+        <div className="notification-grid__detail">
           <BaseBox
             title="상세 정보"
             contentClassName="flex-col items-stretch min-h-0"
+            scrollable={true}
           >
             <div className="flex-1 overflow-y-auto p-6">
               {selectedNotification ? (
-                <NotificationDetailCard
-                  notification={selectedNotification}
-                  onMarkAsRead={markAsRead}
-                  onDelete={deleteNotification}
-                />
+                <NotificationDetailCard notification={selectedNotification} />
               ) : (
                 <EmptyState
                   icon={<MailOpen className="h-6 w-6" />}
-                  title="알림을 선택하면 상세 내용을 볼 수 있어요."
-                  description="왼쪽 목록에서 확인할 알림을 선택해주세요."
+                  title="알림을 선택하면 자세한 내용이 보여요."
+                  description="왼쪽 목록에서 확인할 알림을 선택해 주세요."
                 />
               )}
             </div>
@@ -204,8 +220,6 @@ export function NotificationsSection() {
         <NotificationDetailDrawer
           notification={selectedNotification}
           onClose={handleCloseMobileDetail}
-          onMarkAsRead={markAsRead}
-          onDelete={deleteNotification}
         />
       )}
     </section>

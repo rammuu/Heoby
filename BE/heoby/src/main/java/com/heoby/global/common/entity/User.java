@@ -5,9 +5,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -30,6 +33,10 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "user_uuid", length = 36, nullable = false, unique = true)
     private String userUuid; // UUID (직접 생성 or @GeneratedValue(strategy = UUID)도 가능)
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_village_id", insertable = false, updatable = false)
+    private Village village; // 소속 마을 (nullable)
 
     @Column(name = "user_village_id")
     private Long userVillageId; // 소속 마을 ID (nullable)

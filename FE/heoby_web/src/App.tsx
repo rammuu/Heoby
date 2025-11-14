@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Toaster } from "react-hot-toast";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { routes } from "./app/routes/routes";
 import { useAutoLogin } from "./features/auth/hooks/useAuth";
+import { useAuthStore } from "./features/auth/store/authStore";
+import { useFcmRegister } from "./features/notification/hooks/useNotifications";
 import { initializeFCM } from "./shared/lib/firebase/fcm";
 
 // React Query 클라이언트 생성
@@ -29,6 +31,23 @@ const renderRoutes = (routes: typeof import("./app/routes/routes").routes) => {
 function AppContent() {
   // 앱 시작 시 자동 로그인 (refreshToken 있으면)
   const { isLoading } = useAutoLogin();
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const userUuid = useAuthStore((state) => state.userUuid);
+  const { mutate: registerFcm } = useFcmRegister();
+  const [fcmToken, setFcmToken] = useState<string | null>(null);
+  const lastRegisteredToken = useRef<string | null>(null);
+  const platform = useMemo(() => {
+    if (typeof navigator === "undefined") {
+      return "WEB";
+    }
+    const ua = navigator.userAgent.toLowerCase();
+    const isMobile =
+      ua.includes("iphone") ||
+      ua.includes("ipad") ||
+      ua.includes("android") ||
+      ua.includes("mobile");
+    return isMobile ? "MOBILE_WEB" : "WEB";
+  }, []);
 
   // FCM 초기화
   useEffect(() => {
@@ -40,12 +59,39 @@ function AppContent() {
 
       if (result) {
         console.log("FCM 초기화 성공, 토큰:", result.token);
-        // TODO: 서버에 토큰 전송
+        setFcmToken(result.token);
       }
     };
 
     setupFCM();
   }, []);
+
+  useEffect(() => {
+    if (!accessToken || !userUuid) {
+      lastRegisteredToken.current = null;
+      return;
+    }
+
+    if (!fcmToken) {
+      return;
+    }
+
+    if (lastRegisteredToken.current === fcmToken) {
+      return;
+    }
+
+    registerFcm(
+      { userUuid, platform, token: fcmToken },
+      {
+        onSuccess: () => {
+          lastRegisteredToken.current = fcmToken;
+        },
+        onError: (error) => {
+          console.error("FCM 등록 실패:", error);
+        },
+      }
+    );
+  }, [accessToken, fcmToken, platform, registerFcm, userUuid]);
 
   // 자동 로그인 진행 중이면 로딩 표시
   if (isLoading) {
