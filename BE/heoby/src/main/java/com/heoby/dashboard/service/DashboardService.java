@@ -128,9 +128,16 @@ public class DashboardService {
 
   private ScarecrowItem toItem(Scarecrow s) {
     var sensor = sensorRepository.findByScarecrow_CrowUuid(s.getCrowUuid()).orElse(null);
-    Location location = (sensor != null)
-        ? new Location(sensor.getLatitude(), sensor.getLongitude())
-        : null;
+
+    Location location = null;
+    Double temperature = null;
+    Double humidity = null;
+
+    if (sensor != null) {
+      location = new Location(sensor.getLatitude(), sensor.getLongitude());
+      temperature = sensor.getTemperature();
+      humidity = sensor.getHumidity();
+    }
 
     return new ScarecrowItem(
         s.getCrowUuid(),
@@ -139,7 +146,9 @@ public class DashboardService {
         location,
         (s.getUser() != null) ? s.getUser().getUsername() : null,
         resolveStatus(s),
-        s.getUpdatedAt() != null ? s.getUpdatedAt().toString() : null
+        s.getUpdatedAt() != null ? s.getUpdatedAt().toString() : null,
+        temperature,
+        humidity
     );
   }
 

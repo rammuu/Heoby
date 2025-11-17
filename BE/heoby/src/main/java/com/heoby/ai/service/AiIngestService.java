@@ -43,6 +43,22 @@ public class AiIngestService {
       }
 
       case "human" -> {
+        boolean isLying = "lying".equalsIgnoreCase(req.pose_label());
+
+        if (isLying) {
+          Detection detection = detectionService.createFallDetection(
+              scarecrow,
+              req,
+              null
+          );
+
+          snapshotStorageService.storeDetectionSnapshot(detection, req.image_jpeg_base64());
+          alertService.createFallAlert(detection);
+          mqttBridge.publishFallDetected(detection);
+
+          return Map.of("status", "human-fall-processed");
+        }
+
         if (dayNightService.isDaytime(req.timestamp_utc())) {
           workerAggregator.enqueue(scarecrow, req.stream_id(), req.timestamp_utc());
           return Map.of("status", "human-day-queued");

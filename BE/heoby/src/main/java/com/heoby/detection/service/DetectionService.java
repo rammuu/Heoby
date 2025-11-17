@@ -59,6 +59,26 @@ public class DetectionService {
     return detectionRepository.save(detection);
   }
 
+  @Transactional
+  public Detection createFallDetection(Scarecrow scarecrow,
+      AiEventRequest req,
+      String snapshotUrl) {
+
+    String initial = (snapshotUrl != null && !snapshotUrl.isBlank())
+        ? snapshotUrl
+        : SNAPSHOT_PENDING;
+
+    Detection detection = Detection.builder()
+        .scarecrow(scarecrow)
+        .type(DetectionType.FALL_DETECTED)
+        .count(1)
+        .snapshotUrl(initial)
+        .createdAt(LocalDateTime.now())
+        .build();
+
+    return detectionRepository.save(detection);
+  }
+
   public DetectionType mapWildlifeToType(String species) {
     if (species == null) return DetectionType.OTHER;
     String s = species.trim().toLowerCase();
