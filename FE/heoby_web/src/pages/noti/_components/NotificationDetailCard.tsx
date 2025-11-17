@@ -1,5 +1,14 @@
 import type { NotificationAlert } from "@/features/notification/types/domain/notification";
-import { Clock, Fingerprint, Mail, MailOpen, MapPin } from "lucide-react";
+import { showSuccessToast } from "@/shared/lib/toast";
+import {
+  AlertTriangle,
+  Clock,
+  Fingerprint,
+  Mail,
+  MailOpen,
+  MapPin,
+  Navigation,
+} from "lucide-react";
 import { getLevelStyle, getTypeIcon } from "./utils";
 
 interface NotificationDetailProps {
@@ -15,6 +24,23 @@ export function NotificationDetailCard({
 
   const lat = notification.location?.lat ?? "-";
   const lon = notification.location?.lon ?? "-";
+
+  const handleNavigation = () => {
+    if (notification.location?.lat && notification.location?.lon) {
+      const lat = notification.location.lat;
+      const lng = notification.location.lon;
+      const name = encodeURIComponent(notification.heoby_name);
+
+      // 웹 네이버 지도 URL
+      const webUrl = `https://map.naver.com/?lng=${lng}&lat=${lat}&title=${name}`;
+      window.open(webUrl, "_blank");
+    }
+  };
+
+  const handleReport = () => {
+    // 119에 신고
+    showSuccessToast("119에 신고했습니다.");
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -68,6 +94,24 @@ export function NotificationDetailCard({
               </p>
             </div>
           </div>
+        </div>
+
+        {/* 길찾기 및 신고 버튼 */}
+        <div className="flex gap-3">
+          <button
+            onClick={handleNavigation}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+          >
+            <Navigation className="h-4 w-4" />
+            길찾기
+          </button>
+          <button
+            onClick={handleReport}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+          >
+            <AlertTriangle className="h-4 w-4" />
+            신고
+          </button>
         </div>
       </div>
 

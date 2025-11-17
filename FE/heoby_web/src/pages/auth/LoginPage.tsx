@@ -41,8 +41,8 @@ export const LoginPage = () => {
   };
 
   return (
-    <BaseLayout>
-      <div className="flex items-center justify-center min-h-[calc(100svh-56px-72px)] lg:min-h-[calc(100svh-56px)]">
+    <BaseLayout showHeader={false} showBottomNav={false}>
+      <div className="flex items-center justify-center min-h-screen">
         <div className="w-full max-w-md flex-none">
           <BaseBox title="로그인">
             <form

@@ -213,7 +213,7 @@ export default function Map({ className }: MapProps) {
     if (mapRef.current) return;
     const map = new naver.maps.Map("map", {
       center: new naver.maps.LatLng(37.3595316, 127.1052133),
-      zoom: 15,
+      zoom: 17,
       scrollWheel: false, // 휠 줌 비활성화
       scaleControl: false,
       logoControl: false,
@@ -300,7 +300,7 @@ export default function Map({ className }: MapProps) {
     // InfoWindow 업데이트 (허수아비 정보 표시)
     if (infoRef.current) {
       infoRef.current.setContent(`
-        <div style="padding: 10px; min-width: 200px;">
+        <div style="padding: 10px; min-width: 200px; font-family: 'NanumMyeongjo', system-ui, sans-serif;">
           <h4 style="margin: 0 0 5px 0;">${selectedHeoby.name}</h4>
           <p style="margin: 0; font-size: 12px;">주인: ${selectedHeoby.owner_name}</p>
 
@@ -311,6 +311,18 @@ export default function Map({ className }: MapProps) {
     // 주소 검색
     searchCoordinateToAddress(latlng);
   }, [selectedHeoby, highlightSelectedMarker, searchCoordinateToAddress]);
+
+  const handleZoomIn = () => {
+    if (mapRef.current) {
+      mapRef.current.setZoom(mapRef.current.getZoom() + 1);
+    }
+  };
+
+  const handleZoomOut = () => {
+    if (mapRef.current) {
+      mapRef.current.setZoom(mapRef.current.getZoom() - 1);
+    }
+  };
 
   return (
     <div style={{ width: "100%", height: "100%", position: "relative" }}>
@@ -336,6 +348,7 @@ export default function Map({ className }: MapProps) {
             minWidth: "250px",
             textAlign: "center",
             border: `1px solid ${statusMeta.color}22`,
+            fontFamily: "'NanumMyeongjo', system-ui, sans-serif",
           }}
         >
           {selectedHeoby ? (
@@ -382,6 +395,74 @@ export default function Map({ className }: MapProps) {
           )}
         </div>
       )}
+
+      {/* 줌 컨트롤 */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: "20px",
+          right: "20px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+          zIndex: 100,
+        }}
+      >
+        <button
+          onClick={handleZoomIn}
+          style={{
+            width: "40px",
+            height: "40px",
+            background: "#ffffff",
+            border: "1px solid #e5e7eb",
+            borderRadius: "8px",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: "20px",
+            fontWeight: "bold",
+            color: "#374151",
+            transition: "all 0.2s",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = "#f3f4f6";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = "#ffffff";
+          }}
+        >
+          +
+        </button>
+        <button
+          onClick={handleZoomOut}
+          style={{
+            width: "40px",
+            height: "40px",
+            background: "#ffffff",
+            border: "1px solid #e5e7eb",
+            borderRadius: "8px",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: "20px",
+            fontWeight: "bold",
+            color: "#374151",
+            transition: "all 0.2s",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = "#f3f4f6";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = "#ffffff";
+          }}
+        >
+          −
+        </button>
+      </div>
     </div>
   );
 }
