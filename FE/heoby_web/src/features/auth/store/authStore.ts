@@ -6,6 +6,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
   // 초기 상태
   accessToken: null,
   userUuid: null,
+  isAuthenticated: false,
 
   // 로그인 성공 시 호출
   setAuth: (accessToken, refreshToken, userUuid) => {
@@ -15,6 +16,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
     set({
       accessToken: accessToken,
       userUuid: userUuid,
+      isAuthenticated: true,
     });
   },
 
@@ -26,6 +28,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
     set({
       accessToken: null,
       userUuid: null,
+      isAuthenticated: false,
     });
   },
 }));

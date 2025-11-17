@@ -1,6 +1,7 @@
 export interface AuthState {
   accessToken: string | null;
   userUuid: string | null;
+  isAuthenticated: boolean;
 }
 
 interface AuthActions {

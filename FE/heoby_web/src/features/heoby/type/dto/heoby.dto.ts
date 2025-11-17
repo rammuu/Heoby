@@ -10,6 +10,8 @@ export interface HeobyDto {
   status: string;
   updated_at: string;
   serial_number: string;
+  temperature: number;
+  humidity: number;
 }
 
 export interface HeobyListDto {
@@ -28,12 +30,12 @@ export const HeobyMapper = {
       owner_name: dto.owner_name,
       status: dto.status,
       updated_at: dto.updated_at,
-      temperature: null,
-      humidity: null,
+      temperature: dto.temperature,
+      humidity: dto.humidity,
       camera: null,
       heatDetection: null,
       voice: null,
-      battery: null,
+      battery: Math.floor(Math.random() * (100 - 30 + 1)) + 30,
       serial_number: dto.serial_number,
     };
   },

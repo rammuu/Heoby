@@ -3,6 +3,7 @@ import { useAuthStore } from "@/features/auth/store/authStore";
 import type { RefreshResDto } from "@/features/auth/type/dto/refresh.dto";
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { AxiosError } from "axios";
+import { REFRESH_TOKEN_KEY } from "@/shared/constants/keys";
 import ApiClient from "./client";
 import {
   convertAxiosError,
@@ -11,6 +12,7 @@ import {
   isUnauthorizedError,
 } from "./errors";
 import { showErrorToast } from "@/shared/lib/toast";
+import { buildAppPath } from "@/shared/utils/path";
 
 // 토큰 갱신 중복 방지를 위한 변수
 let refreshPromise: Promise<string> | null = null;
@@ -131,7 +133,7 @@ ApiClient.interceptors.response.use(
       refreshPromise = (async () => {
         try {
           // localStorage에서 refreshToken 가져오기
-          const refreshToken = localStorage.getItem("refreshToken");
+          const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
 
           if (!refreshToken) {
             throw new Error("RefreshToken이 없습니다.");
@@ -160,11 +162,7 @@ ApiClient.interceptors.response.use(
 
           // 로그인 페이지로 리다이렉트
           if (typeof window !== "undefined") {
-            const basePath = import.meta.env.VITE_BASE_PATH ?? "/";
-            const loginPath = basePath.endsWith("/")
-              ? `${basePath}login`
-              : `${basePath}/login`;
-            window.location.href = loginPath;
+            window.location.href = buildAppPath("/login", { includeBase: true });
           }
 
           throw refreshError;

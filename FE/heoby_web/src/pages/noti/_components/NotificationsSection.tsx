@@ -1,15 +1,22 @@
-import type { NotificationAlert } from "@/features/notification/types/domain/notification";
+import type {
+  Notification,
+  NotificationAlert,
+} from "@/features/notification/types/domain/notification";
 import { BaseBox } from "@/shared/components/Box/BaseBox";
 import { AlertTriangle, Inbox, MailOpen } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { markNotificationAsRead } from "../../../features/notification/api/notificationApi";
-import { useNotifications } from "../../../features/notification/hooks/useNotifications";
+import {
+  NOTIFICATION_KEYS,
+  useNotifications,
+} from "../../../features/notification/hooks/useNotifications";
 import { EmptyState } from "./EmptyState";
 import { NotificationDetailCard } from "./NotificationDetailCard";
 import { NotificationDetailDrawer } from "./NotificationDetailDrawer";
 import { NotificationListItem } from "./NotificationListItem";
 import { SummarySkeleton } from "./SummarySkeleton";
 import type { FilterType } from "./types";
+import { useQueryClient } from "@tanstack/react-query";
 
 const FILTER_OPTIONS: Array<{ value: FilterType; label: string }> = [
   { value: "all", label: "전체" },
@@ -20,6 +27,7 @@ const FILTER_OPTIONS: Array<{ value: FilterType; label: string }> = [
 
 export function NotificationsSection() {
   const { data, isLoading, error } = useNotifications();
+  const queryClient = useQueryClient();
 
   const [filter, setFilter] = useState<FilterType>("all");
   const [selectedNotification, setSelectedNotification] =
@@ -72,15 +80,59 @@ export function NotificationsSection() {
     }
   }, [showMobileDetail, selectedNotification]);
 
-  const markAsRead = async (alertId: string) => {
+  const decrementSummary = (
+    alert: NotificationAlert | null,
+    source: Notification | undefined
+  ) => {
+    if (!alert || !source) return source;
+
+    const summary = { ...source.summary };
+    const wasUnread =
+      source.alerts.find((item) => item.alert_uuid === alert.alert_uuid)
+        ?.isRead === false;
+    if (!wasUnread) return source;
+
+    summary.total_unread = Math.max(0, summary.total_unread - 1);
+
+    const levelKey =
+      alert.level === "긴급"
+        ? "critical_unread"
+        : alert.level === "주의"
+        ? "warning_unread"
+        : null;
+
+    if (levelKey) {
+      summary[levelKey] = Math.max(0, summary[levelKey] - 1);
+    }
+
+    return { ...source, summary };
+  };
+
+  const markAsRead = async (alert: NotificationAlert) => {
     try {
-      await markNotificationAsRead(alertId);
+      await markNotificationAsRead(alert.alert_uuid);
       setSelectedNotification((previous) => {
-        if (previous?.alert_uuid === alertId) {
+        if (previous?.alert_uuid === alert.alert_uuid) {
           return { ...previous, isRead: true };
         }
         return previous;
       });
+
+      queryClient.setQueryData<Notification>(
+        NOTIFICATION_KEYS.base(),
+        (previous) => {
+          if (!previous) return previous;
+
+          const updated = decrementSummary(alert, previous);
+          const alerts = previous.alerts.map((item) =>
+            item.alert_uuid === alert.alert_uuid
+              ? { ...item, isRead: true }
+              : item
+          );
+
+          return updated ? { ...updated, alerts } : previous;
+        }
+      );
     } catch (markError) {
       console.error("Failed to mark notification as read:", markError);
     }
@@ -95,7 +147,7 @@ export function NotificationsSection() {
     setShowMobileDetail(true);
 
     if (!notification.isRead) {
-      void markAsRead(notification.alert_uuid);
+      void markAsRead(notification);
     }
   };
 

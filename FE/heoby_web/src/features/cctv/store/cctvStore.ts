@@ -17,6 +17,7 @@ interface CctvStore {
   setConnectionStatus: (status: ConnectionStatus) => void;
   setStream: (stream: MediaStream | null) => void;
   clearStream: () => void;
+  reset: () => void;
 }
 
 export const useCctvStore = create<CctvStore>((set) => ({
@@ -48,4 +49,10 @@ export const useCctvStore = create<CctvStore>((set) => ({
       return { stream: null };
     });
   },
+  reset: () =>
+    set(() => ({
+      selectedCctv: null,
+      connectionStatus: CONNECTION_STATUS.DISCONNECTED,
+      stream: null,
+    })),
 }));

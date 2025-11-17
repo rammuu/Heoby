@@ -16,7 +16,12 @@ export const useHeobyList = () => {
 
   const query = useQuery<HeobyListDto, Error>({
     queryKey: role ? HEOBY_KEYS.list(role) : ["heoby", "list"],
-    queryFn: () => HeobyApi.getList(role!),
+    queryFn: () => {
+      if (!role) {
+        throw new Error("권한 정보가 없습니다");
+      }
+      return HeobyApi.getList(role);
+    },
     enabled: !!role,
   });
 
