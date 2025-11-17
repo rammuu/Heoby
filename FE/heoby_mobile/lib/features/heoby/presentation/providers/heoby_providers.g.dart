@@ -26,7 +26,7 @@ final heobyListProvider = AutoDisposeFutureProvider<List<HeobyEntity>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef HeobyListRef = AutoDisposeFutureProviderRef<List<HeobyEntity>>;
-String _$selectedHeobyHash() => r'c40a0f92e4b5752678d701ce934630d24adf85db';
+String _$selectedHeobyHash() => r'4383a656ec7cf17b37c32ef5dc486cc7624324a3';
 
 /// 선택된 허수아비 ID Provider
 /// 날씨, 지도 등에서 선택된 허수아비의 정보를 보여줄 때 사용

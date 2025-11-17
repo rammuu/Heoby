@@ -6,7 +6,7 @@ part of 'weather_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$todayForecastHash() => r'e4124a80499d90a5c0b4b4789b54d116963d55c5';
+String _$todayForecastHash() => r'cbe35c7dcb9588dd932d15bdf4705a9ac9411eb1';
 
 /// 오늘 날씨 예보 Provider
 /// 선택된 허수아비의 날씨 예보를 가져옴

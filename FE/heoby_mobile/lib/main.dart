@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:heoby_mobile/features/notification/presentation/providers/notification_providers.dart';
 import 'package:heoby_mobile/shared/widgets/log/debug_log.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:logger/logger.dart';
 
 import 'app.dart';
@@ -62,6 +64,10 @@ void main() async {
 
   await setupDependencies(container);
 
+  FcmService.instance.setNotificationRefreshHandler((message) {
+    container.invalidate(notificationListProvider);
+  });
+
   // FCM 초기화
   await FcmService.instance.initialize();
 
@@ -77,6 +83,8 @@ void main() async {
     // TODO: 여기서 UI 알림을 표시하거나 다른 처리를 할 수 있습니다
     // 예: 로컬 알림 표시, 특정 화면으로 이동 등
   });
+
+  await initializeDateFormatting('ko');
 
   runApp(
     UncontrolledProviderScope(

@@ -32,6 +32,12 @@ mixin _$HeobyModel {
   String get updatedAt => throw _privateConstructorUsedError;
   @JsonKey(name: 'serial_number')
   String get serialNumber => throw _privateConstructorUsedError;
+  double? get temperature => throw _privateConstructorUsedError;
+  double? get humidity => throw _privateConstructorUsedError;
+  bool? get camera => throw _privateConstructorUsedError;
+  bool? get heatDetection => throw _privateConstructorUsedError;
+  bool? get voice => throw _privateConstructorUsedError;
+  double? get battery => throw _privateConstructorUsedError;
 
   /// Serializes this HeobyModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -58,6 +64,12 @@ abstract class $HeobyModelCopyWith<$Res> {
     String status,
     @JsonKey(name: 'updated_at') String updatedAt,
     @JsonKey(name: 'serial_number') String serialNumber,
+    double? temperature,
+    double? humidity,
+    bool? camera,
+    bool? heatDetection,
+    bool? voice,
+    double? battery,
   });
 
   $LocationCopyWith<$Res> get location;
@@ -85,6 +97,12 @@ class _$HeobyModelCopyWithImpl<$Res, $Val extends HeobyModel>
     Object? status = null,
     Object? updatedAt = null,
     Object? serialNumber = null,
+    Object? temperature = freezed,
+    Object? humidity = freezed,
+    Object? camera = freezed,
+    Object? heatDetection = freezed,
+    Object? voice = freezed,
+    Object? battery = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -116,6 +134,30 @@ class _$HeobyModelCopyWithImpl<$Res, $Val extends HeobyModel>
                 ? _value.serialNumber
                 : serialNumber // ignore: cast_nullable_to_non_nullable
                       as String,
+            temperature: freezed == temperature
+                ? _value.temperature
+                : temperature // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            humidity: freezed == humidity
+                ? _value.humidity
+                : humidity // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            camera: freezed == camera
+                ? _value.camera
+                : camera // ignore: cast_nullable_to_non_nullable
+                      as bool?,
+            heatDetection: freezed == heatDetection
+                ? _value.heatDetection
+                : heatDetection // ignore: cast_nullable_to_non_nullable
+                      as bool?,
+            voice: freezed == voice
+                ? _value.voice
+                : voice // ignore: cast_nullable_to_non_nullable
+                      as bool?,
+            battery: freezed == battery
+                ? _value.battery
+                : battery // ignore: cast_nullable_to_non_nullable
+                      as double?,
           )
           as $Val,
     );
@@ -149,6 +191,12 @@ abstract class _$$HeobyModelImplCopyWith<$Res>
     String status,
     @JsonKey(name: 'updated_at') String updatedAt,
     @JsonKey(name: 'serial_number') String serialNumber,
+    double? temperature,
+    double? humidity,
+    bool? camera,
+    bool? heatDetection,
+    bool? voice,
+    double? battery,
   });
 
   @override
@@ -176,6 +224,12 @@ class __$$HeobyModelImplCopyWithImpl<$Res>
     Object? status = null,
     Object? updatedAt = null,
     Object? serialNumber = null,
+    Object? temperature = freezed,
+    Object? humidity = freezed,
+    Object? camera = freezed,
+    Object? heatDetection = freezed,
+    Object? voice = freezed,
+    Object? battery = freezed,
   }) {
     return _then(
       _$HeobyModelImpl(
@@ -207,6 +261,30 @@ class __$$HeobyModelImplCopyWithImpl<$Res>
             ? _value.serialNumber
             : serialNumber // ignore: cast_nullable_to_non_nullable
                   as String,
+        temperature: freezed == temperature
+            ? _value.temperature
+            : temperature // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        humidity: freezed == humidity
+            ? _value.humidity
+            : humidity // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        camera: freezed == camera
+            ? _value.camera
+            : camera // ignore: cast_nullable_to_non_nullable
+                  as bool?,
+        heatDetection: freezed == heatDetection
+            ? _value.heatDetection
+            : heatDetection // ignore: cast_nullable_to_non_nullable
+                  as bool?,
+        voice: freezed == voice
+            ? _value.voice
+            : voice // ignore: cast_nullable_to_non_nullable
+                  as bool?,
+        battery: freezed == battery
+            ? _value.battery
+            : battery // ignore: cast_nullable_to_non_nullable
+                  as double?,
       ),
     );
   }
@@ -223,6 +301,12 @@ class _$HeobyModelImpl implements _HeobyModel {
     required this.status,
     @JsonKey(name: 'updated_at') required this.updatedAt,
     @JsonKey(name: 'serial_number') required this.serialNumber,
+    required this.temperature,
+    required this.humidity,
+    required this.camera,
+    required this.heatDetection,
+    required this.voice,
+    required this.battery,
   });
 
   factory _$HeobyModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -246,10 +330,22 @@ class _$HeobyModelImpl implements _HeobyModel {
   @override
   @JsonKey(name: 'serial_number')
   final String serialNumber;
+  @override
+  final double? temperature;
+  @override
+  final double? humidity;
+  @override
+  final bool? camera;
+  @override
+  final bool? heatDetection;
+  @override
+  final bool? voice;
+  @override
+  final double? battery;
 
   @override
   String toString() {
-    return 'HeobyModel(scarecrowUuid: $scarecrowUuid, name: $name, location: $location, ownerName: $ownerName, status: $status, updatedAt: $updatedAt, serialNumber: $serialNumber)';
+    return 'HeobyModel(scarecrowUuid: $scarecrowUuid, name: $name, location: $location, ownerName: $ownerName, status: $status, updatedAt: $updatedAt, serialNumber: $serialNumber, temperature: $temperature, humidity: $humidity, camera: $camera, heatDetection: $heatDetection, voice: $voice, battery: $battery)';
   }
 
   @override
@@ -268,7 +364,16 @@ class _$HeobyModelImpl implements _HeobyModel {
             (identical(other.updatedAt, updatedAt) ||
                 other.updatedAt == updatedAt) &&
             (identical(other.serialNumber, serialNumber) ||
-                other.serialNumber == serialNumber));
+                other.serialNumber == serialNumber) &&
+            (identical(other.temperature, temperature) ||
+                other.temperature == temperature) &&
+            (identical(other.humidity, humidity) ||
+                other.humidity == humidity) &&
+            (identical(other.camera, camera) || other.camera == camera) &&
+            (identical(other.heatDetection, heatDetection) ||
+                other.heatDetection == heatDetection) &&
+            (identical(other.voice, voice) || other.voice == voice) &&
+            (identical(other.battery, battery) || other.battery == battery));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -282,6 +387,12 @@ class _$HeobyModelImpl implements _HeobyModel {
     status,
     updatedAt,
     serialNumber,
+    temperature,
+    humidity,
+    camera,
+    heatDetection,
+    voice,
+    battery,
   );
 
   /// Create a copy of HeobyModel
@@ -307,6 +418,12 @@ abstract class _HeobyModel implements HeobyModel {
     required final String status,
     @JsonKey(name: 'updated_at') required final String updatedAt,
     @JsonKey(name: 'serial_number') required final String serialNumber,
+    required final double? temperature,
+    required final double? humidity,
+    required final bool? camera,
+    required final bool? heatDetection,
+    required final bool? voice,
+    required final double? battery,
   }) = _$HeobyModelImpl;
 
   factory _HeobyModel.fromJson(Map<String, dynamic> json) =
@@ -330,6 +447,18 @@ abstract class _HeobyModel implements HeobyModel {
   @override
   @JsonKey(name: 'serial_number')
   String get serialNumber;
+  @override
+  double? get temperature;
+  @override
+  double? get humidity;
+  @override
+  bool? get camera;
+  @override
+  bool? get heatDetection;
+  @override
+  bool? get voice;
+  @override
+  double? get battery;
 
   /// Create a copy of HeobyModel
   /// with the given fields replaced by the non-null parameter values.

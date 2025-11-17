@@ -1,17 +1,18 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../data/models/webrtc_models.dart';
-import '../../domain/services/webrtc_service.dart';
+import '../../../../core/services/webrtc_service.dart';
 
 part 'webrtc_provider.g.dart';
 
-/// WebRTC 서비스 Provider
+/// WebRTC 서비스 Provider (WHEP 기반)
 @riverpod
 WebRTCService webrtcService(Ref ref) {
-  // TODO: .env에서 URL 가져오기
-  const signalingUrl = 'https://k13e106.p.ssafy.io/whep?path=cctv';
-  final service = WebRTCService(signalingServerUrl: signalingUrl);
+  // .env에서 CCTV Base URL 가져오기
+  final whepBaseUrl = dotenv.env['CCTV_BASE_URL'] ?? 'http://k13e106.p.ssafy.io:8889/whep';
+  final service = WebRTCService(whepBaseUrl: whepBaseUrl);
 
   ref.onDispose(() {
     service.dispose();
@@ -25,40 +26,32 @@ WebRTCService webrtcService(Ref ref) {
 class WebrtcConnection extends _$WebrtcConnection {
   @override
   RTCStatus build() {
-    return RTCStatus.disconnected;
+    // 서비스의 상태 스트림을 구독하여 상태 동기화
+    final service = ref.watch(webrtcServiceProvider);
+    service.statusStream.listen((status) {
+      state = status;
+    });
+    return service.status;
   }
 
-  /// WebRTC 초기화
-  Future<void> initialize() async {
-    state = RTCStatus.connecting;
+  /// CCTV 연결 (Serial Number 사용)
+  Future<void> connectToCctv(String serialNumber) async {
     try {
       final service = ref.read(webrtcServiceProvider);
-      await service.initialize();
-      state = RTCStatus.connected;
-    } catch (e) {
-      state = RTCStatus.failed;
-      rethrow;
-    }
-  }
-
-  /// CCTV 연결
-  Future<void> connectToCctv(String cctvId) async {
-    try {
-      final service = ref.read(webrtcServiceProvider);
-      await service.connectToCctv(cctvId);
+      await service.connectToCctv(serialNumber);
     } catch (e) {
       rethrow;
     }
   }
 
   /// CCTV 연결 해제
-  void disconnectCctv() {
+  Future<void> disconnectCctv() async {
     final service = ref.read(webrtcServiceProvider);
-    service.disconnectCctv();
+    await service.disconnectCctv();
   }
 }
 
-/// 현재 연결된 CCTV ID
+/// 현재 연결된 CCTV Serial Number
 @riverpod
 class ConnectedCctv extends _$ConnectedCctv {
   @override
@@ -66,14 +59,14 @@ class ConnectedCctv extends _$ConnectedCctv {
     return null;
   }
 
-  void setCctv(String? cctvId) {
-    state = cctvId;
+  void setCctv(String? serialNumber) {
+    state = serialNumber;
   }
 }
 
 /// CCTV 스트림 Provider
 @riverpod
-Stream<MediaStream> cctvStream(Ref ref, String cctvId) {
+Stream<MediaStream> cctvStream(Ref ref, String serialNumber) {
   final service = ref.watch(webrtcServiceProvider);
-  return service.getRemoteStream(cctvId) ?? Stream<MediaStream>.empty();
+  return service.remoteStream;
 }

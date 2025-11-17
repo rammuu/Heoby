@@ -15,6 +15,12 @@ _$HeobyModelImpl _$$HeobyModelImplFromJson(Map<String, dynamic> json) =>
       status: json['status'] as String,
       updatedAt: json['updated_at'] as String,
       serialNumber: json['serial_number'] as String,
+      temperature: (json['temperature'] as num?)?.toDouble(),
+      humidity: (json['humidity'] as num?)?.toDouble(),
+      camera: json['camera'] as bool?,
+      heatDetection: json['heatDetection'] as bool?,
+      voice: json['voice'] as bool?,
+      battery: (json['battery'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$$HeobyModelImplToJson(_$HeobyModelImpl instance) =>
@@ -26,6 +32,12 @@ Map<String, dynamic> _$$HeobyModelImplToJson(_$HeobyModelImpl instance) =>
       'status': instance.status,
       'updated_at': instance.updatedAt,
       'serial_number': instance.serialNumber,
+      'temperature': instance.temperature,
+      'humidity': instance.humidity,
+      'camera': instance.camera,
+      'heatDetection': instance.heatDetection,
+      'voice': instance.voice,
+      'battery': instance.battery,
     };
 
 _$HeobyListResponseImpl _$$HeobyListResponseImplFromJson(

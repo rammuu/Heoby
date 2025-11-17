@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:heoby_mobile/core/services/wearable_service.dart';
 import 'package:logger/logger.dart';
 
 /// 백그라운드/종료 상태 메시지 핸들러 (⭐️ 반드시 top-level)
@@ -23,6 +22,12 @@ class FcmService {
   final _log = Logger();
   final _messaging = FirebaseMessaging.instance;
   final _local = FlutterLocalNotificationsPlugin();
+
+  void Function(RemoteMessage message)? _onNotificationMessage;
+
+  void setNotificationRefreshHandler(void Function(RemoteMessage message) handler) {
+    _onNotificationMessage = handler;
+  }
 
   static const AndroidNotificationChannel _androidChannel = AndroidNotificationChannel(
     'heoby_default_channel',
@@ -129,7 +134,7 @@ class FcmService {
           _androidChannel.id,
           _androidChannel.name,
           channelDescription: _androidChannel.description,
-          icon: (n.android?.smallIcon) ?? '@mipmap/ic_launcher',
+          icon: '@mipmap/ic_launcher',
           importance: Importance.high,
           priority: Priority.high,
         ),
@@ -138,12 +143,7 @@ class FcmService {
       payload: message.data.isEmpty ? null : message.data.toString(),
     );
 
-    // 워치로 알림 전송
-    WearableService.sendNotificationToWatch(
-      title: n.title ?? 'Heoby',
-      body: n.body ?? '',
-      notificationId: message.messageId,
-    );
+    _onNotificationMessage?.call(message);
   }
 
   /// 알림 탭으로 앱이 열렸을 때 처리 (백그라운드/종료 → 포그라운드)
@@ -151,6 +151,8 @@ class FcmService {
     _log.i('알림 탭으로 앱 열림: ${message.messageId}');
     _log.i('데이터: ${message.data}');
     // TODO: message.data['screen'] 등에 따라 라우팅
+
+    _onNotificationMessage?.call(message);
   }
 
   /// 토픽 구독/해제/토큰 삭제

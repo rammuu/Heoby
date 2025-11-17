@@ -24,9 +24,9 @@ class _MapPageState extends ConsumerState<MapPage> {
     if (_mapController == null) return;
 
     for (var heoby in heobyList) {
-      final isSelected = heoby.id == selectedId;
+      final isSelected = heoby.uuid == selectedId;
       final marker = NMarker(
-        id: heoby.id,
+        id: heoby.uuid,
         position: NLatLng(heoby.location.lat, heoby.location.lon),
         caption: NOverlayCaption(
           text: heoby.name,
@@ -49,7 +49,7 @@ class _MapPageState extends ConsumerState<MapPage> {
     if (_mapController == null) return;
 
     for (var heoby in heobyList) {
-      _mapController?.deleteOverlay(NOverlayInfo(type: NOverlayType.marker, id: heoby.id));
+      _mapController?.deleteOverlay(NOverlayInfo(type: NOverlayType.marker, id: heoby.uuid));
     }
     _addAllMarkers(heobyList, selectedId);
   }
@@ -66,7 +66,7 @@ class _MapPageState extends ConsumerState<MapPage> {
 
         // 마커 업데이트
         heobyListAsync.whenData((heobyList) {
-          _updateMarkers(heobyList, next.id);
+          _updateMarkers(heobyList, next.uuid);
         });
 
         // 카메라 이동
@@ -101,33 +101,35 @@ class _MapPageState extends ConsumerState<MapPage> {
             Container(
               height: MediaQuery.of(context).size.height * 0.5,
               decoration: BoxDecoration(
-                borderRadius: AppSpacing.borderRadiusMd,
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: Color.fromRGBO(15, 23, 42, 0.3)),
                 // boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 2))],
               ),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                children: [
-                  // 네이버 맵
-                  NaverMap(
-                    options: NaverMapViewOptions(
-                      initialCameraPosition: NCameraPosition(target: initialLocation, zoom: 13),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(19),
+                child: Stack(
+                  children: [
+                    // 네이버 맵
+                    NaverMap(
+                      options: NaverMapViewOptions(
+                        initialCameraPosition: NCameraPosition(target: initialLocation, zoom: 13),
+                      ),
+                      onMapReady: (controller) {
+                        _mapController = controller;
+                        if (!_markersInitialized) {
+                          _addAllMarkers(heobyList, selectedHeoby?.uuid);
+                          _markersInitialized = true;
+                        }
+                      },
+                      onMapTapped: (point, latLng) {
+                        // 지도 배경 클릭 시 (마커가 아닌 경우)
+                      },
+                      onSymbolTapped: (symbol) {
+                        // 심볼 클릭 시
+                      },
                     ),
-                    onMapReady: (controller) {
-                      _mapController = controller;
-                      if (!_markersInitialized) {
-                        _addAllMarkers(heobyList, selectedHeoby?.id);
-                        _markersInitialized = true;
-                      }
-                    },
-                    onMapTapped: (point, latLng) {
-                      // 지도 배경 클릭 시 (마커가 아닌 경우)
-                    },
-                    onSymbolTapped: (symbol) {
-                      // 심볼 클릭 시
-                    },
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             AppSpacing.gapVerticalLg,

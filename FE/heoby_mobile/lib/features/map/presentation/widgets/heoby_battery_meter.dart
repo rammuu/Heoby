@@ -9,7 +9,7 @@ class HeobyBatteryMeter extends StatelessWidget {
   });
 
   final String label;
-  final int percent;
+  final double percent;
 
   @override
   Widget build(BuildContext context) {
@@ -41,13 +41,16 @@ class HeobyBatteryMeter extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 5),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: LinearProgressIndicator(
-              value: percent / 100,
-              backgroundColor: Colors.grey.shade300,
-              valueColor: AlwaysStoppedAnimation<Color>(color),
-              minHeight: 5,
+          SizedBox(
+            width: double.infinity,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: percent / 100,
+                backgroundColor: Colors.grey.shade300,
+                valueColor: AlwaysStoppedAnimation<Color>(color),
+                minHeight: 5,
+              ),
             ),
           ),
         ],

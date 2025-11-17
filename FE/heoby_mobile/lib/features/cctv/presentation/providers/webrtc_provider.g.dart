@@ -6,9 +6,9 @@ part of 'webrtc_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$webrtcServiceHash() => r'33b3433e0f39bf5cda4a8303f80e5fa5f190c788';
+String _$webrtcServiceHash() => r'50f8caf7b5652eb1a86a98b0e5eb33f2128be053';
 
-/// WebRTC 서비스 Provider
+/// WebRTC 서비스 Provider (WHEP 기반)
 ///
 /// Copied from [webrtcService].
 @ProviderFor(webrtcService)
@@ -25,7 +25,7 @@ final webrtcServiceProvider = AutoDisposeProvider<WebRTCService>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef WebrtcServiceRef = AutoDisposeProviderRef<WebRTCService>;
-String _$cctvStreamHash() => r'ca5ada36b5d98e2fb0871b879ea9e188a78e9b23';
+String _$cctvStreamHash() => r'bc5b5f3234317211110604e18ae1d48f7770394a';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -66,15 +66,15 @@ class CctvStreamFamily extends Family<AsyncValue<MediaStream>> {
   /// CCTV 스트림 Provider
   ///
   /// Copied from [cctvStream].
-  CctvStreamProvider call(String cctvId) {
-    return CctvStreamProvider(cctvId);
+  CctvStreamProvider call(String serialNumber) {
+    return CctvStreamProvider(serialNumber);
   }
 
   @override
   CctvStreamProvider getProviderOverride(
     covariant CctvStreamProvider provider,
   ) {
-    return call(provider.cctvId);
+    return call(provider.serialNumber);
   }
 
   static const Iterable<ProviderOrFamily>? _dependencies = null;
@@ -99,9 +99,9 @@ class CctvStreamProvider extends AutoDisposeStreamProvider<MediaStream> {
   /// CCTV 스트림 Provider
   ///
   /// Copied from [cctvStream].
-  CctvStreamProvider(String cctvId)
+  CctvStreamProvider(String serialNumber)
     : this._internal(
-        (ref) => cctvStream(ref as CctvStreamRef, cctvId),
+        (ref) => cctvStream(ref as CctvStreamRef, serialNumber),
         from: cctvStreamProvider,
         name: r'cctvStreamProvider',
         debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -109,7 +109,7 @@ class CctvStreamProvider extends AutoDisposeStreamProvider<MediaStream> {
             : _$cctvStreamHash,
         dependencies: CctvStreamFamily._dependencies,
         allTransitiveDependencies: CctvStreamFamily._allTransitiveDependencies,
-        cctvId: cctvId,
+        serialNumber: serialNumber,
       );
 
   CctvStreamProvider._internal(
@@ -119,10 +119,10 @@ class CctvStreamProvider extends AutoDisposeStreamProvider<MediaStream> {
     required super.allTransitiveDependencies,
     required super.debugGetCreateSourceHash,
     required super.from,
-    required this.cctvId,
+    required this.serialNumber,
   }) : super.internal();
 
-  final String cctvId;
+  final String serialNumber;
 
   @override
   Override overrideWith(
@@ -137,7 +137,7 @@ class CctvStreamProvider extends AutoDisposeStreamProvider<MediaStream> {
         dependencies: null,
         allTransitiveDependencies: null,
         debugGetCreateSourceHash: null,
-        cctvId: cctvId,
+        serialNumber: serialNumber,
       ),
     );
   }
@@ -149,13 +149,13 @@ class CctvStreamProvider extends AutoDisposeStreamProvider<MediaStream> {
 
   @override
   bool operator ==(Object other) {
-    return other is CctvStreamProvider && other.cctvId == cctvId;
+    return other is CctvStreamProvider && other.serialNumber == serialNumber;
   }
 
   @override
   int get hashCode {
     var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, cctvId.hashCode);
+    hash = _SystemHash.combine(hash, serialNumber.hashCode);
 
     return _SystemHash.finish(hash);
   }
@@ -164,8 +164,8 @@ class CctvStreamProvider extends AutoDisposeStreamProvider<MediaStream> {
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 mixin CctvStreamRef on AutoDisposeStreamProviderRef<MediaStream> {
-  /// The parameter `cctvId` of this provider.
-  String get cctvId;
+  /// The parameter `serialNumber` of this provider.
+  String get serialNumber;
 }
 
 class _CctvStreamProviderElement
@@ -174,10 +174,10 @@ class _CctvStreamProviderElement
   _CctvStreamProviderElement(super.provider);
 
   @override
-  String get cctvId => (origin as CctvStreamProvider).cctvId;
+  String get serialNumber => (origin as CctvStreamProvider).serialNumber;
 }
 
-String _$webrtcConnectionHash() => r'a5398a6b90ec005f743bb814055df900329f1170';
+String _$webrtcConnectionHash() => r'ffae9813eeef5a4872a42b473535596276a3a5fa';
 
 /// WebRTC 연결 상태
 ///
@@ -195,9 +195,9 @@ final webrtcConnectionProvider =
     );
 
 typedef _$WebrtcConnection = AutoDisposeNotifier<RTCStatus>;
-String _$connectedCctvHash() => r'ffab5ae49f3bde5e3abf87c8e420e363b45dff4a';
+String _$connectedCctvHash() => r'b315abd1ffd5068380bb0f508f532c07831b605f';
 
-/// 현재 연결된 CCTV ID
+/// 현재 연결된 CCTV Serial Number
 ///
 /// Copied from [ConnectedCctv].
 @ProviderFor(ConnectedCctv)
