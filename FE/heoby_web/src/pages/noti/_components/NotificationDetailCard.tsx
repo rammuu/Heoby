@@ -39,7 +39,7 @@ export function NotificationDetailCard({
 
   const handleReport = () => {
     // 119에 신고
-    showSuccessToast("119에 신고했습니다.");
+    showSuccessToast("근처 119에 신고했습니다.");
   };
 
   return (
