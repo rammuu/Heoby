@@ -41,7 +41,7 @@ class SelectedHeoby extends _$SelectedHeoby {
     if (heobyList == null) return;
 
     final found = heobyList.firstWhere(
-      (heoby) => heoby.id == crowId,
+      (heoby) => heoby.uuid == crowId,
       orElse: () => state ?? heobyList.first,
     );
 

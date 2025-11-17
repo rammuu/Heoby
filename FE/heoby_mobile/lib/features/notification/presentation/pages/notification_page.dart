@@ -19,7 +19,9 @@ class NotificationPage extends ConsumerStatefulWidget {
 class _NotificationPageState extends ConsumerState<NotificationPage> {
   FilterType filter = FilterType.all;
 
-  List<NotificationAlertEntity> _getFilteredAlerts(List<NotificationAlertEntity> alerts) {
+  List<NotificationAlertEntity> _getFilteredAlerts(
+    List<NotificationAlertEntity> alerts,
+  ) {
     return alerts.where((alert) {
       switch (filter) {
         case FilterType.all:
@@ -42,10 +44,6 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
       title: '알림',
       hideNotificationIcon: true,
       children: [
-        _FilterToolbar(
-          current: filter,
-          onChanged: (next) => setState(() => filter = next),
-        ),
         AppSpacing.gapVerticalMd,
         Expanded(
           child: Container(
@@ -53,16 +51,26 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
               color: AppColors.surface,
               borderRadius: AppSpacing.borderRadiusLg,
               border: Border.all(color: AppColors.borderLight),
-              boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 8, offset: const Offset(0, 2))],
             ),
-            child: notificationAsync.when(
-              data: (notification) => _NotificationListView(
-                alerts: _getFilteredAlerts(notification.alerts),
-              ),
-              loading: () => const _LoadingState(),
-              error: (error, stack) => _ErrorState(
-                onRetry: () => ref.invalidate(notificationListProvider),
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _FilterToolbar(
+                  current: filter,
+                  onChanged: (next) => setState(() => filter = next),
+                ),
+                Expanded(
+                  child: notificationAsync.when(
+                    data: (notification) => _NotificationListView(
+                      alerts: _getFilteredAlerts(notification.alerts),
+                    ),
+                    loading: () => const _LoadingState(),
+                    error: (error, stack) => _ErrorState(
+                      onRetry: () => ref.invalidate(notificationListProvider),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -86,23 +94,21 @@ class _FilterToolbar extends StatelessWidget {
       (label: '읽지 않음', type: FilterType.unread, color: AppColors.info),
     ];
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final entry in entries)
-              _FilterChip(
-                label: entry.label,
-                color: entry.color,
-                isSelected: current == entry.type,
-                onTap: () => onChanged(entry.type),
-              ),
-          ],
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
+        children: [
+          for (final entry in entries)
+            _FilterChip(
+              label: entry.label,
+              color: entry.color,
+              isSelected: current == entry.type,
+              onTap: () => onChanged(entry.type),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -126,16 +132,16 @@ class _FilterChip extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs + 2),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         decoration: BoxDecoration(
           borderRadius: AppSpacing.borderRadiusFull,
-          color: isSelected ? color : AppColors.surface,
-          border: Border.all(color: isSelected ? color : color.withValues(alpha: 0.4)),
+          color: isSelected ? color : Colors.white,
+          border: Border.all(color: isSelected ? color : AppColors.borderLight),
         ),
         child: Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: isSelected ? AppColors.textOnPrimary : color,
+            color: isSelected ? Colors.white : color,
             fontWeight: AppTypography.fontWeightSemiBold,
           ),
         ),
@@ -155,10 +161,9 @@ class _NotificationListView extends StatelessWidget {
       return const _EmptyState();
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
       itemCount: alerts.length,
-      separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.borderLight),
       itemBuilder: (context, index) => NotificationListItem(alert: alerts[index]),
     );
   }
@@ -182,9 +187,18 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.mail_outline, size: AppSpacing.iconXl2, color: AppColors.border),
+          Icon(
+            Icons.mail_outline,
+            size: AppSpacing.iconXl2,
+            color: AppColors.border,
+          ),
           AppSpacing.gapVerticalLg,
-          Text('알림이 없습니다', style: AppTypography.bodyMedium.copyWith(color: AppColors.textMuted)),
+          Text(
+            '알림이 없습니다',
+            style: AppTypography.bodyMedium.copyWith(
+              color: AppColors.textMuted,
+            ),
+          ),
         ],
       ),
     );
@@ -202,11 +216,17 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: AppSpacing.iconXl2, color: AppColors.dangerLight),
+          Icon(
+            Icons.error_outline,
+            size: AppSpacing.iconXl2,
+            color: AppColors.dangerLight,
+          ),
           AppSpacing.gapVerticalLg,
           Text(
             '알림을 불러오는데 실패했습니다',
-            style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+            style: AppTypography.bodyMedium.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
           AppSpacing.gapVerticalSm,
           TextButton(

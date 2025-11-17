@@ -24,5 +24,5 @@ Future<WeatherEntity> todayForecast(Ref ref) async {
   final user = ref.read(userProvider);
   final role = user?.role ?? UserRole.user;
   final usecase = getIt<GetForecast>();
-  return usecase(role, selectedHeoby.id);
+  return usecase(role, selectedHeoby.uuid);
 }

@@ -68,12 +68,14 @@ class WearableService {
     required String title,
     required String body,
     String? notificationId,
+    String iconName = 'ic_launcher',
   }) async {
     try {
       await platform.invokeMethod('sendNotificationToWatch', {
         'title': title,
         'body': body,
         'notificationId': notificationId ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        'iconName': iconName,
       });
       _logger.i('Notification sent to watch: $title');
     } on PlatformException catch (e) {

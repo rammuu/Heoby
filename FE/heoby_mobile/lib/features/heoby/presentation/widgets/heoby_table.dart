@@ -73,49 +73,53 @@ class HeobyTable extends ConsumerWidget {
               final parsedDate = _parseDate(heoby.updatedAt);
               final relativeText = _relativeTime(parsedDate);
 
-              return TableRowLayout(
-                columns: _columns,
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-                cells: [
-                  Icon(
-                    heoby.isOwner ? Icons.person : Icons.group,
-                    color: heoby.isOwner ? Colors.blue : Colors.grey,
-                    size: 22,
-                  ),
-                  Text(
-                    heoby.name,
-                    textAlign: TextAlign.left,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15,
-                      color: Colors.grey.shade900,
+              return GestureDetector(
+                onTap: () => ref.read(selectedHeobyProvider.notifier).select(heoby.uuid),
+                behavior: HitTestBehavior.opaque,
+                child: TableRowLayout(
+                  columns: _columns,
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                  cells: [
+                    Icon(
+                      heoby.isOwner ? Icons.person : Icons.group,
+                      color: heoby.isOwner ? Colors.blue : Colors.grey,
+                      size: 22,
                     ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Align(
-                    alignment: Alignment.center,
-                    child: _getStatusColor(heoby.status),
-                  ),
-                  Text(
-                    heoby.ownerName,
-                    textAlign: TextAlign.left,
-                    style: const TextStyle(fontSize: 14, color: Colors.black87),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        relativeText,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    Text(
+                      heoby.name,
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        color: Colors.grey.shade900,
                       ),
-                    ],
-                  ),
-                ],
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Align(
+                      alignment: Alignment.center,
+                      child: _getStatusColor(heoby.status),
+                    ),
+                    Text(
+                      heoby.ownerName,
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(fontSize: 14, color: Colors.black87),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          relativeText,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               );
             },
           ),

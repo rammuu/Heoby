@@ -3,6 +3,7 @@ import 'package:heoby_mobile/features/notification/data/datasources/notification
 import 'package:heoby_mobile/features/notification/data/repositories/notification_repository_impl.dart';
 import 'package:heoby_mobile/features/notification/domain/repositories/notification_repository.dart';
 import 'package:heoby_mobile/features/notification/domain/usecases/get_notification.dart';
+import 'package:heoby_mobile/features/notification/domain/usecases/mark_as_read.dart';
 import 'package:heoby_mobile/features/notification/domain/usecases/register_fcm_token.dart';
 import 'package:heoby_mobile/features/notification/domain/usecases/unregister_fcm_token.dart';
 
@@ -29,5 +30,9 @@ Future<void> registerNotificationModule() async {
 
   getIt.registerFactory<UnregisterFcmToken>(
     () => UnregisterFcmToken(getIt<NotificationRepository>()),
+  );
+
+  getIt.registerFactory<MarkAsRead>(
+    () => MarkAsRead(getIt<NotificationRepository>()),
   );
 }

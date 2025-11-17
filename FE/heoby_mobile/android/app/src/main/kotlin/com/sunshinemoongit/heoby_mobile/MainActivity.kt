@@ -61,9 +61,10 @@ class MainActivity : FlutterActivity() {
                             val title = call.argument<String>("title") ?: ""
                             val body = call.argument<String>("body") ?: ""
                             val notificationId = call.argument<String>("notificationId") ?: ""
+                            val iconName = call.argument<String>("iconName") ?: "ic_launcher"
 
-                            Log.d(TAG, "Received sendNotificationToWatch call: title=$title, body=$body")
-                            sendNotificationToWatch(title, body, notificationId)
+                            Log.d(TAG, "Received sendNotificationToWatch call: title=$title, body=$body, icon=$iconName")
+                            sendNotificationToWatch(title, body, notificationId, iconName)
                             result.success(true)
                         }
                         else -> result.notImplemented()
@@ -79,12 +80,13 @@ class MainActivity : FlutterActivity() {
         Log.d(TAG, "MessageClient listener removed")
     }
 
-    private fun sendNotificationToWatch(title: String, body: String, notificationId: String) {
+    private fun sendNotificationToWatch(title: String, body: String, notificationId: String, iconName: String) {
         val json = JSONObject().apply {
             put("title", title)
             put("body", body)
             put("notificationId", notificationId)
             put("timestamp", System.currentTimeMillis())
+            put("iconName", iconName)
         }
 
         val payload = json.toString().toByteArray(Charsets.UTF_8)

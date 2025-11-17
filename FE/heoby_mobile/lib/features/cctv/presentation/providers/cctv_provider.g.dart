@@ -6,7 +6,7 @@ part of 'cctv_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$cctvHash() => r'badfe95ea0d17b78f2d0b7558a72fb0d69420baa';
+String _$cctvHash() => r'ffc439b48b45f6d84fee7ca0375d196e0337a8f2';
 
 /// See also [Cctv].
 @ProviderFor(Cctv)
