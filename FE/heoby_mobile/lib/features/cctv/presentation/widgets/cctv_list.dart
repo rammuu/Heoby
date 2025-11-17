@@ -64,13 +64,13 @@ class CctvList extends StatelessWidget {
   }
 
   Widget _buildCctvItem(HeobyEntity heoby) {
-    final isSelected = selectedHeoby?.id == heoby.id;
-    final hasSerial = heoby.serialNumber.isNotEmpty;
+    final isSelected = selectedHeoby?.uuid == heoby.uuid;
+    final hasSerial = heoby.serialNumber != null;
 
     return Opacity(
       opacity: hasSerial ? 1 : 0.6,
       child: InkWell(
-        onTap: hasSerial ? () => onSelectHeoby(heoby.id) : null,
+        onTap: hasSerial ? () => onSelectHeoby(heoby.uuid) : null,
         child: Container(
           padding: AppSpacing.paddingMd,
           decoration: BoxDecoration(
@@ -79,9 +79,7 @@ class CctvList extends StatelessWidget {
               width: isSelected ? 2 : 1,
             ),
             borderRadius: AppSpacing.borderRadiusMd,
-            color: isSelected
-                ? AppColors.info.withValues(alpha: 0.05)
-                : Colors.transparent,
+            color: isSelected ? AppColors.info.withValues(alpha: 0.05) : Colors.transparent,
           ),
           child: _CctvListTile(
             heoby: heoby,
@@ -142,9 +140,7 @@ class _CctvListTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
               decoration: BoxDecoration(
-                color: isOnline
-                    ? AppColors.successLight.withOpacity(0.2)
-                    : AppColors.dangerLight.withOpacity(0.2),
+                color: isOnline ? AppColors.successLight.withOpacity(0.2) : AppColors.dangerLight.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
               ),
               child: Text(

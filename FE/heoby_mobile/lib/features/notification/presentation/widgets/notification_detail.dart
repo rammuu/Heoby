@@ -44,8 +44,8 @@ class NotificationDetail extends StatelessWidget {
       return '멧돼지 감지';
     } else if (type.contains('animal') || type.contains('동물')) {
       return '동물 감지';
-    } else if (type.contains('person') || type.contains('사람')) {
-      return '사람 감지';
+    } else if (type.contains('intruder') || type.contains('사람')) {
+      return '침입자 감지';
     } else if (type.contains('weather') || type.contains('날씨')) {
       return '날씨 알림';
     }
@@ -68,43 +68,96 @@ class NotificationDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat('yyyy-MM-dd HH:mm');
-    DateTime? parsedDate;
+    DateTime parsedDate;
 
     try {
       parsedDate = DateTime.parse(alert.occurredAt);
     } catch (e) {
       parsedDate = DateTime.now();
     }
+    final formattedDate = DateFormat(
+      'yyyy. MM. dd. a hh:mm:ss',
+      'ko',
+    ).format(parsedDate);
+
+    final ReadIcon = alert.isRead ? Icons.mark_email_read : Icons.mark_email_unread;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 헤더
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_getTypeIcon(), style: const TextStyle(fontSize: 40)),
+            Container(
+              padding: const EdgeInsets.all(14),
+              // decoration: BoxDecoration(
+              //   // shape: BoxShape.circle,
+              //   // color: _getLevelBackgroundColor(),
+              // ),
+              child: Text(
+                _getTypeIcon(),
+                style: const TextStyle(fontSize: 32),
+              ),
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: _getLevelBackgroundColor(),
-                      border: Border.all(color: _getLevelColor().withValues(alpha: 0.3)),
-                      borderRadius: AppSpacing.borderRadiusFull,
-                    ),
-                    child: Text(
-                      _getLevelText(),
-                      style: AppTypography.labelMedium.copyWith(
-                        fontWeight: AppTypography.fontWeightExtraBold,
-                        color: _getLevelColor().withValues(alpha: 0.9),
-                        letterSpacing: AppTypography.letterSpacingWide,
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _getLevelBackgroundColor(),
+                          borderRadius: AppSpacing.borderRadiusFull,
+                          border: Border.all(
+                            color: _getLevelColor().withOpacity(0.4),
+                          ),
+                        ),
+                        child: Text(
+                          _getLevelText(),
+                          style: AppTypography.labelMedium.copyWith(
+                            fontWeight: AppTypography.fontWeightExtraBold,
+                            color: _getLevelColor().withOpacity(0.9),
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      // Container(
+                      //   padding: const EdgeInsets.symmetric(
+                      //     horizontal: 10,
+                      //     vertical: 6,
+                      //   ),
+                      //   decoration: BoxDecoration(
+                      //     color: AppColors.surfaceAlt,
+                      //     borderRadius: AppSpacing.borderRadiusFull,
+                      //     border: Border.all(color: AppColors.borderLight),
+                      //   ),
+                      //   child: Row(
+                      //     children: [
+                      //       Icon(
+                      //         ReadIcon,
+                      //         size: 14,
+                      //         color: alert.isRead
+                      //             ? AppColors.textMuted
+                      //             : AppColors.danger,
+                      //       ),
+                      //       const SizedBox(width: 4),
+                      //       // Text(
+                      //       //   alert.isRead ? '읽음' : '읽지 않음',
+                      //       //   style: AppTypography.bodySmall.copyWith(
+                      //       //     color: AppColors.textMuted,
+                      //       //     fontWeight: FontWeight.w600,
+                      //       //   ),
+                      //       // ),
+                      //     ],
+                      //   ),
+                      // ),
+                    ],
                   ),
                   AppSpacing.gapVerticalSm,
                   Text(
@@ -120,39 +173,90 @@ class NotificationDetail extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // 허수아비 이름
-        Row(
-          children: [
-            Icon(Icons.location_on, size: AppSpacing.iconSm, color: AppColors.textPrimary),
-            AppSpacing.gapHorizontalSm,
-            Text(
-              alert.heobyName,
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: AppTypography.fontWeightSemiBold,
-                color: AppColors.textPrimary,
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceAlt,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.borderLight),
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.location_on,
+                    size: AppSpacing.iconMd,
+                    color: AppColors.textSecondary,
+                  ),
+                  AppSpacing.gapHorizontalSm,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '허수아비 이름',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      Text(
+                        alert.heobyName,
+                        style: AppTypography.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(
+                    Icons.map,
+                    size: AppSpacing.iconMd,
+                    color: AppColors.textSecondary,
+                  ),
+                  AppSpacing.gapHorizontalSm,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '위치 좌표',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      Text(
+                        '${alert.location.lat}, ${alert.location.lon}',
+                        style: AppTypography.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
-        // 날짜/시간
+        const SizedBox(height: 20),
         Row(
           children: [
-            Icon(Icons.access_time, size: 16, color: AppColors.textPrimary),
+            Icon(Icons.access_time, size: 16, color: AppColors.textSecondary),
             const SizedBox(width: 8),
             Text(
-              dateFormat.format(parsedDate),
+              formattedDate,
               style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textPrimary,
+                color: AppColors.textSecondary,
               ),
             ),
           ],
         ),
         const SizedBox(height: 20),
-        // 구분선
-        Divider(color: Colors.grey.shade200),
-        const SizedBox(height: 20),
-        // 메시지 내용
         Text(
           '알림 내용',
           style: AppTypography.headlineMedium.copyWith(
@@ -169,11 +273,10 @@ class NotificationDetail extends StatelessWidget {
             fontSize: 16,
           ),
         ),
-        // 스냅샷 이미지 (있으면)
         if (alert.snapshotUrl.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text(
-            '캡처 이미지',
+            '첨부 이미지',
             style: AppTypography.headlineMedium.copyWith(
               color: AppColors.textPrimary,
               fontWeight: AppTypography.fontWeightBold,
@@ -197,7 +300,11 @@ class NotificationDetail extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.broken_image, size: 48, color: AppColors.textMuted),
+                        Icon(
+                          Icons.broken_image,
+                          size: 48,
+                          color: AppColors.textMuted,
+                        ),
                         AppSpacing.gapVerticalSm,
                         Text(
                           '이미지를 불러올 수 없습니다',

@@ -4,7 +4,6 @@ import 'package:heoby_mobile/core/theme/theme.dart';
 import 'package:heoby_mobile/features/notification/domain/entities/notification_entity.dart';
 import 'package:heoby_mobile/features/notification/presentation/providers/notification_providers.dart';
 import 'package:heoby_mobile/shared/widgets/box/base_box.dart';
-import 'package:intl/intl.dart';
 
 class NotificationSummary extends ConsumerWidget {
   const NotificationSummary({super.key});
@@ -52,13 +51,9 @@ class _NotificationSummaryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1,
-      child: BaseBox(
-        title: '최근 알림',
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        child: _buildPriorityContent(),
-      ),
+    return _ResponsiveCard(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      child: _buildPriorityContent(),
     );
   }
 }
@@ -113,21 +108,6 @@ class NotificationSummaryChip extends StatelessWidget {
   final AlertAccent accent;
   final NotificationAlertEntity? latestAlert;
 
-  String _getAlertIcon() {
-    if (latestAlert == null) return '🔔';
-    final type = latestAlert!.type.toLowerCase();
-    if (type.contains('boar') || type.contains('멧돼지')) {
-      return '🐗';
-    } else if (type.contains('animal') || type.contains('동물')) {
-      return '🐾';
-    } else if (type.contains('person') || type.contains('사람')) {
-      return '👤';
-    } else if (type.contains('weather') || type.contains('날씨')) {
-      return '🌤️';
-    }
-    return '🔔';
-  }
-
   String _formatRelativeTime() {
     if (latestAlert == null) return '';
     try {
@@ -147,100 +127,86 @@ class NotificationSummaryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = _alertPalette(accent);
-    final bool isZero = count == 0;
 
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
-      opacity: isZero ? 0.5 : 1,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: palette.bg,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: palette.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: palette.iconBg,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    _getAlertIcon(),
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        label,
-                        style: AppTypography.labelLarge.copyWith(
-                          fontWeight: AppTypography.fontWeightBold,
-                          color: palette.text,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '$count건',
-                        style: AppTypography.headlineLarge.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: palette.text,
-                          height: 1.0,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (latestAlert != null) ...[
-              const SizedBox(height: 8),
+    return Container(
+      constraints: const BoxConstraints.expand(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // 상단: 라벨 + 카운트
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.7),
+                  color: palette.bg,
                   borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: palette.border, width: 1),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        latestAlert!.heobyName,
-                        style: AppTypography.caption.copyWith(
-                          color: palette.text,
-                          fontWeight: AppTypography.fontWeightSemiBold,
-                          fontSize: 11,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      _formatRelativeTime(),
-                      style: AppTypography.caption.copyWith(
-                        color: palette.text.withValues(alpha: 0.7),
-                        fontSize: 10,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  label,
+                  style: AppTypography.labelMedium.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: palette.text,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                count.toString(),
+                style: AppTypography.displaySmall.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: palette.text,
+                  height: 1.0,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '건',
+                style: AppTypography.bodyLarge.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: palette.text.withValues(alpha: 0.7),
                 ),
               ),
             ],
+          ),
+
+          // 하단: 허수아비 정보
+          if (latestAlert != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.background,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      latestAlert!.heobyName,
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    _formatRelativeTime(),
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -251,33 +217,29 @@ class _NotificationSummarySkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1,
-      child: BaseBox(
-        title: '최근 알림',
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              height: 20,
-              width: 120,
+    return _ResponsiveCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 20,
+            width: 120,
+            decoration: BoxDecoration(
+              color: AppColors.borderLight,
+              borderRadius: BorderRadius.circular(6),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: Container(
               decoration: BoxDecoration(
-                color: AppColors.borderLight,
-                borderRadius: BorderRadius.circular(6),
+                color: AppColors.borderLight.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(16),
               ),
             ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: AppColors.borderLight.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -288,23 +250,47 @@ class _NotificationSummaryError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1,
-      child: BaseBox(
-        title: '최근 알림',
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.error_outline, color: AppColors.danger, size: 32),
-            const SizedBox(height: 12),
-            Text(
-              '알림을 불러오지 못했어요',
-              style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
+    return _ResponsiveCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline, color: AppColors.danger, size: 32),
+          const SizedBox(height: 12),
+          Text(
+            '알림을 불러오지 못했어요',
+            style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _ResponsiveCard extends StatelessWidget {
+  const _ResponsiveCard({
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final baseBox = BaseBox(
+      title: '최근 알림',
+      padding: padding,
+      child: child,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.hasBoundedHeight) {
+          return SizedBox.expand(child: baseBox);
+        }
+        return AspectRatio(aspectRatio: 1, child: baseBox);
+      },
     );
   }
 }
@@ -319,7 +305,7 @@ enum AlertAccent { red, amber }
         border: const Color(0xFFFECACA),
         iconBg: const Color(0xFFFFE4E6),
         badgeBg: const Color(0xFFFFE4E6),
-        text: const Color(0xFFB91C1C),
+        text: const Color(0xFF7F1D1D), // 더 어두운 빨강 (높은 대비)
       );
     case AlertAccent.amber:
       return (
@@ -327,24 +313,7 @@ enum AlertAccent { red, amber }
         border: const Color(0xFFFDE68A),
         iconBg: const Color(0xFFFFF3C7),
         badgeBg: const Color(0xFFFFF3C7),
-        text: const Color(0xFFB45309),
+        text: const Color(0xFF78350F), // 더 어두운 갈색 (높은 대비)
       );
-  }
-}
-
-AlertAccent _accentFromLevel(String level) {
-  final normalized = level.toLowerCase();
-  if (normalized == 'critical' || normalized == 'emergency') {
-    return AlertAccent.red;
-  }
-  return AlertAccent.amber;
-}
-
-String _formatTimestamp(String timestamp) {
-  try {
-    final date = DateTime.parse(timestamp).toLocal();
-    return DateFormat('M월 d일 HH:mm').format(date);
-  } catch (_) {
-    return timestamp;
   }
 }

@@ -41,4 +41,9 @@ class NotificationRepositoryImpl implements NotificationRepository {
       token: token,
     );
   }
+
+  @override
+  Future<void> markAsRead(String alertUuid) async {
+    await _remote.markAsRead(alertUuid);
+  }
 }

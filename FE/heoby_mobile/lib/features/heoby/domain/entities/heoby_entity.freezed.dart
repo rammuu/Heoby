@@ -17,14 +17,21 @@ final _privateConstructorUsedError = UnsupportedError(
 
 /// @nodoc
 mixin _$HeobyEntity {
-  String get id => throw _privateConstructorUsedError;
+  String get uuid => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   Location get location => throw _privateConstructorUsedError;
   String get ownerName => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
   String get updatedAt => throw _privateConstructorUsedError;
+  double? get temperature => throw _privateConstructorUsedError;
+  double? get humidity => throw _privateConstructorUsedError;
+  bool? get camera => throw _privateConstructorUsedError;
+  bool? get heatDetection => throw _privateConstructorUsedError;
+  bool? get voice => throw _privateConstructorUsedError;
+  double? get battery =>
+      throw _privateConstructorUsedError; // required bool isOwner,
+  String? get serialNumber => throw _privateConstructorUsedError;
   bool get isOwner => throw _privateConstructorUsedError;
-  String get serialNumber => throw _privateConstructorUsedError;
 
   /// Create a copy of HeobyEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -41,14 +48,20 @@ abstract class $HeobyEntityCopyWith<$Res> {
   ) = _$HeobyEntityCopyWithImpl<$Res, HeobyEntity>;
   @useResult
   $Res call({
-    String id,
+    String uuid,
     String name,
     Location location,
     String ownerName,
     String status,
     String updatedAt,
+    double? temperature,
+    double? humidity,
+    bool? camera,
+    bool? heatDetection,
+    bool? voice,
+    double? battery,
+    String? serialNumber,
     bool isOwner,
-    String serialNumber,
   });
 
   $LocationCopyWith<$Res> get location;
@@ -69,20 +82,26 @@ class _$HeobyEntityCopyWithImpl<$Res, $Val extends HeobyEntity>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = null,
+    Object? uuid = null,
     Object? name = null,
     Object? location = null,
     Object? ownerName = null,
     Object? status = null,
     Object? updatedAt = null,
+    Object? temperature = freezed,
+    Object? humidity = freezed,
+    Object? camera = freezed,
+    Object? heatDetection = freezed,
+    Object? voice = freezed,
+    Object? battery = freezed,
+    Object? serialNumber = freezed,
     Object? isOwner = null,
-    Object? serialNumber = null,
   }) {
     return _then(
       _value.copyWith(
-            id: null == id
-                ? _value.id
-                : id // ignore: cast_nullable_to_non_nullable
+            uuid: null == uuid
+                ? _value.uuid
+                : uuid // ignore: cast_nullable_to_non_nullable
                       as String,
             name: null == name
                 ? _value.name
@@ -104,14 +123,38 @@ class _$HeobyEntityCopyWithImpl<$Res, $Val extends HeobyEntity>
                 ? _value.updatedAt
                 : updatedAt // ignore: cast_nullable_to_non_nullable
                       as String,
+            temperature: freezed == temperature
+                ? _value.temperature
+                : temperature // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            humidity: freezed == humidity
+                ? _value.humidity
+                : humidity // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            camera: freezed == camera
+                ? _value.camera
+                : camera // ignore: cast_nullable_to_non_nullable
+                      as bool?,
+            heatDetection: freezed == heatDetection
+                ? _value.heatDetection
+                : heatDetection // ignore: cast_nullable_to_non_nullable
+                      as bool?,
+            voice: freezed == voice
+                ? _value.voice
+                : voice // ignore: cast_nullable_to_non_nullable
+                      as bool?,
+            battery: freezed == battery
+                ? _value.battery
+                : battery // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            serialNumber: freezed == serialNumber
+                ? _value.serialNumber
+                : serialNumber // ignore: cast_nullable_to_non_nullable
+                      as String?,
             isOwner: null == isOwner
                 ? _value.isOwner
                 : isOwner // ignore: cast_nullable_to_non_nullable
                       as bool,
-            serialNumber: null == serialNumber
-                ? _value.serialNumber
-                : serialNumber // ignore: cast_nullable_to_non_nullable
-                      as String,
           )
           as $Val,
     );
@@ -138,14 +181,20 @@ abstract class _$$HeobyEntityImplCopyWith<$Res>
   @override
   @useResult
   $Res call({
-    String id,
+    String uuid,
     String name,
     Location location,
     String ownerName,
     String status,
     String updatedAt,
+    double? temperature,
+    double? humidity,
+    bool? camera,
+    bool? heatDetection,
+    bool? voice,
+    double? battery,
+    String? serialNumber,
     bool isOwner,
-    String serialNumber,
   });
 
   @override
@@ -166,20 +215,26 @@ class __$$HeobyEntityImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = null,
+    Object? uuid = null,
     Object? name = null,
     Object? location = null,
     Object? ownerName = null,
     Object? status = null,
     Object? updatedAt = null,
+    Object? temperature = freezed,
+    Object? humidity = freezed,
+    Object? camera = freezed,
+    Object? heatDetection = freezed,
+    Object? voice = freezed,
+    Object? battery = freezed,
+    Object? serialNumber = freezed,
     Object? isOwner = null,
-    Object? serialNumber = null,
   }) {
     return _then(
       _$HeobyEntityImpl(
-        id: null == id
-            ? _value.id
-            : id // ignore: cast_nullable_to_non_nullable
+        uuid: null == uuid
+            ? _value.uuid
+            : uuid // ignore: cast_nullable_to_non_nullable
                   as String,
         name: null == name
             ? _value.name
@@ -201,14 +256,38 @@ class __$$HeobyEntityImplCopyWithImpl<$Res>
             ? _value.updatedAt
             : updatedAt // ignore: cast_nullable_to_non_nullable
                   as String,
+        temperature: freezed == temperature
+            ? _value.temperature
+            : temperature // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        humidity: freezed == humidity
+            ? _value.humidity
+            : humidity // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        camera: freezed == camera
+            ? _value.camera
+            : camera // ignore: cast_nullable_to_non_nullable
+                  as bool?,
+        heatDetection: freezed == heatDetection
+            ? _value.heatDetection
+            : heatDetection // ignore: cast_nullable_to_non_nullable
+                  as bool?,
+        voice: freezed == voice
+            ? _value.voice
+            : voice // ignore: cast_nullable_to_non_nullable
+                  as bool?,
+        battery: freezed == battery
+            ? _value.battery
+            : battery // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        serialNumber: freezed == serialNumber
+            ? _value.serialNumber
+            : serialNumber // ignore: cast_nullable_to_non_nullable
+                  as String?,
         isOwner: null == isOwner
             ? _value.isOwner
             : isOwner // ignore: cast_nullable_to_non_nullable
                   as bool,
-        serialNumber: null == serialNumber
-            ? _value.serialNumber
-            : serialNumber // ignore: cast_nullable_to_non_nullable
-                  as String,
       ),
     );
   }
@@ -218,18 +297,24 @@ class __$$HeobyEntityImplCopyWithImpl<$Res>
 
 class _$HeobyEntityImpl extends _HeobyEntity {
   const _$HeobyEntityImpl({
-    required this.id,
+    required this.uuid,
     required this.name,
     required this.location,
     required this.ownerName,
     required this.status,
     required this.updatedAt,
-    required this.isOwner,
+    required this.temperature,
+    required this.humidity,
+    required this.camera,
+    required this.heatDetection,
+    required this.voice,
+    required this.battery,
     required this.serialNumber,
+    required this.isOwner,
   }) : super._();
 
   @override
-  final String id;
+  final String uuid;
   @override
   final String name;
   @override
@@ -241,13 +326,26 @@ class _$HeobyEntityImpl extends _HeobyEntity {
   @override
   final String updatedAt;
   @override
-  final bool isOwner;
+  final double? temperature;
   @override
-  final String serialNumber;
+  final double? humidity;
+  @override
+  final bool? camera;
+  @override
+  final bool? heatDetection;
+  @override
+  final bool? voice;
+  @override
+  final double? battery;
+  // required bool isOwner,
+  @override
+  final String? serialNumber;
+  @override
+  final bool isOwner;
 
   @override
   String toString() {
-    return 'HeobyEntity(id: $id, name: $name, location: $location, ownerName: $ownerName, status: $status, updatedAt: $updatedAt, isOwner: $isOwner, serialNumber: $serialNumber)';
+    return 'HeobyEntity(uuid: $uuid, name: $name, location: $location, ownerName: $ownerName, status: $status, updatedAt: $updatedAt, temperature: $temperature, humidity: $humidity, camera: $camera, heatDetection: $heatDetection, voice: $voice, battery: $battery, serialNumber: $serialNumber, isOwner: $isOwner)';
   }
 
   @override
@@ -255,7 +353,7 @@ class _$HeobyEntityImpl extends _HeobyEntity {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$HeobyEntityImpl &&
-            (identical(other.id, id) || other.id == id) &&
+            (identical(other.uuid, uuid) || other.uuid == uuid) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.location, location) ||
                 other.location == location) &&
@@ -264,22 +362,37 @@ class _$HeobyEntityImpl extends _HeobyEntity {
             (identical(other.status, status) || other.status == status) &&
             (identical(other.updatedAt, updatedAt) ||
                 other.updatedAt == updatedAt) &&
-            (identical(other.isOwner, isOwner) || other.isOwner == isOwner) &&
+            (identical(other.temperature, temperature) ||
+                other.temperature == temperature) &&
+            (identical(other.humidity, humidity) ||
+                other.humidity == humidity) &&
+            (identical(other.camera, camera) || other.camera == camera) &&
+            (identical(other.heatDetection, heatDetection) ||
+                other.heatDetection == heatDetection) &&
+            (identical(other.voice, voice) || other.voice == voice) &&
+            (identical(other.battery, battery) || other.battery == battery) &&
             (identical(other.serialNumber, serialNumber) ||
-                other.serialNumber == serialNumber));
+                other.serialNumber == serialNumber) &&
+            (identical(other.isOwner, isOwner) || other.isOwner == isOwner));
   }
 
   @override
   int get hashCode => Object.hash(
     runtimeType,
-    id,
+    uuid,
     name,
     location,
     ownerName,
     status,
     updatedAt,
-    isOwner,
+    temperature,
+    humidity,
+    camera,
+    heatDetection,
+    voice,
+    battery,
     serialNumber,
+    isOwner,
   );
 
   /// Create a copy of HeobyEntity
@@ -293,19 +406,25 @@ class _$HeobyEntityImpl extends _HeobyEntity {
 
 abstract class _HeobyEntity extends HeobyEntity {
   const factory _HeobyEntity({
-    required final String id,
+    required final String uuid,
     required final String name,
     required final Location location,
     required final String ownerName,
     required final String status,
     required final String updatedAt,
+    required final double? temperature,
+    required final double? humidity,
+    required final bool? camera,
+    required final bool? heatDetection,
+    required final bool? voice,
+    required final double? battery,
+    required final String? serialNumber,
     required final bool isOwner,
-    required final String serialNumber,
   }) = _$HeobyEntityImpl;
   const _HeobyEntity._() : super._();
 
   @override
-  String get id;
+  String get uuid;
   @override
   String get name;
   @override
@@ -317,9 +436,21 @@ abstract class _HeobyEntity extends HeobyEntity {
   @override
   String get updatedAt;
   @override
-  bool get isOwner;
+  double? get temperature;
   @override
-  String get serialNumber;
+  double? get humidity;
+  @override
+  bool? get camera;
+  @override
+  bool? get heatDetection;
+  @override
+  bool? get voice;
+  @override
+  double? get battery; // required bool isOwner,
+  @override
+  String? get serialNumber;
+  @override
+  bool get isOwner;
 
   /// Create a copy of HeobyEntity
   /// with the given fields replaced by the non-null parameter values.

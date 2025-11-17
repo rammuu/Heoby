@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heoby_mobile/core/constants/app_constants.dart';
+import 'package:heoby_mobile/core/theme/theme.dart';
 import 'package:heoby_mobile/features/notification/domain/entities/notification_entity.dart';
+import 'package:heoby_mobile/features/notification/presentation/providers/notification_providers.dart';
 import 'package:intl/intl.dart';
 
-class NotificationListItem extends StatelessWidget {
+class NotificationListItem extends ConsumerWidget {
   const NotificationListItem({super.key, required this.alert});
 
   final NotificationAlertEntity alert;
@@ -39,24 +42,9 @@ class NotificationListItem extends StatelessWidget {
     return '정보';
   }
 
-  String _getTypeIcon() {
-    final type = alert.type.toLowerCase();
-    if (type.contains('boar') || type.contains('멧돼지')) {
-      return '🐗';
-    } else if (type.contains('animal') || type.contains('동물')) {
-      return '🐾';
-    } else if (type.contains('person') || type.contains('사람')) {
-      return '👤';
-    } else if (type.contains('weather') || type.contains('날씨')) {
-      return '🌤️';
-    }
-    return '🔔';
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final dateFormat = DateFormat('yyyy-MM-dd HH:mm');
-    DateTime? parsedDate;
+  Widget build(BuildContext context, WidgetRef ref) {
+    DateTime parsedDate;
 
     try {
       parsedDate = DateTime.parse(alert.occurredAt);
@@ -64,91 +52,106 @@ class NotificationListItem extends StatelessWidget {
       parsedDate = DateTime.now();
     }
 
+    final indicatorColor = alert.isRead ? Colors.grey.shade300 : const Color(0xFFEDB4B4);
+    final cardBorder = alert.isRead ? AppColors.borderLight : AppColors.info.withOpacity(0.2);
+    final formattedDate = DateFormat(
+      'yyyy. MM. dd. a hh:mm:ss',
+      'ko',
+    ).format(parsedDate);
+
     return InkWell(
-      onTap: () {
-        context.push(AppConstants.notificationDetailPath.path, extra: alert);
+      borderRadius: BorderRadius.circular(20),
+      onTap: () async {
+        // 읽지 않은 알림인 경우에만 읽음 처리
+        if (!alert.isRead) {
+          final actions = ref.read(notificationActionsProvider);
+          await actions.markAsRead(alert.alertUuid);
+        }
+
+        if (context.mounted) {
+          context.push(AppConstants.notificationDetailPath.path, extra: alert);
+        }
       },
       child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 6),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: !alert.isRead ? Colors.blue.shade50.withValues(alpha: 0.3) : Colors.transparent,
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: cardBorder),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 읽음/안읽음 아이콘
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Icon(
-                alert.isRead ? Icons.mail_outline : Icons.mail,
-                size: 20,
-                color: alert.isRead ? Colors.grey.shade800 : Colors.blue.shade600,
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: indicatorColor,
+                borderRadius: BorderRadius.circular(16),
               ),
+              child: const Icon(Icons.mail, size: 20, color: Colors.white),
             ),
-            const SizedBox(width: 12),
-            // 알림 내용
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 타입 아이콘 + 레벨 배지
                   Row(
                     children: [
-                      Text(_getTypeIcon(), style: const TextStyle(fontSize: 18)),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: _getLevelBackgroundColor(),
-                          border: Border.all(color: _getLevelColor().withValues(alpha: 0.3)),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          _getLevelText(),
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: _getLevelColor().withValues(alpha: 0.9),
-                          ),
+                      Text(
+                        alert.heobyName,
+                        style: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      // 허수아비 이름
-                      Expanded(
-                        child: Text(
-                          alert.heobyName,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black87,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                      const Spacer(),
+                      // Container(
+                      //   padding: const EdgeInsets.symmetric(
+                      //     horizontal: 10,
+                      //     vertical: 4,
+                      //   ),
+                      //   decoration: BoxDecoration(
+                      //     color: _getLevelBackgroundColor(),
+                      //     borderRadius: BorderRadius.circular(12),
+                      //     border: Border.all(
+                      //       color: _getLevelColor().withOpacity(0.4),
+                      //     ),
+                      //   ),
+                      //   child: Text(
+                      //     _getLevelText(),
+                      //     style: TextStyle(
+                      //       fontSize: 11,
+                      //       fontWeight: FontWeight.w600,
+                      //       color: _getLevelColor().withOpacity(0.9),
+                      //     ),
+                      //   ),
+                      // ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  // 메시지
                   Text(
                     alert.message,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: !alert.isRead ? FontWeight.w600 : FontWeight.w500,
-                      color: Colors.black87,
+                    style: AppTypography.titleMedium.copyWith(
+                      fontWeight: !alert.isRead ? FontWeight.w700 : FontWeight.w500,
+                      color: AppColors.textPrimary,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 8),
-                  // 날짜/시간
+                  const SizedBox(height: 12),
                   Row(
                     children: [
-                      const Icon(Icons.access_time, size: 12, color: Colors.black54),
-                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.access_time,
+                        size: 14,
+                        color: Colors.black54,
+                      ),
+                      const SizedBox(width: 6),
                       Text(
-                        dateFormat.format(parsedDate),
-                        style: const TextStyle(fontSize: 12, color: Colors.black54),
+                        formattedDate,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textMuted,
+                        ),
                       ),
                     ],
                   ),

@@ -24,9 +24,9 @@ class _MapPageState extends ConsumerState<MapPage> {
     if (_mapController == null) return;
 
     for (var heoby in heobyList) {
-      final isSelected = heoby.id == selectedId;
+      final isSelected = heoby.uuid == selectedId;
       final marker = NMarker(
-        id: heoby.id,
+        id: heoby.uuid,
         position: NLatLng(heoby.location.lat, heoby.location.lon),
         caption: NOverlayCaption(
           text: heoby.name,
@@ -49,7 +49,7 @@ class _MapPageState extends ConsumerState<MapPage> {
     if (_mapController == null) return;
 
     for (var heoby in heobyList) {
-      _mapController?.deleteOverlay(NOverlayInfo(type: NOverlayType.marker, id: heoby.id));
+      _mapController?.deleteOverlay(NOverlayInfo(type: NOverlayType.marker, id: heoby.uuid));
     }
     _addAllMarkers(heobyList, selectedId);
   }
@@ -66,7 +66,7 @@ class _MapPageState extends ConsumerState<MapPage> {
 
         // 마커 업데이트
         heobyListAsync.whenData((heobyList) {
-          _updateMarkers(heobyList, next.id);
+          _updateMarkers(heobyList, next.uuid);
         });
 
         // 카메라 이동
@@ -117,7 +117,7 @@ class _MapPageState extends ConsumerState<MapPage> {
                       onMapReady: (controller) {
                         _mapController = controller;
                         if (!_markersInitialized) {
-                          _addAllMarkers(heobyList, selectedHeoby?.id);
+                          _addAllMarkers(heobyList, selectedHeoby?.uuid);
                           _markersInitialized = true;
                         }
                       },

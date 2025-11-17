@@ -16,6 +16,12 @@ class HeobyModel with _$HeobyModel {
     required String status,
     @JsonKey(name: 'updated_at') required String updatedAt,
     @JsonKey(name: 'serial_number') required String serialNumber,
+    required double? temperature,
+    required double? humidity,
+    required bool? camera,
+    required bool? heatDetection,
+    required bool? voice,
+    required double? battery,
   }) = _HeobyModel;
 
   factory HeobyModel.fromJson(Map<String, dynamic> json) => _$HeobyModelFromJson(json);
@@ -24,14 +30,20 @@ class HeobyModel with _$HeobyModel {
 // Model → Entity 변환 Mapper
 extension HeobyModelX on HeobyModel {
   HeobyEntity toEntity({required bool isOwner}) => HeobyEntity(
-    id: scarecrowUuid,
+    uuid: scarecrowUuid,
     name: name,
     location: location,
     ownerName: ownerName,
     status: status,
     updatedAt: updatedAt,
-    isOwner: isOwner,
+    temperature: temperature,
+    humidity: humidity,
+    camera: camera,
+    heatDetection: heatDetection,
+    voice: voice,
+    battery: battery,
     serialNumber: serialNumber,
+    isOwner: isOwner,
   );
 }
 
