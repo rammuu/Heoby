@@ -4,13 +4,24 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BaseBox } from "../../shared/components/Box/BaseBox";
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
+import { buildAppPath } from "@/shared/utils/path";
+import { APP_ROUTES } from "@/shared/constants/routes";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import { useEffect } from "react";
 
 export const LoginPage = () => {
   const navigate = useNavigate();
   const { mutate: login, isPending: isLoading } = useLogin();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(buildAppPath(APP_ROUTES.home), { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -20,7 +31,7 @@ export const LoginPage = () => {
       {
         onSuccess: () => {
           showSuccessToast("로그인에 성공했어요!");
-          navigate("/");
+          navigate(buildAppPath(APP_ROUTES.home), { replace: true });
         },
         onError: (error) => {
           showErrorToast(error.message || "로그인에 실패했습니다.");
@@ -30,8 +41,8 @@ export const LoginPage = () => {
   };
 
   return (
-    <BaseLayout>
-      <div className="flex items-center justify-center min-h-[calc(100svh-56px-72px)] lg:min-h-[calc(100svh-56px)]">
+    <BaseLayout showHeader={false} showBottomNav={false}>
+      <div className="flex items-center justify-center min-h-screen">
         <div className="w-full max-w-md flex-none">
           <BaseBox title="로그인">
             <form
@@ -51,6 +62,7 @@ export const LoginPage = () => {
                     name="email"
                     type="email"
                     required
+                    autoComplete="username"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500 placeholder:text-gray-400"
@@ -70,6 +82,7 @@ export const LoginPage = () => {
                     name="password"
                     type="password"
                     required
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500 placeholder:text-gray-400 placeholder:opacity-80"

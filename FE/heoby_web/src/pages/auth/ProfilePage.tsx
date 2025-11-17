@@ -4,6 +4,9 @@ import { useUserStore } from "@/features/auth/store/userStore";
 import { BaseLayout } from "@/shared/components/Layout/BaseLayout";
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { REFRESH_TOKEN_KEY } from "@/shared/constants/keys";
+import { buildAppPath } from "@/shared/utils/path";
+import { APP_ROUTES } from "@/shared/constants/routes";
 
 export const ProfilePage: React.FC = () => {
   const { username, email, role } = useUserStore();
@@ -16,11 +19,13 @@ export const ProfilePage: React.FC = () => {
     const confirmLogout = window.confirm("정말 로그아웃 하시겠습니까?");
     if (!confirmLogout) return;
 
-    const refreshToken = localStorage.getItem("refreshToken");
+    const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+    const loginPath = buildAppPath(APP_ROUTES.login);
 
     if (!refreshToken) {
       console.warn("리프레시 토큰이 없습니다.");
-      navigate("/login", { replace: true });
+      localStorage.removeItem(REFRESH_TOKEN_KEY);
+      navigate(loginPath, { replace: true });
       return;
     }
 
@@ -29,7 +34,7 @@ export const ProfilePage: React.FC = () => {
       {
         onSettled: () => {
           // 성공/실패 상관없이 로그인 페이지로 이동
-          navigate("/login", { replace: true });
+          navigate(loginPath, { replace: true });
         },
       }
     );

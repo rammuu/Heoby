@@ -50,7 +50,7 @@ class NotificationDetailPage extends StatelessWidget {
 
                             // 네이버 지도 웹 URL (앱이 없을 경우 대체)
                             final naverMapWebUrl = Uri.parse(
-                              'https://map.naver.com/p/directions/-/-/-/transit?c=$lng,$lat,18,0,0,0,dh',
+                              'https://map.naver.com/?lng=$lng&lat=$lat&title=$name',
                             );
 
                             try {

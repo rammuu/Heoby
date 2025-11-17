@@ -19,6 +19,7 @@ export const RefreshMapper = {
     return {
       accessToken: dto.accessToken,
       userUuid: dto.userUuid,
+      isAuthenticated: true,
     };
   },
 };

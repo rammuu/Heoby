@@ -2,10 +2,9 @@ import { useCctvStream } from "@/features/cctv";
 import { useHeobyList } from "@/features/heoby/hooks/useHeoby";
 import { useHeobyStore } from "@/features/heoby/store/heobyStore";
 import type { Heoby } from "@/features/heoby/type/domain/heoby.domain";
-import { Camera, Settings, Video, VideoOff } from "lucide-react";
+import { Camera } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BaseBox } from "../../shared/components/Box/BaseBox";
-import { StatsBar } from "../../shared/components/Box/StatsBar";
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
 import { Loading } from "../../shared/components/Loading/Loading";
 import "../../styles/pages/cctv.css";
@@ -68,36 +67,6 @@ export function CctvPage() {
     });
   }, [buildStreamPath, isInitialized, selectedHeoby, switchCctv]);
 
-  const statsItems = [
-    {
-      icon: Camera,
-      label: "전체",
-      value: allHeobys.length,
-      color: "gray" as const,
-    },
-    {
-      icon: Video,
-      label: "온라인",
-      value: allHeobys.filter((h) => h.status.toLowerCase().includes("정상"))
-        .length,
-      color: "green" as const,
-    },
-    {
-      icon: VideoOff,
-      label: "오프라인",
-      value: allHeobys.filter((h) => h.status.toLowerCase().includes("오류"))
-        .length,
-      color: "red" as const,
-    },
-    {
-      icon: Settings,
-      label: "경고",
-      value: allHeobys.filter((h) => h.status.toLowerCase().includes("경고"))
-        .length,
-      color: "yellow" as const,
-    },
-  ];
-
   if (isLoading) {
     return (
       <BaseLayout>
@@ -121,8 +90,6 @@ export function CctvPage() {
   return (
     <BaseLayout>
       <div className="py-4">
-        <StatsBar items={statsItems} />
-
         <section className="custom-cctv-grid mt-4">
           <div className="custom-cctv-grid__list">
             <BaseBox
@@ -168,13 +135,13 @@ export function CctvPage() {
 
           <div className="custom-cctv-grid__video">
             <BaseBox title={selectedHeoby.name} contentPadding={0}>
-              <div className="relative w-full aspect-video bg-gray-900 rounded-[20px] overflow-hidden">
+              <div className="relative w-full aspect-video bg-gray-900 overflow-hidden">
                 <video
                   ref={videoRef}
                   autoPlay
                   playsInline
                   muted={!isPlaying}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover block"
                 />
 
                 {!isConnected && (

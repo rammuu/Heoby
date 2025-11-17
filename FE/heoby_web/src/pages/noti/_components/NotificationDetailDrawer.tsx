@@ -1,6 +1,6 @@
 import type { NotificationAlert } from "@/features/notification/types/domain/notification";
-import { X } from "lucide-react";
 import { NotificationDetailCard } from "./NotificationDetailCard";
+import { X } from "lucide-react";
 
 interface NotificationDetailDrawerProps {
   notification: NotificationAlert;

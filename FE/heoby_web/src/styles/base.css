@@ -36,5 +36,5 @@ li,
 label,
 input,
 button {
-  @apply text-base;
+  @apply cursor-pointer text-base;
 }
