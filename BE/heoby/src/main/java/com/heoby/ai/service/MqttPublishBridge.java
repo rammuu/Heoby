@@ -42,4 +42,19 @@ public class MqttPublishBridge {
 
     mqtt.publishJson(topic, payload);
   }
+
+  public void publishFallDetected(Detection ctx) {
+    String serial = ctx.getScarecrow().getSerialNumber();
+    String topic  = "heoby/" + serial + "/command";
+
+    int durationSeconds = 15;
+
+    Map<String, Object> payload = Map.of(
+        "type", ctx.getType().name(),
+        "count", ctx.getCount(),
+        "durationSeconds", durationSeconds
+    );
+
+    mqtt.publishJson(topic, payload);
+  }
 }
