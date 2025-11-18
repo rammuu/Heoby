@@ -127,36 +127,6 @@ class NotificationDetail extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      // Container(
-                      //   padding: const EdgeInsets.symmetric(
-                      //     horizontal: 10,
-                      //     vertical: 6,
-                      //   ),
-                      //   decoration: BoxDecoration(
-                      //     color: AppColors.surfaceAlt,
-                      //     borderRadius: AppSpacing.borderRadiusFull,
-                      //     border: Border.all(color: AppColors.borderLight),
-                      //   ),
-                      //   child: Row(
-                      //     children: [
-                      //       Icon(
-                      //         ReadIcon,
-                      //         size: 14,
-                      //         color: alert.isRead
-                      //             ? AppColors.textMuted
-                      //             : AppColors.danger,
-                      //       ),
-                      //       const SizedBox(width: 4),
-                      //       // Text(
-                      //       //   alert.isRead ? '읽음' : '읽지 않음',
-                      //       //   style: AppTypography.bodySmall.copyWith(
-                      //       //     color: AppColors.textMuted,
-                      //       //     fontWeight: FontWeight.w600,
-                      //       //   ),
-                      //       // ),
-                      //     ],
-                      //   ),
-                      // ),
                     ],
                   ),
                   AppSpacing.gapVerticalSm,
