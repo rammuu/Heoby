@@ -42,6 +42,8 @@ class NotificationDetail extends StatelessWidget {
     final type = alert.type.toLowerCase();
     if (type.contains('boar') || type.contains('멧돼지')) {
       return '멧돼지 감지';
+    } else if (type.contains('deer') || type.contains('고라니')) {
+      return '고라니 감지';
     } else if (type.contains('animal') || type.contains('동물')) {
       return '동물 감지';
     } else if (type.contains('intruder') || type.contains('사람')) {
@@ -56,6 +58,8 @@ class NotificationDetail extends StatelessWidget {
     final type = alert.type.toLowerCase();
     if (type.contains('boar') || type.contains('멧돼지')) {
       return '🐗';
+    } else if (type.contains('deer') || type.contains('고라니')) {
+      return '🦌';
     } else if (type.contains('animal') || type.contains('동물')) {
       return '🐾';
     } else if (type.contains('person') || type.contains('사람')) {
