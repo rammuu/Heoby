@@ -12,6 +12,8 @@ export const getNotifications = async (
   const { data } = await ApiClient.get<NotificationDto>(
     ENDPOINTS.NOTIFICATION[role]
   );
+
+  console.log(data);
   return NotificationMapper.assertRes(data);
 };
 

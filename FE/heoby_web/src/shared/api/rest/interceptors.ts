@@ -1,18 +1,19 @@
 import { AuthApi } from "@/features/auth/api/authApi";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import type { RefreshResDto } from "@/features/auth/type/dto/refresh.dto";
+import { REFRESH_TOKEN_KEY } from "@/shared/constants/keys";
+import { showErrorToast } from "@/shared/lib/toast";
+import { buildAppPath } from "@/shared/utils/path";
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { AxiosError } from "axios";
-import { REFRESH_TOKEN_KEY } from "@/shared/constants/keys";
 import ApiClient from "./client";
 import {
   convertAxiosError,
+  isForbiddenError,
   isNetworkError,
   isTimeoutError,
   isUnauthorizedError,
 } from "./errors";
-import { showErrorToast } from "@/shared/lib/toast";
-import { buildAppPath } from "@/shared/utils/path";
 
 // 토큰 갱신 중복 방지를 위한 변수
 let refreshPromise: Promise<string> | null = null;
@@ -162,7 +163,9 @@ ApiClient.interceptors.response.use(
 
           // 로그인 페이지로 리다이렉트
           if (typeof window !== "undefined") {
-            window.location.href = buildAppPath("/login", { includeBase: true });
+            window.location.href = buildAppPath("/login", {
+              includeBase: true,
+            });
           }
 
           throw refreshError;
@@ -196,6 +199,13 @@ ApiClient.interceptors.response.use(
     } else if (isTimeoutError(customError)) {
       // 타임아웃 에러
       showErrorToast("요청 시간이 초과되었습니다. 다시 시도해주세요.");
+    } else if (
+      isForbiddenError(customError) &&
+      originalRequest.url?.startsWith("/dashboard/alarms/")
+    ) {
+      // 알림 읽기 권한 오류는 토스트를 띄우지 않음
+
+      console.warn("알림 읽기 권한 오류: 토스트 생략", customError);
     } else {
       // 기타 API 에러
       const errorMessage =
