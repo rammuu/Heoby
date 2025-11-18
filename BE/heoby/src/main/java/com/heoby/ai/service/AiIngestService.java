@@ -9,7 +9,10 @@ import com.heoby.scarecrow.repository.ScarecrowRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration; // [추가] 시간 차이 계산용
+import java.time.LocalDateTime; // [추가]
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap; // [추가] Thread-safe한 맵
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +26,10 @@ public class AiIngestService {
   private final WildlifeAggregator wildlifeAggregator;
   private final DayNightService dayNightService;
   private final SnapshotStorageService snapshotStorageService;
+
+  private static final int FALL_DURATION_THRESHOLD_SECONDS = 300;
+  private static final int FALL_COOLDOWN_MINUTES = 10;
+  private final Map<String, LocalDateTime> lastFallAlertMap = new ConcurrentHashMap<>();
 
   public Map<String, Object> handleEvent(AiEventRequest req) {
 
@@ -45,7 +52,21 @@ public class AiIngestService {
       case "human" -> {
         boolean isLying = "lying".equalsIgnoreCase(req.pose_label());
 
-        if (isLying) {
+        boolean isLongDuration = req.duration_seconds() != null
+            && req.duration_seconds() >= FALL_DURATION_THRESHOLD_SECONDS;
+
+        if (isLying && isLongDuration) {
+          String crowUuid = scarecrow.getCrowUuid();
+          LocalDateTime lastAlertTime = lastFallAlertMap.get(crowUuid);
+          LocalDateTime now = LocalDateTime.now();
+
+          if (lastAlertTime != null) {
+            long minutesSinceLast = Duration.between(lastAlertTime, now).toMinutes();
+            if (minutesSinceLast < FALL_COOLDOWN_MINUTES) {
+              return Map.of("status", "human-fall-ignored-cooldown", "timeLeft", (FALL_COOLDOWN_MINUTES - minutesSinceLast) + "min");
+            }
+          }
+
           Detection detection = detectionService.createFallDetection(
               scarecrow,
               req,
@@ -55,6 +76,8 @@ public class AiIngestService {
           snapshotStorageService.storeDetectionSnapshot(detection, req.image_jpeg_base64());
           alertService.createFallAlert(detection);
           mqttBridge.publishFallDetected(detection);
+
+          lastFallAlertMap.put(crowUuid, now);
 
           return Map.of("status", "human-fall-processed");
         }
