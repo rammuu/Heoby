@@ -18,6 +18,8 @@ import com.heoby.global.common.entity.Sensor;
 import com.heoby.global.common.entity.User;
 import com.heoby.global.common.enums.AlertSeverity;
 import com.heoby.global.common.enums.ComponentStatus;
+import com.heoby.global.common.enums.FileCategory; // [추가]
+import com.heoby.s3.service.S3Service; // [추가]
 import com.heoby.scarecrow.dto.Location;
 import com.heoby.scarecrow.repository.ScarecrowRepository;
 import com.heoby.sensor.repository.SensorRepository;
@@ -42,6 +44,7 @@ public class LeaderDashboardService {
   private final AlertRepository alertRepository;
   private final UserRepository userRepository;
   private final KmaWeatherClient kmaWeatherClient;
+  private final S3Service s3Service; // [추가] S3 URL 생성을 위해 주입
 
   public WorkerResponse getWorkerCount(String userUuid) {
     User currentUser = userRepository.findByUserUuid(userUuid)
@@ -89,6 +92,12 @@ public class LeaderDashboardService {
       var loc = sensorLocMap.get(a.getCrowUuid());
       var det = (a.getDetectionId() != null) ? detectionMap.get(a.getDetectionId()) : null;
 
+      // [변경] DB값이 아닌 S3 Presigned URL 실시간 생성
+      String snapshotUrl = null;
+      if (det != null) {
+        snapshotUrl = s3Service.getPresignedUrl(FileCategory.IMAGES, det.getDetectionId(), 0);
+      }
+
       return new AlarmListResponse.AlertItem(
           a.getAlertUuid(),
           a.getSeverity() != null ? a.getSeverity().name() : null,
@@ -98,7 +107,7 @@ public class LeaderDashboardService {
           sc != null ? sc.getCrowName() : null,
           loc,
           a.getCreatedAt() != null ? a.getCreatedAt().toString() : null,
-          det != null ? det.getSnapshotUrl() : null,
+          snapshotUrl, // 생성된 URL 전달
           Boolean.TRUE.equals(a.getIsRead())
       );
     }).toList();
@@ -205,13 +214,18 @@ public class LeaderDashboardService {
     List<Detection> detections = detectionRepository.findByCrowUuid(crowId, since);
 
     List<WildlifeItem> wildlife = detections.stream()
-        .map(d -> new WildlifeItem(
-            String.valueOf(d.getDetectionId()),
-            d.getType() != null ? d.getType().name() : null,
-            d.getCount(),
-            d.getCreatedAt() != null ? d.getCreatedAt().toString() : null,
-            d.getSnapshotUrl()
-        )).toList();
+        .map(d -> {
+          // [변경] 상세 조회 시에도 S3 URL 실시간 생성
+          String url = s3Service.getPresignedUrl(FileCategory.IMAGES, d.getDetectionId(), 0);
+
+          return new WildlifeItem(
+              String.valueOf(d.getDetectionId()),
+              d.getType() != null ? d.getType().name() : null,
+              d.getCount(),
+              d.getCreatedAt() != null ? d.getCreatedAt().toString() : null,
+              url // 생성된 URL 전달
+          );
+        }).toList();
 
     return new MapDetailResponse(crow.getCrowUuid(), crow.getCrowName(), location, status, wildlife);
   }
@@ -240,8 +254,7 @@ public class LeaderDashboardService {
 
   private String resolveStatus(Scarecrow s) {
     ComponentStatus[] components = {
-        s.getCameraStatus(), s.getThermalSensorStatus(),
-        s.getThermohygrometerSensorStatus(), s.getSpeakerStatus(), s.getLightStatus()
+        s.getCameraStatus(), s.getThermalSensorStatus(), s.getSpeakerStatus(), s.getLightStatus()
     };
     boolean hasError = false;
     boolean hasDisconnected = false;
