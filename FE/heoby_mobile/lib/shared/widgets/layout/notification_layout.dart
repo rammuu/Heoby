@@ -26,11 +26,14 @@ class NotificationLayout extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: BaseAppBar(title: title, hideNotificationIcon: hideNotificationIcon),
-        body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+        body: SafeArea(
+          bottom: true,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
           ),
         ),
       ),

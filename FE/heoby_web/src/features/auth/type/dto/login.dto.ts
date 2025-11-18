@@ -21,6 +21,7 @@ export const LoginMapper = {
     return {
       accessToken: dto.accessToken,
       userUuid: dto.user.userUuid,
+      isAuthenticated: true,
     };
   },
 } as const;

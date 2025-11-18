@@ -1,3 +1,4 @@
+import { APP_ROUTES } from "@/shared/constants/routes";
 import { Link } from "react-router-dom";
 import { BaseLayout } from "../../shared/components/Layout/BaseLayout";
 import "../../styles/pages/dashboard.css";
@@ -6,7 +7,6 @@ import { MapTable } from "./_components/MapTable";
 import { NotificationSummary } from "./_components/NotificationSummary";
 import { WeatherTable } from "./_components/WeatherTable";
 import { WorkingSummary } from "./_components/WorkingSummary";
-import { APP_ROUTES } from "@/shared/constants/routes";
 
 export const DashboardPage: React.FC = () => {
   return (
@@ -14,7 +14,9 @@ export const DashboardPage: React.FC = () => {
       <div className="py-4">
         <section className="custom-dashboard-grid">
           <div className="custom-dashboard-working">
-            <WorkingSummary />
+            <Link to={APP_ROUTES.cctv}>
+              <WorkingSummary />
+            </Link>
           </div>
           <div className="custom-dashboard-notification">
             <Link to={APP_ROUTES.notifications}>

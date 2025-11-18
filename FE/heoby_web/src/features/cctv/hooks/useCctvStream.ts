@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCctvStore } from "../store/cctvStore";
 import { CONNECTION_STATUS } from "../type/domain/cctv.domain";
+import { showErrorToast } from "@/shared/lib/toast";
 
 interface WhepOptions {
   url: string;
@@ -22,6 +23,7 @@ export function useCctvStream() {
   const { url: whepUrl } = useWhepOptions();
   const videoRef = useRef<HTMLVideoElement>(null);
   const peerRef = useRef<RTCPeerConnection | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const connectionStatus = useCctvStore((state) => state.connectionStatus);
   const setConnectionStatus = useCctvStore(
@@ -36,6 +38,8 @@ export function useCctvStream() {
   const [error, setError] = useState<Error | null>(null);
 
   const cleanupPeer = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
     peerRef.current
       ?.getReceivers()
       .forEach((receiver) => receiver.track?.stop());
@@ -107,6 +111,10 @@ export function useCctvStream() {
       setConnectionStatus(CONNECTION_STATUS.CONNECTING);
       cleanupPeer();
 
+      const abortController = new AbortController();
+      abortRef.current = abortController;
+      const timeoutId = window.setTimeout(() => abortController.abort(), 15000);
+
       try {
         const peer = createPeer();
         peerRef.current = peer;
@@ -121,6 +129,7 @@ export function useCctvStream() {
             "Content-Type": "application/sdp",
             Accept: "application/sdp",
           },
+          signal: abortController.signal,
           body: offer.sdp ?? "",
         });
 
@@ -134,11 +143,18 @@ export function useCctvStream() {
       } catch (err) {
         const errorInstance =
           err instanceof Error ? err : new Error("WHEP 연결 실패");
+        if (!abortController.signal.aborted) {
+          showErrorToast(
+            errorInstance.message || "CCTV 연결에 실패했습니다. 다시 시도해주세요."
+          );
+        }
         setError(errorInstance);
         cleanupPeer();
         setConnectionStatus(CONNECTION_STATUS.FAILED);
         throw errorInstance;
       } finally {
+        window.clearTimeout(timeoutId);
+        abortRef.current = null;
         setIsSwitching(false);
       }
     },

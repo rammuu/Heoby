@@ -49,6 +49,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(reg -> reg
                 .requestMatchers(
                     "/auth/**",
+                    "/ai/**",
+                    "/api/ai/**", // Nginx 프록시(/api/ai/**) 경로도 무인증 허용
                     "/swagger-ui/**",
                     "/v3/api-docs/**",
                     "/swagger-ui.html",

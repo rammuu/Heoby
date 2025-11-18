@@ -46,4 +46,9 @@ class NotificationRemoteDataSource {
       'token': token,
     });
   }
+
+  /// PUT /dashboard/alarms/{alertUuid} - 알림 읽음 처리
+  Future<void> markAsRead(String alertUuid) async {
+    await _client.put(NotificationApi.markAsRead(alertUuid));
+  }
 }

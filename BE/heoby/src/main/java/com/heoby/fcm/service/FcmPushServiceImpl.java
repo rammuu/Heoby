@@ -26,11 +26,10 @@ public class FcmPushServiceImpl implements FcmPushService {
       return;
     }
 
-    Map<String, String> payload = toDataOnly(title, body, data);
-    String notiTitle = payload.getOrDefault("title",
-        title != null && !title.isBlank() ? title : "Heoby 알림");
-    String notiBody = payload.getOrDefault("message",
-        body != null && !body.isBlank() ? body : "");
+    String notiTitle = (title != null && !title.isBlank()) ? title : "Heoby 알림";
+    String notiBody  = (body != null && !body.isBlank()) ? body : "";
+
+    Map<String, String> payload = sanitize(data);
 
     Message msg = Message.builder()
         .setToken(token)
@@ -43,7 +42,6 @@ public class FcmPushServiceImpl implements FcmPushService {
         .putAllData(payload)
         .setAndroidConfig(buildAndroid())
         .setApnsConfig(buildApns())
-        .setWebpushConfig(buildWebpush(notiTitle, notiBody))
         .build();
 
     try {
@@ -61,7 +59,8 @@ public class FcmPushServiceImpl implements FcmPushService {
   }
 
   @Override
-  public SendResult sendToTokensWithResult(List<String> tokens, String title, String body, Map<String, String> data) {
+  public SendResult sendToTokensWithResult(List<String> tokens, String title, String body,
+      Map<String, String> data) {
     if (tokens == null || tokens.isEmpty()) {
       log.warn("⚠️ FCM: empty token list, skip.");
       return new SendResult(0, 0, 0, 0, 0);
@@ -72,12 +71,10 @@ public class FcmPushServiceImpl implements FcmPushService {
         .distinct()
         .toList();
 
-    // 1) data payload + notification 텍스트 준비
-    Map<String, String> payload = toDataOnly(title, body, data);
-    String notiTitle = payload.getOrDefault("title",
-        title != null && !title.isBlank() ? title : "Heoby 알림");
-    String notiBody = payload.getOrDefault("message",
-        body != null && !body.isBlank() ? body : "");
+    String notiTitle = (title != null && !title.isBlank()) ? title : "Heoby 알림";
+    String notiBody  = (body != null && !body.isBlank()) ? body : "";
+
+    Map<String, String> payload = sanitize(data);
 
     int requested = distinct.size();
     int success = 0, failure = 0, disabled = 0, retriedTotal = 0;
@@ -96,13 +93,12 @@ public class FcmPushServiceImpl implements FcmPushService {
           .putAllData(payload)
           .setAndroidConfig(buildAndroid())
           .setApnsConfig(buildApns())
-          .setWebpushConfig(buildWebpush(notiTitle, notiBody))
           .build();
 
       var r = sendBatchWithRetry(msg, batch, 2);
-      success += r.success;
-      failure += r.failure;
-      disabled += r.disabled;
+      success      += r.success;
+      failure      += r.failure;
+      disabled     += r.disabled;
       retriedTotal += r.retried;
     }
 
@@ -110,19 +106,6 @@ public class FcmPushServiceImpl implements FcmPushService {
         requested, success, failure, disabled, retriedTotal);
 
     return new SendResult(requested, success, failure, disabled, retriedTotal);
-  }
-
-  private Map<String, String> toDataOnly(String title, String body, Map<String, String> data) {
-    Map<String, String> base = sanitize(data);
-
-    Map<String, String> result = new HashMap<>(base);
-    if (title != null && !title.isBlank()) {
-      result.putIfAbsent("title", title);
-    }
-    if (body != null && !body.isBlank()) {
-      result.putIfAbsent("message", body);
-    }
-    return result;
   }
 
   private static Map<String, String> sanitize(Map<String, String> data) {
@@ -149,16 +132,6 @@ public class FcmPushServiceImpl implements FcmPushService {
         .build();
   }
 
-  private WebpushConfig buildWebpush(String title, String message) {
-    String t = (title != null && !title.isBlank()) ? title : "Heoby 알림";
-    String m = (message != null && !message.isBlank()) ? message : "(no message)";
-
-    return WebpushConfig.builder()
-        .setNotification(new WebpushNotification(t, m))
-        .putHeader("TTL", "3600")
-        .build();
-  }
-
   private void handleSingleFailure(String token, FirebaseMessagingException e) {
     var code = e.getMessagingErrorCode();
     if (code == MessagingErrorCode.UNREGISTERED || code == MessagingErrorCode.INVALID_ARGUMENT) {
@@ -169,7 +142,9 @@ public class FcmPushServiceImpl implements FcmPushService {
     }
   }
 
-  private BatchOutcome sendBatchWithRetry(MulticastMessage msg, List<String> batchTokens, int maxRetries) {
+  private BatchOutcome sendBatchWithRetry(MulticastMessage msg,
+      List<String> batchTokens,
+      int maxRetries) {
     int attempt = 0;
     long base = 300L;
     int success = 0, failure = 0, disabled = 0, retried = 0;

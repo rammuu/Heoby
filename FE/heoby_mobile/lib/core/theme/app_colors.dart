@@ -49,7 +49,7 @@ class AppColors {
 
   // Border Colors
   static const Color border = Color(0xFFE5E3DF);
-  static const Color borderLight = Color(0xFFF0EEE9);
+  static const Color borderLight = Color.fromRGBO(15, 23, 42, 0.3);
   static const Color borderDark = Color(0xFFD0CCC5);
   static const Color borderFocus = Color(0xFF403D38); // oklch(25% 0 0)
 

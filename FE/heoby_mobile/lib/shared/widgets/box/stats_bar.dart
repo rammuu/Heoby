@@ -58,14 +58,14 @@ class StatsBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: AppSpacing.borderRadiusLg,
-        border: Border.all(color: AppColors.borderLight),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: Color.fromRGBO(15, 23, 42, 0.3)),
+        // boxShadow: [
+        //   BoxShadow(
+        //     color: AppColors.shadow,
+        //     blurRadius: 4,
+        //     offset: const Offset(0, 2),
+        //   ),
+        // ],
       ),
       padding: AppSpacing.paddingMd,
       child: Row(

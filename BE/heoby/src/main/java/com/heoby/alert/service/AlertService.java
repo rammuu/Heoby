@@ -138,7 +138,7 @@ public class AlertService {
     String title = "야생동물 감지";
     String message = "허수아비 주변에서 야생동물이 감지되었습니다.";
     AlertSeverity severity = switch (type) {
-      case "BOAR", "BEAR" -> AlertSeverity.CRITICAL;
+      case "BOAR", "BEAR", "ROE_DEER" -> AlertSeverity.CRITICAL;
       default -> AlertSeverity.WARNING;
     };
     emitDetectionAlert(
@@ -165,6 +165,23 @@ public class AlertService {
         "INTRUDER",
         "침입자 감지",
         "야간에 사람이 감지되었습니다.",
+        null,
+        detection.getSnapshotUrl()
+    );
+  }
+
+  @Transactional
+  public void createFallAlert(Detection detection) {
+    if (detection == null || detection.getScarecrow() == null)
+      throw new IllegalArgumentException("detection/scarecrow is null");
+
+    emitDetectionAlert(
+        detection.getScarecrow().getCrowUuid(),
+        detection.getDetectionId(),
+        AlertSeverity.CRITICAL,
+        "FALL_DETECTED",
+        "낙상 감지",
+        "허수아비 주변에서 사람이 쓰러진 상태로 감지되었습니다.",
         null,
         detection.getSnapshotUrl()
     );

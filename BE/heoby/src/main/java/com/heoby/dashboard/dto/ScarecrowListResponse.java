@@ -15,6 +15,8 @@ public record ScarecrowListResponse(
       @JsonProperty("location") Location location,
       @JsonProperty("owner_name") String ownerName,
       @JsonProperty("status") String status,
-      @JsonProperty("updated_at") String updatedAt
+      @JsonProperty("updated_at") String updatedAt,
+      @JsonProperty("temperature") Double temperature,
+      @JsonProperty("humidity") Double humidity
   ) {}
 }

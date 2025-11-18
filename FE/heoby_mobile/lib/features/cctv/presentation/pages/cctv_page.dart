@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:heoby_mobile/core/theme/theme.dart';
-import 'package:heoby_mobile/features/cctv/data/models/webrtc_models.dart';
+import 'package:heoby_mobile/features/cctv/presentation/providers/cctv_tab_provider.dart';
 import 'package:heoby_mobile/features/cctv/presentation/providers/webrtc_provider.dart';
 import 'package:heoby_mobile/features/cctv/presentation/widgets/cctv_list.dart';
 import 'package:heoby_mobile/features/cctv/presentation/widgets/cctv_video_section.dart';
@@ -19,10 +19,39 @@ class CctvPage extends ConsumerStatefulWidget {
 }
 
 class _CctvPageState extends ConsumerState<CctvPage> {
+  bool _isTabActive = false;
+  String? _currentSerial;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _onTabActiveChanged(ref.read(cctvTabActiveProvider));
+    });
+  }
+
   @override
   void dispose() {
     ref.read(webrtcConnectionProvider.notifier).disconnectCctv();
     super.dispose();
+  }
+
+  void _onTabActiveChanged(bool active) {
+    if (_isTabActive == active) return;
+    _isTabActive = active;
+    if (!active) {
+      _handleSerialChange(null);
+    } else {
+      final serial = ref.read(selectedHeobyProvider)?.serialNumber;
+      _handleSerialChange(serial);
+    }
+  }
+
+  void _onSelectedHeobyChanged(HeobyEntity? heoby) {
+    if (!_isTabActive) return;
+    final serial = heoby?.serialNumber;
+    _handleSerialChange(serial);
   }
 
   void _onSelectHeoby(String heobyId) {
@@ -34,43 +63,54 @@ class _CctvPageState extends ConsumerState<CctvPage> {
     final connectionNotifier = ref.read(webrtcConnectionProvider.notifier);
 
     if (serial == null) {
+      if (_currentSerial == null) {
+        await connectionNotifier.disconnectCctv();
+        return;
+      }
+      _currentSerial = null;
       ref.read(connectedCctvProvider.notifier).setCctv(null);
-      connectionNotifier.disconnectCctv();
+      await connectionNotifier.disconnectCctv();
       return;
     }
 
-    ref.read(connectedCctvProvider.notifier).setCctv(serial);
+    if (!_isTabActive) return;
+    if (_currentSerial == serial) return;
 
-    final status = ref.read(webrtcConnectionProvider);
-    if (status == RTCStatus.disconnected) {
-      try {
-        await connectionNotifier.initialize();
-      } catch (e) {
-        debugPrint('WebRTC 초기화 실패: $e');
-        return;
-      }
-    }
+    _currentSerial = serial;
+    ref.read(connectedCctvProvider.notifier).setCctv(serial);
 
     try {
       await connectionNotifier.connectToCctv(serial);
+      debugPrint('CCTV 연결 성공: $serial');
     } catch (e) {
-      debugPrint('CCTV 연결 실패: $e');
+      debugPrint('CCTV 스트림 전환 실패 ($serial): $e');
+      debugPrint('기본 스트림(cctv)으로 연결 시도...');
+
+      try {
+        await connectionNotifier.connectToCctv('cctv');
+      } catch (fallbackErr) {
+        debugPrint('기본 스트림 연결도 실패: $fallbackErr');
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<bool>(cctvTabActiveProvider, (previous, next) {
+      if (previous == next) return;
+      Future.microtask(() => _onTabActiveChanged(next));
+    });
+
+    ref.listen<HeobyEntity?>(selectedHeobyProvider, (previous, next) {
+      if (previous?.serialNumber == next?.serialNumber) return;
+      Future.microtask(() => _onSelectedHeobyChanged(next));
+    });
+
     final heobyListAsync = ref.watch(heobyListProvider);
     final selectedHeoby = ref.watch(selectedHeobyProvider);
     final connectionStatus = ref.watch(webrtcConnectionProvider);
     final connectedSerial = ref.watch(connectedCctvProvider);
     final streamAsync = connectedSerial != null ? ref.watch(cctvStreamProvider(connectedSerial)) : null;
-
-    // Listen to selectedHeoby changes and handle WebRTC connection
-    ref.listen(selectedHeobyProvider, (previous, next) {
-      final serial = next?.serialNumber;
-      _handleSerialChange(serial);
-    });
 
     return heobyListAsync.when(
       data: (heobys) {
@@ -87,13 +127,11 @@ class _CctvPageState extends ConsumerState<CctvPage> {
           );
         }
 
-        final statsItems = _buildStats(heobys);
-
         return BaseLayout(
           title: 'CCTV',
           children: [
-            StatsBar(items: statsItems),
-            AppSpacing.gapVerticalLg,
+            // StatsBar(items: statsItems),
+            // AppSpacing.gapVerticalLg,
             CctvVideoSection(
               selectedHeoby: selectedHeoby,
               status: connectionStatus,

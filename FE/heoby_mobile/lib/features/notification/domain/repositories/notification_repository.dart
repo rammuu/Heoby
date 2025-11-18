@@ -17,4 +17,7 @@ abstract class NotificationRepository {
     required String platform,
     required String token,
   });
+
+  /// 알림 읽음 처리
+  Future<void> markAsRead(String alertUuid);
 }

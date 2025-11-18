@@ -2,6 +2,11 @@ import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUserStore } from "@/features/auth/store/userStore";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { useHeobyStore } from "@/features/heoby/store/heobyStore";
+import { useCctvStore } from "@/features/cctv/store/cctvStore";
+import { HEOBY_KEYS } from "@/features/heoby/hooks/useHeoby";
+import { CCTV_KEYS } from "@/features/cctv/hooks/useCctv";
+import { REFRESH_TOKEN_KEY } from "@/shared/constants/keys";
 import { AuthApi } from "../api/authApi";
 import type { UserState } from "../type/domain/user.domain";
 import { type LoginReqDto, type LoginResDto } from "../type/dto/login.dto";
@@ -19,6 +24,19 @@ export const AUTH_KEYS = {
   logout: () => [...AUTH_KEYS.type, "logout"] as const,
   refresh: () => [...AUTH_KEYS.type, "refresh"] as const,
   autoLogin: () => [...AUTH_KEYS.refresh(), "auto"] as const,
+};
+
+const clearSessionState = (queryClient: ReturnType<typeof useQueryClient>) => {
+  useAuthStore.getState().clearAuth();
+  useUserStore.getState().clearUser();
+  useHeobyStore.getState().reset();
+  useCctvStore.getState().reset();
+
+  queryClient.removeQueries({ queryKey: USER_KEY.get() });
+  queryClient.removeQueries({ queryKey: HEOBY_KEYS.type });
+  queryClient.removeQueries({ queryKey: CCTV_KEYS.type });
+  queryClient.removeQueries({ queryKey: ["notifications"] });
+  queryClient.removeQueries({ queryKey: ["weather"] });
 };
 
 export const useLogin = () => {
@@ -78,16 +96,12 @@ export const useLogout = () => {
     },
     onSettled: () => {
       // 성공/실패 상관없이 상태 초기화
-      useAuthStore.getState().clearAuth();
-      useUserStore.getState().clearUser();
-
-      // 사용자 정보 쿼리 캐시 제거
-      queryClient.removeQueries({ queryKey: USER_KEY.get() });
+      clearSessionState(queryClient);
     },
   });
 };
 export const useAutoLogin = () => {
-  const refreshToken = localStorage.getItem("refreshToken");
+  const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
   const queryClient = useQueryClient();
 
   const query = useQuery<RefreshResDto, Error>({
@@ -116,10 +130,10 @@ export const useAutoLogin = () => {
   useEffect(() => {
     if (query.isError) {
       console.error("자동 로그인 실패:", query.error);
-      localStorage.removeItem("refreshToken");
-      useAuthStore.getState().clearAuth();
+      localStorage.removeItem(REFRESH_TOKEN_KEY);
+      clearSessionState(queryClient);
     }
-  }, [query.isError, query.error]);
+  }, [query.isError, query.error, queryClient]);
 
   return query;
 };

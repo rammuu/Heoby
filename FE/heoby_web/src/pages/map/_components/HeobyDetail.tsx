@@ -11,6 +11,7 @@ import {
   Thermometer,
   User,
 } from "lucide-react";
+import { showErrorToast, showSuccessToast } from "@/shared/lib/toast";
 
 /* ───────────────── components ───────────────── */
 
@@ -107,7 +108,7 @@ function Meter({ value, suffix = "%" }: { value: number; suffix?: string }) {
 /* ───────────────── main ───────────────── */
 
 export function HeobyDetail() {
-  const { selectedHeoby } = useHeobyStore();
+  const { selectedHeoby, selectedAddress } = useHeobyStore();
 
   if (!selectedHeoby) {
     return (
@@ -119,8 +120,14 @@ export function HeobyDetail() {
     );
   }
 
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
+  const handleCopy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      showSuccessToast("클립보드에 복사했어요.");
+    } catch (copyError) {
+      console.error("클립보드 복사 실패:", copyError);
+      showErrorToast("복사 권한을 확인하고 다시 시도해 주세요.");
+    }
   };
 
   return (
@@ -139,7 +146,7 @@ export function HeobyDetail() {
           <InfoCard
             icon={<Home className="h-5 w-5 text-gray-600" />}
             label="위치"
-            value="주소 정보 없음"
+            value={selectedAddress ?? "주소 정보 없음"}
           />
 
           {/* 업데이트 시간 */}
@@ -197,7 +204,7 @@ export function HeobyDetail() {
             action={
               <button
                 onClick={() =>
-                  handleCopy(selectedHeoby.location.lat.toString())
+                  void handleCopy(selectedHeoby.location.lat.toString())
                 }
                 className="flex h-8 w-8 items-center justify-center rounded-lg bg-white shadow-sm hover:bg-gray-100 transition-colors"
               >
@@ -214,7 +221,7 @@ export function HeobyDetail() {
             action={
               <button
                 onClick={() =>
-                  handleCopy(selectedHeoby.location.lon.toString())
+                  void handleCopy(selectedHeoby.location.lon.toString())
                 }
                 className="flex h-8 w-8 items-center justify-center rounded-lg bg-white shadow-sm hover:bg-gray-100 transition-colors"
               >
