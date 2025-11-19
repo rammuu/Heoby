@@ -14,7 +14,7 @@ export interface NotificationAlert {
   heoby_name: string;
   location: Location;
   occurred_at: string;
-  snapshot_url: string;
+  snapshot_url: string | null;
   isRead: boolean;
 }
 
