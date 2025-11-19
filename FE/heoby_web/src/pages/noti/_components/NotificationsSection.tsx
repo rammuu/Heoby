@@ -40,11 +40,11 @@ export function NotificationsSection() {
     switch (filter) {
       case "emergency":
         return notifications.filter(
-          (notification) => notification.level === "긴급"
+          (notification) => notification.level === "CRITICAL"
         );
       case "warning":
         return notifications.filter(
-          (notification) => notification.level === "주의"
+          (notification) => notification.level === "WARNING"
         );
       case "unread":
         return notifications.filter((notification) => !notification.isRead);
@@ -95,9 +95,9 @@ export function NotificationsSection() {
     summary.total_unread = Math.max(0, summary.total_unread - 1);
 
     const levelKey =
-      alert.level === "긴급"
+      alert.level === "CRITICAL"
         ? "critical_unread"
-        : alert.level === "주의"
+        : alert.level === "WARNING"
         ? "warning_unread"
         : null;
 

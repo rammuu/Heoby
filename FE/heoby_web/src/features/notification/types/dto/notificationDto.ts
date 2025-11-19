@@ -60,8 +60,8 @@ export const NotificationAlertMapper = {
   fromDto: (dto: NotificationAlertDto[]) => {
     return dto.map((alert) => ({
       alert_uuid: alert.alert_uuid,
-      level: SeverityDto[alert.severity] ?? alert.severity,
-      type: DetectionTypeDto[alert.type] ?? alert.type,
+      level: alert.severity,
+      type: alert.type,
       message: alert.message,
       heoby_uuid: alert.scarecrow_uuid,
       heoby_name: alert.scarecrow_name,

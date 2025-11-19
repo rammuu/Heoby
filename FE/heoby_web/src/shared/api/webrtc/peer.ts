@@ -36,7 +36,10 @@ export class PeerConnection {
     // ICE candidate 이벤트
     this.pc.onicecandidate = (event) => {
       if (event.candidate) {
-        console.log(`[Peer ${this.peerId}] ICE candidate:`, event.candidate.candidate);
+        console.log(
+          `[Peer ${this.peerId}] ICE candidate:`,
+          event.candidate.candidate
+        );
         const payload: ICECandidatePayload = {
           candidate: event.candidate.candidate,
           sdpMid: event.candidate.sdpMid,
@@ -48,17 +51,27 @@ export class PeerConnection {
 
     // 원격 트랙 추가 이벤트
     this.pc.ontrack = (event) => {
-      console.log(`[Peer ${this.peerId}] Received track:`, event.track.kind, event.streams);
+      console.log(
+        `[Peer ${this.peerId}] Received track:`,
+        event.track.kind,
+        event.streams
+      );
       if (event.streams && event.streams[0]) {
         this.remoteStream = event.streams[0];
-        console.log(`[Peer ${this.peerId}] Remote stream set:`, this.remoteStream.id);
+        console.log(
+          `[Peer ${this.peerId}] Remote stream set:`,
+          this.remoteStream.id
+        );
         this.emit("track", event.streams[0]);
       }
     };
 
     // 데이터 채널 이벤트
     this.pc.ondatachannel = (event) => {
-      console.log(`[Peer ${this.peerId}] Data channel received:`, event.channel.label);
+      console.log(
+        `[Peer ${this.peerId}] Data channel received:`,
+        event.channel.label
+      );
       this.dataChannel = event.channel;
       this.setupDataChannel();
       this.emit("data-channel", event.channel);
@@ -66,18 +79,27 @@ export class PeerConnection {
 
     // 연결 상태 변경
     this.pc.onconnectionstatechange = () => {
-      console.log(`[Peer ${this.peerId}] Connection state:`, this.pc.connectionState);
+      console.log(
+        `[Peer ${this.peerId}] Connection state:`,
+        this.pc.connectionState
+      );
       this.emit("connection-state-change", this.pc.connectionState);
     };
 
     // ICE 연결 상태 변경
     this.pc.oniceconnectionstatechange = () => {
-      console.log(`[Peer ${this.peerId}] ICE connection state:`, this.pc.iceConnectionState);
+      console.log(
+        `[Peer ${this.peerId}] ICE connection state:`,
+        this.pc.iceConnectionState
+      );
     };
 
     // ICE gathering 상태 변경
     this.pc.onicegatheringstatechange = () => {
-      console.log(`[Peer ${this.peerId}] ICE gathering state:`, this.pc.iceGatheringState);
+      console.log(
+        `[Peer ${this.peerId}] ICE gathering state:`,
+        this.pc.iceGatheringState
+      );
     };
   }
 

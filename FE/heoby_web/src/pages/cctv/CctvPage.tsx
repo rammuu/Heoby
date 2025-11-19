@@ -59,11 +59,9 @@ export function CctvPage() {
     }
 
     // 시리얼 넘버로 먼저 연결 시도, 실패하면 "cctv"로 폴백
-    void switchCctv(path).catch((err) => {
-      console.error(`CCTV 스트림 전환 실패 (${path}):`, err);
-      console.log("기본 스트림(cctv)으로 연결 시도...");
-      return switchCctv("cctv").catch((fallbackErr) => {
-        console.error("기본 스트림 연결도 실패:", fallbackErr);
+    void switchCctv(path).catch(() => {
+      return switchCctv("cctv").catch(() => {
+        // 두 번째 시도도 실패
       });
     });
   }, [buildStreamPath, isInitialized, selectedHeoby, switchCctv]);

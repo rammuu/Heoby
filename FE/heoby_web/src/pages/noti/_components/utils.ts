@@ -3,44 +3,98 @@ type LevelStyle = {
 };
 
 const LEVEL_STYLES: Record<string, LevelStyle> = {
-  긴급: {
-    badge: "border-red-200 bg-red-300 text-red-600",
+  CRITICAL: {
+    badge: "border-red-200 bg-red-100 text-red-600",
   },
-  주의: {
-    badge: "border-amber-200 bg-amber-300 text-amber-600",
+  WARNING: {
+    badge: "border-orange-200 bg-orange-100 text-orange-600",
   },
-  정보: {
-    badge: "border-emerald-200 bg-emerald-50 text-emerald-600",
+  INFO: {
+    badge: "border-green-200 bg-green-100 text-green-600",
   },
   default: {
-    badge: "border-gray-200 bg-gray-50 text-gray-600",
+    badge: "border-blue-200 bg-blue-100 text-blue-600",
   },
 };
 
 export function getLevelStyle(level: string): LevelStyle {
-  return LEVEL_STYLES[level] ?? LEVEL_STYLES.default;
+  const upperLevel = level.toUpperCase();
+  return LEVEL_STYLES[upperLevel] ?? LEVEL_STYLES.default;
 }
 
-export function getTypeIcon(type: string) {
-  if (!type) {
-    return "🔔";
+export function getLevelText(level: string): string {
+  const upperLevel = level.toUpperCase();
+  if (upperLevel === "CRITICAL") {
+    return "긴급";
+  } else if (upperLevel === "WARNING") {
+    return "경고";
+  } else if (upperLevel === "INFO") {
+    return "정보";
   }
+  return "알림";
+}
 
-  if (type.includes("침입") || type.includes("경보")) {
-    return "🚨";
+export function getTypeText(type: string): string {
+  if (!type) return "알림";
+
+  const upperType = type.toUpperCase();
+  switch (upperType) {
+    case "INTRUDER":
+      return "침입자 감지";
+    case "BOAR":
+      return "멧돼지 감지";
+    case "ROE_DEER":
+      return "고라니 감지";
+    case "MAGPIE":
+      return "까치 감지";
+    case "BEAR":
+      return "곰 감지";
+    case "OTHER":
+      return "기타 동물 감지";
+    case "WILDLIFE":
+      return "야생동물 감지";
+    case "UNKNOWN":
+      return "알 수 없는 감지";
+    case "HEAT_STRESS":
+      return "온열 스트레스";
+    case "FALL_DETECTED":
+      return "낙상 감지";
+    case "NO_MOVEMENT":
+      return "무활동 감지";
+    default:
+      console.warn(`Unknown notification type: ${type}`);
+      return `기타 (${type})`;
   }
+}
 
-  if (type.includes("고장") || type.includes("오류") || type.includes("장애")) {
-    return "🛠️";
+export function getTypeIcon(type: string): string {
+  if (!type) return "🔔";
+
+  const upperType = type.toUpperCase();
+  switch (upperType) {
+    case "INTRUDER":
+      return "👤";
+    case "BOAR":
+      return "🐗";
+    case "ROE_DEER":
+      return "🦌";
+    case "MAGPIE":
+      return "🐦";
+    case "BEAR":
+      return "🐻";
+    case "OTHER":
+      return "🐾";
+    case "WILDLIFE":
+      return "🦊";
+    case "UNKNOWN":
+      return "❓";
+    case "HEAT_STRESS":
+      return "🌡️";
+    case "FALL_DETECTED":
+      return "🚨";
+    case "NO_MOVEMENT":
+      return "⏸️";
+    default:
+      return "🔔";
   }
-
-  if (type.includes("화재") || type.includes("연기") || type.includes("온도")) {
-    return "🔥";
-  }
-
-  if (type.includes("동물") || type.includes("조류")) {
-    return "🦉";
-  }
-
-  return "🔔";
 }
