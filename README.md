@@ -1,273 +1,91 @@
-# README
-
-# <img src="assets/heoby.png" alt="로고" width=8%> Heoby
-
-<img src="assets/heoby.gif" alt="로고" width=80%>
-
-## AI 기반 실시간 모니터링 시스템
-
-> **Heoby**는 AI 객체 감지 및 포즈 추정 기술을 활용한 실시간 모니터링 서비스입니다. <br>YOLO와 MediaPipe를 활용하여 실시간 영상 분석을 수행하고, MQTT 프로토콜을 통해 즉각적인 알림을 제공하여 안전하고 스마트한 모니터링 환경을 구축합니다.
-
-- **개발 기간** : 2024.10.10 ~ 2024.11.18 (6주)
-- **플랫폼** : Web, Mobile (Android)
-- **개발 인원** : 6명
-
-## 👥 팀원
-
-| 이름          | 역할                                                 |
-| ------------- | ---------------------------------------------------- |
-| 팀원 1        | 백엔드, Infra, MQTT, MediaMTX 스트리밍 서버          |
-| 팀원 2        | 백엔드, AI 연동, 알림 시스템, FCM                    |
-| 팀원 3        | 백엔드, 인증/인가, 대시보드 API                      |
-| 팀원 4        | 프론트엔드, 웹 대시보드, 실시간 모니터링 UI          |
-| 팀원 5        | 프론트엔드, 모바일 앱 개발, UX/UI                    |
-| 팀원 6        | ML/AI, YOLO 객체 감지, MediaPipe 포즈 추정           |
-
----
-
-## 🧰 기술 스택
-
-<div align="center">
-  <!-- Core -->
-  <img src="https://img.shields.io/badge/java-EA2D2E?style=for-the-badge&logo=java&logoColor=white">
-  <img src="https://img.shields.io/badge/spring%20boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white">
-  <img src="https://img.shields.io/badge/mysql-4479A1?style=for-the-badge&logo=mysql&logoColor=white">
-  <img src="https://img.shields.io/badge/redis-DC382D?style=for-the-badge&logo=redis&logoColor=white">
-  <img src="https://img.shields.io/badge/nginx-009639?style=for-the-badge&logo=nginx&logoColor=white">
-  <br/>
-
-  <!-- DevOps / Cloud -->
-  <img src="https://img.shields.io/badge/docker-2496ED?style=for-the-badge&logo=docker&logoColor=white">
-  <img src="https://img.shields.io/badge/jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white">
-  <img src="https://img.shields.io/badge/amazon%20s3-569A31?style=for-the-badge&logo=amazons3&logoColor=white">
-  <br/>
-
-  <!-- Frontend -->
-  <img src="https://img.shields.io/badge/typescript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-  <img src="https://img.shields.io/badge/react-61DAFB?style=for-the-badge&logo=react&logoColor=000000">
-  <img src="https://img.shields.io/badge/vite-646CFF?style=for-the-badge&logo=vite&logoColor=white">
-  <img src="https://img.shields.io/badge/tailwind%20css-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white">
-  <img src="https://img.shields.io/badge/react%20query-FF4154?style=for-the-badge&logo=reactquery&logoColor=white">
-  <img src="https://img.shields.io/badge/zustand-000000?style=for-the-badge&logoColor=white">
-  <img src="https://img.shields.io/badge/axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white">
-  <br/>
-
-  <!-- ML/AI & IoT -->
-  <img src="https://img.shields.io/badge/python-3776AB?style=for-the-badge&logo=python&logoColor=white">
-  <img src="https://img.shields.io/badge/fastapi-009688?style=for-the-badge&logo=fastapi&logoColor=white">
-  <img src="https://img.shields.io/badge/yolo-00FFFF?style=for-the-badge&logoColor=white">
-  <img src="https://img.shields.io/badge/mediapipe-0097A7?style=for-the-badge&logoColor=white">
-  <img src="https://img.shields.io/badge/opencv-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white">
-  <img src="https://img.shields.io/badge/mqtt-660066?style=for-the-badge&logo=mqtt&logoColor=white">
-  <img src="https://img.shields.io/badge/firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=000000">
-</div>
-
-### 백엔드
-
-- **언어**: Java 17
-- **프레임워크**: Spring Boot 3.3.4
-- **데이터베이스**: MySQL 8.0.x (InnoDB, utf8mb4)
-- **ORM**: JPA (Hibernate)
-- **캐싱**: Redis 7.x (세션 및 캐시 저장소로 활용)
-- **실시간 통신**: MQTT (Eclipse Paho), Spring Integration MQTT
-- **미디어 서버**: MediaMTX (RTSP 스트리밍)
-- **서버**: Nginx (Reverse Proxy)
-- **배포/CI/CD**: Docker, Jenkins
-- **클라우드**: AWS S3
-- **외부 서비스**: Firebase Cloud Messaging (FCM)
-
-### 프론트엔드
-
-- **언어**: TypeScript
-- **프레임워크**: React 19, Vite 7
-- **상태 관리**: Zustand, TanStack React Query (v5)
-- **스타일링**: Tailwind CSS 4
-- **API 연동**: Axios
-- **런타임 검증**: Typia
-- **알림**: Firebase (FCM)
-
-### ML/AI
-
-- **언어**: Python 3.10/3.11
-- **프레임워크**: FastAPI, Uvicorn
-- **객체 감지**: Ultralytics (YOLO v8)
-- **포즈 추정**: MediaPipe
-- **영상 처리**: OpenCV
-- **머신러닝**: scikit-learn (SVM 분류기)
-
----
-
-## **🌐** 시스템 구조도
-
-<img src="assets/architecture.png" alt="시스템 아키텍처" width=80%>
+AI 기반 야생동물 탐지 및 안전 모니터링 시스템
 
----
+이 프로젝트는 실시간 비디오 스트림을 분석하여 야생동물(멧돼지, 고라니 등)을 탐지하고, 사람의 포즈를 추정하여 위급 상황(낙상, 열사병 등)을 모니터링하는 AI 추론 시스템입니다.
 
-## 🗃 시스템 아키텍처
+## 기술 아키텍처 (Technical Architecture)
 
-Heoby 프로젝트는 마이크로 서비스 아키텍처를 기반으로 백엔드, 프론트엔드, ML 추론 서버가 유기적으로 연동되는 구조입니다.
+### 1. 야생동물 인식 (Wildlife Recognition with YOLO12)
 
-- **프론트엔드**: 사용자의 웹(React) 및 모바일(Android) 접근을 담당하며, Nginx를 통해 백엔드와 통신합니다.
-- **백엔드**: Spring Boot 애플리케이션이 비즈니스 로직을 처리하며, MySQL 및 Redis와 연동하여 서비스를 제공합니다. MQTT 브로커를 통해 실시간 이벤트를 전달받습니다.
-- **ML 추론 서버**: FastAPI 기반의 경량 서버로, YOLO 객체 감지 및 MediaPipe 포즈 추정을 수행하고, 분석 결과를 MQTT/HTTP를 통해 백엔드로 전송합니다.
-- **미디어 스트리밍**: MediaMTX 서버가 RTSP 프로토콜을 통해 실시간 영상 스트림을 제공합니다.
-- **알림 시스템**: Firebase Cloud Messaging을 통해 모바일 디바이스로 실시간 알림을 전송합니다.
-- **CI/CD**: Jenkins를 활용하여 dev/prod 환경으로 안정적인 배포를 자동화합니다.
-
----
-
-## 🚀 빌드 및 배포 방법
-
-### 1. 개발 환경
-
-| 항목              | 내용                                                   |
-| ----------------- | ------------------------------------------------------ |
-| Backend 디렉토리  | `BE/heoby`                                             |
-| Frontend 디렉토리 | `FE/heoby_web` (웹), `FE/heoby_mobile` (모바일)        |
-| ML 서버 디렉토리  | 별도 저장소 (`ml_inference`)                           |
-| IDE               | IntelliJ IDEA 2023+, VSCode                            |
-| JDK/JVM           | OpenJDK 17                                             |
-| Gradle            | 8.10.2 (Wrapper 사용)                                  |
-| Node.js           | v20.x 이상                                             |
-| Python            | 3.10 ~ 3.11                                            |
-| OS/배포 대상      | Ubuntu 22.04 LTS (k13e106.p.ssafy.io)                  |
-| 형상관리          | GitLab                                                 |
-
-### 2. 빌드
-
-**Backend**
-
-```bash
-# GitLab 소스 클론
-git clone [GitLab Repository URL]
-cd S13P31E106/BE/heoby
-# Gradle 빌드 (Wrapper 사용)
-./gradlew clean build -x test
-# Docker 이미지 빌드
-docker build -t heoby-be:latest .
-```
-
-**Frontend**
-
-```bash
-cd ../../../FE/heoby_web
-# 패키지 설치
-npm install
-# 빌드
-npm run build
-# Docker 이미지 빌드
-docker build -t heoby-fe:latest .
-```
-
-**ML Inference Server**
-
-```bash
-cd ../../../ml_inference
-# Python 가상환경 생성 및 활성화
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-# 패키지 설치
-pip install -r requirements.txt
-# FastAPI 서버 실행
-uvicorn fastapi_app.main:app --host 0.0.0.0 --port 8000
-```
-
-### 3. 배포 (Docker)
-
-**Backend**
-
-```bash
-docker run -d --name heoby-be --env-file .env -p 8081:8081 heoby-be:latest
-```
-
-**Frontend**
-
-```bash
-docker run -d --name heoby-fe -p 3000:80 heoby-fe:latest
-```
-
-**Docker Compose 사용**
-
-```bash
-cd deploy
-ENV_STAGE=prod docker compose --project-name heoby-prod \
-  -f docker-compose.yml -f docker-compose.prod.yml up -d
-```
-
-_환경 변수 및 프로퍼티 설정은 `config/` 디렉토리의 환경별 설정 파일을 참조해야 합니다. Jenkins Secret File을 통해 환경 변수를 주입하는 방식이 사용됩니다._
-
----
-
-## 📁 디렉토리 구조
-
-- **FE/**: Frontend 프로젝트
-  - **heoby_web/**: 웹 (React) 프로젝트
-    - `src/`: 소스 코드
-      - `app/`: 앱 컴포넌트
-      - `features/`: 기능별 모듈
-      - `pages/`: 페이지 컴포넌트
-      - `shared/`: 공유 유틸리티 및 컴포넌트
-      - `styles/`: 스타일 파일
-  - **heoby_mobile/**: 모바일 (Android) 프로젝트
-- **BE/heoby/**: Backend (Spring Boot) 프로젝트
-  - `src/main/java/com/heoby/`: Java 소스 코드
-    - `ai/`: AI 분석 결과 처리
-    - `alert/`: 알림 시스템
-    - `auth/`: 인증/인가 (JWT, Spring Security)
-    - `dashboard/`: 대시보드 API
-    - `detection/`: 객체 감지 이벤트 처리
-    - `fcm/`: Firebase Cloud Messaging
-  - `src/main/resources/`: 설정 파일, application.properties 등
-  - `src/test/java/`: 테스트 코드
-- **deploy/**: 배포 관련 파일
-  - `docker-compose.yml`: 기본 서비스 정의
-  - `docker-compose.{dev, prod}.yml`: 환경별 오버라이드
-  - `backend/Dockerfile`: Backend 이미지 빌드 파일
-  - `frontend/Dockerfile`: Frontend 이미지 빌드 파일
-- **config/**: 환경별 설정 파일 (`.gitignore`에 포함)
-- `Jenkinsfile`: Jenkins CI/CD 파이프라인 스크립트
-
-## ✨ 주요 기능
-
-### 🎥 실시간 영상 스트리밍
-
-<img src="assets/streaming.gif" alt="실시간 영상 스트리밍" width="80%">
-<br>
-MediaMTX 서버를 통한 RTSP 기반 실시간 영상 스트리밍을 제공합니다.
-웹과 모바일 앱에서 실시간으로 모니터링 영상을 확인할 수 있습니다.
-
----
-
-### 🤖 AI 객체 감지 및 포즈 추정
-
-<img src="assets/ai_detection.gif" alt="AI 객체 감지" width="80%">
-<br>
-YOLO v8을 활용한 실시간 객체 감지와 MediaPipe를 활용한 포즈 추정 기능을 제공합니다.
-SVM 분류기를 통해 앉기/서기/눕기 등의 자세를 분류하고 이상 행동을 탐지합니다.
-
----
-
-### 🔔 실시간 알림 시스템
-
-<img src="assets/notification.gif" alt="실시간 알림" width="80%">
-<br>
-MQTT 프로토콜을 통해 이벤트를 실시간으로 수신하고, Firebase Cloud Messaging(FCM)을 통해 모바일 디바이스로 즉각적인 알림을 전송합니다.
-
----
-
-### 📊 모니터링 대시보드
-
-<img src="assets/dashboard.gif" alt="대시보드" width="80%">
-<br>
-실시간 모니터링 현황, 이벤트 히스토리, 통계 등을 한눈에 확인할 수 있는 웹 대시보드를 제공합니다.
-
----
-
-### 🔐 인증 및 보안
-
-<img src="assets/auth.gif" alt="인증 및 보안" width="80%">
-<br>
-Spring Security와 JWT를 활용한 안전한 인증/인가 시스템을 제공합니다.
-Redis 기반의 Refresh Token 관리로 세션을 효율적으로 관리합니다.
-
----
+본 시스템은 **YOLO12** 모델을 활용하여 비디오 프레임 내의 객체를 실시간으로 탐지합니다.
+
+- **구현**: `Detector` 클래스는 `ultralytics` 라이브러리를 기반으로 동작하며, 사전 학습된 YOLO 모델을 로드하여 추론을 수행합니다.
+- **프로세스**:
+  1. 입력된 프레임은 모델이 처리할 수 있는 포맷으로 전처리됩니다.
+  2. YOLO12 모델이 객체의 위치(Bounding Box)와 클래스(종류), 신뢰도(Confidence)를 예측합니다.
+  3. 탐지된 객체 중 야생동물로 분류된 객체에 대해서만 이벤트를 생성하며, 설정된 신뢰도 임계값(Threshold) 미만의 탐지는 필터링하여 오탐지를 줄입니다.
+
+### 2. 포즈 추정 및 행동 분류 (Pose Estimation & SVM Classification)
+
+본 시스템은 **MediaPipe Pose**와 **SVM(Support Vector Machine)**을 결합한 하이브리드 방식을 사용하여 실시간으로 행동을 분석합니다. (RTMPose는 사용하지 않습니다.)
+
+- **MediaPipe Pose**:
+
+  - 검출된 사람 영역(ROI)에서 **33개의 신체 랜드마크**를 추출합니다.
+  - 각 랜드마크는 `(x, y)` 좌표를 가지며, 이미지 크기에 대해 0.0~1.0으로 정규화된 값을 사용합니다.
+- **SVM 분류기 (SVM Classifier)**:
+
+  - **입력 (Input)**: 33개 랜드마크의 x좌표와 y좌표를 이어 붙인 **66차원 벡터** (`[x1, ..., x33, y1, ..., y33]`)를 입력으로 받습니다.
+  - **추론 (Inference)**: 학습된 SVM 모델(`svm_model_sit_stand_lie.pkl`)이 입력 벡터와 초평면(Hyperplane) 사이의 거리를 계산합니다.
+  - **결과 (Output)**: `decision_function`을 통해 계산된 점수를 기반으로 **'서 있음(standing)'**, **'앉아 있음(sitting)'**, **'누워 있음(lying)'** 중 가장 확률이 높은 클래스를 선택합니다.
+  - **신뢰도 (Confidence)**: 결정 경계로부터의 거리를 확률로 변환하여 신뢰도 점수를 산출합니다.
+- **위급 상황 감지**: '누워 있음' 상태가 설정된 임계 시간(예: 5분) 이상 지속될 경우, 이를 위급 상황으로 판단하여 알림을 전송합니다.
+
+### 3. 실시간 비디오 스트리밍 (Real-time Video Streaming)
+
+RTSP 프로토콜을 통해 CCTV나 IP 카메라로부터 비디오 데이터를 안정적으로 수신합니다.
+
+- **StreamListener**: OpenCV(`cv2.VideoCapture`)를 사용하여 스트림을 연결하고 프레임을 캡처합니다.
+- **최적화**: 실시간성을 보장하기 위해 수신 버퍼 크기를 최소화하여 지연(Latency)을 줄이고, 항상 최신 프레임을 처리하도록 설계되었습니다.
+- **재연결 로직**: 네트워크 불안정으로 인해 스트림이 끊길 경우, 지수 백오프(Exponential Backoff) 전략을 사용하여 자동으로 재연결을 시도합니다.
+
+### 4. 데이터 송수신 및 AI 추론 서버 (Data Transmission & Inference Server)
+
+분석된 메타데이터와 이벤트 정보는 중앙 AI 추론 서버로 실시간 전송됩니다.
+
+- **EventDispatcher**: 추론 결과(탐지된 객체, 포즈 상태, 위험도 등)를 JSON 포맷으로 구조화합니다.
+- **통신 프로토콜**: HTTP POST 요청을 통해 FastAPI 기반의 백엔드 서버 엔드포인트로 데이터를 전송합니다.
+- **안정성 확보**: 서버 통신 실패 시, 데이터를 유실하지 않기 위해 재시도 로직이 동작하며, 네트워크 상태에 따라 전송 주기를 조절합니다.
+
+## 학습 및 데이터 전처리 (Training & Preprocessing)
+
+본 프로젝트는 `S13P31E106` 폴더 내의 스크립트를 사용하여 데이터 전처리 및 모델 학습을 수행했습니다.
+
+### 1. 데이터 전처리 (Preprocessing)
+
+AI Hub의 야생동물 데이터셋을 YOLO 학습에 적합한 포맷으로 변환하는 2단계 프로세스를 거칩니다.
+
+#### 1단계: AI Hub → COCO 포맷 변환
+
+- **원본 데이터**: AI Hub에서 제공하는 개별 이미지 파일과 각 이미지별 레이블 JSON 파일
+- **변환 과정**:
+  - 각 이미지의 레이블 JSON 파일을 파싱하여 COCO 형식의 단일 JSON 파일로 통합합니다.
+  - `images`, `annotations`, `categories` 필드를 가진 표준 COCO 포맷을 생성합니다.
+
+#### 2단계: COCO → YOLO 포맷 변환
+
+- **스크립트**: `src/data/convert_aihub_to_yolo.py`
+- **기능**:
+  - **포맷 변환**: COCO 스타일의 JSON 어노테이션을 파싱하여 YOLO 포맷(`class x_center y_center width height`)의 텍스트 파일로 변환합니다.
+  - **데이터 분할**: 전체 데이터를 Train(90%), Validation(10%), Test 셋으로 무작위 분할합니다.
+  - **정규화**: 이미지 크기에 맞춰 바운딩 박스 좌표를 0~1 사이 값으로 정규화합니다.
+  - **디렉토리 구조화**: `images/`와 `labels/` 폴더 아래에 학습/검증/테스트 셋을 체계적으로 정리하고, 학습 설정 파일인 `data.yaml`을 자동 생성합니다.
+
+### 2. 모델 학습 (Model Training)
+
+#### A. 야생동물 객체 탐지 (YOLO12)
+
+- **스크립트**: `src/cli.py` (Task: `train_detection`)
+- **프레임워크**: `ultralytics`
+- **절차**:
+  - 전처리된 `data.yaml`을 로드합니다.
+  - 사전 학습된 `yolo12n.pt` (또는 `yolo11s.pt`) 모델을 기반으로 파인 튜닝(Fine-tuning)을 수행합니다.
+  - 학습된 모델은 `best.pt`로 저장되며, 이를 추론 서버의 `Detector`에서 사용합니다.
+
+#### B. 행동 인식 (Action Recognition - TCN)
+
+- **스크립트**: `src/training/train_tcn.py`
+- **모델**: `FallTemporalCNN` (Temporal Convolutional Network)
+- **절차**:
+  - **입력**: 포즈 추정 모델에서 추출한 시계열 키포인트 데이터(Clip).
+  - **학습**: 낙상(Fall)과 같은 특정 행동 패턴을 학습합니다. `BalancedBCEWithLogits` 손실 함수를 사용하여 데이터 불균형을 해소하고, AdamW 옵티마이저로 최적화합니다.
+  - **결과**: 행동 분류 결과는 위급 상황 판단 로직의 핵심 입력으로 사용됩니다.
