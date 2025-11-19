@@ -6,7 +6,7 @@ export function BottomNavBar() {
   const location = useLocation();
   const currentPath = location.pathname;
   return (
-    <div className="lg:hidden fixed bottom-0 left-0 right-0 h-18 bg-fg   flex items-center justify-around px-4 z-[1000]">
+    <div className="lg:hidden fixed bottom-0 left-0 right-0 h-20 bg-fg flex items-center justify-around px-4 z-[1000]">
       {BOTTOM_MENU_ITEMS.map((item) => {
         const isActive = currentPath === item.to;
 
