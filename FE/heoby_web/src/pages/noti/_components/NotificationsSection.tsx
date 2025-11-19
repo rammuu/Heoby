@@ -250,19 +250,24 @@ export function NotificationsSection() {
         <div className="notification-grid__detail">
           <BaseBox
             title="상세 정보"
+            className="notification-grid__detail"
             contentClassName="flex-col items-stretch min-h-0"
             scrollable={true}
           >
-            <div className="flex-1 overflow-y-auto p-6">
-              {selectedNotification ? (
-                <NotificationDetailCard notification={selectedNotification} />
-              ) : (
-                <EmptyState
-                  icon={<MailOpen className="h-6 w-6" />}
-                  title="알림을 선택하면 자세한 내용이 보여요."
-                  description="왼쪽 목록에서 확인할 알림을 선택해 주세요."
-                />
-              )}
+            <div className="flex w-full flex-col min-h-0">
+              <div className="flex-1 overflow-y-auto">
+                <div className="p-6">
+                  {selectedNotification ? (
+                    <NotificationDetailCard notification={selectedNotification} />
+                  ) : (
+                    <EmptyState
+                      icon={<MailOpen className="h-6 w-6" />}
+                      title="알림을 선택하면 자세한 내용이 보여요."
+                      description="왼쪽 목록에서 확인할 알림을 선택해 주세요."
+                    />
+                  )}
+                </div>
+              </div>
             </div>
           </BaseBox>
         </div>
