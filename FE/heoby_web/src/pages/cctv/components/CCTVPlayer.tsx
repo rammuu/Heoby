@@ -31,7 +31,6 @@ export function CCTVPlayer({
     };
 
     peer.onconnectionstatechange = () => {
-      console.log("Connection state:", peer.connectionState);
       setConnectionState(`연결 상태: ${peer.connectionState}`);
     };
 
@@ -41,7 +40,6 @@ export function CCTVPlayer({
 
       // cctv <= 시리얼 넘버
       const whepEndpoint = `${baseUrl}/cctv/whep`;
-      console.log("Connecting to WHEP endpoint:", whepEndpoint);
 
       const response = await fetch(whepEndpoint, {
         method: "POST",
@@ -57,7 +55,6 @@ export function CCTVPlayer({
 
       const answer = await response.text();
       await peer.setRemoteDescription({ type: "answer", sdp: answer });
-      console.log("WHEP connection established");
     };
 
     connect().catch((err) => {

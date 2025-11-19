@@ -9,65 +9,91 @@ class NotificationDetail extends StatelessWidget {
   final NotificationAlertEntity alert;
 
   Color _getLevelColor() {
-    final level = alert.level.toLowerCase();
-    if (level == 'critical' || level == 'emergency') {
+    final level = alert.level.toUpperCase();
+    if (level == 'CRITICAL') {
       return Colors.red;
-    } else if (level == 'warning') {
+    } else if (level == 'WARNING') {
       return Colors.orange;
+    } else if (level == 'INFO') {
+      return Colors.green;
     }
-    return Colors.green;
+    return Colors.blue;
   }
 
   Color _getLevelBackgroundColor() {
-    final level = alert.level.toLowerCase();
-    if (level == 'critical' || level == 'emergency') {
+    final level = alert.level.toUpperCase();
+    if (level == 'CRITICAL') {
       return Colors.red.shade100;
-    } else if (level == 'warning') {
+    } else if (level == 'WARNING') {
       return Colors.orange.shade100;
+    } else if (level == 'INFO') {
+      return Colors.green.shade100;
     }
-    return Colors.green.shade100;
+    return Colors.blue.shade100;
   }
 
   String _getLevelText() {
-    final level = alert.level.toLowerCase();
-    if (level == 'critical' || level == 'emergency') {
+    final level = alert.level.toUpperCase();
+    if (level == 'CRITICAL') {
       return '긴급';
-    } else if (level == 'warning') {
+    } else if (level == 'WARNING') {
       return '경고';
+    } else if (level == 'INFO') {
+      return '정보';
     }
-    return '정보';
+    return '알림';
   }
 
   String _getTypeText() {
-    final type = alert.type.toLowerCase();
-    if (type.contains('boar') || type.contains('멧돼지')) {
-      return '멧돼지 감지';
-    } else if (type.contains('deer') || type.contains('고라니')) {
-      return '고라니 감지';
-    } else if (type.contains('animal') || type.contains('동물')) {
-      return '동물 감지';
-    } else if (type.contains('intruder') || type.contains('사람')) {
-      return '침입자 감지';
-    } else if (type.contains('weather') || type.contains('날씨')) {
-      return '날씨 알림';
+    final type = alert.type.toUpperCase();
+    switch (type) {
+      case 'INTRUDER':
+        return '침입자 감지';
+      case 'BOAR':
+        return '멧돼지 감지';
+      case 'ROE_DEER':
+        return '고라니 감지';
+      case 'MAGPIE':
+        return '까치 감지';
+      case 'BEAR':
+        return '곰 감지';
+      case 'OTHER':
+        return '기타 동물 감지';
+      case 'HEAT_STRESS':
+        return '온열 스트레스';
+      case 'FALL_DETECTED':
+        return '낙상 감지';
+      case 'NO_MOVEMENT':
+        return '무활동 감지';
+      default:
+        return alert.type;
     }
-    return alert.type;
   }
 
   String _getTypeIcon() {
-    final type = alert.type.toLowerCase();
-    if (type.contains('boar') || type.contains('멧돼지')) {
-      return '🐗';
-    } else if (type.contains('deer') || type.contains('고라니')) {
-      return '🦌';
-    } else if (type.contains('animal') || type.contains('동물')) {
-      return '🐾';
-    } else if (type.contains('person') || type.contains('사람')) {
-      return '👤';
-    } else if (type.contains('weather') || type.contains('날씨')) {
-      return '🌤️';
+    final type = alert.type.toUpperCase();
+    switch (type) {
+      case 'INTRUDER':
+        return '👤';
+      case 'BOAR':
+        return '🐗';
+      case 'ROE_DEER':
+        return '🦌';
+      case 'MAGPIE':
+        return '🐦';
+      case 'BEAR':
+        return '🐻';
+      case 'OTHER':
+        return '🐾';
+      case 'HEAT_STRESS':
+        return '🌡️';
+      case 'FALL_DETECTED':
+        return '🚨';
+      case 'NO_MOVEMENT':
+        return '⏸️';
+      default:
+        return '🔔';
     }
-    return '🔔';
   }
 
   @override

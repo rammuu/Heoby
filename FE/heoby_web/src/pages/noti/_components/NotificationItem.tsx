@@ -1,4 +1,5 @@
 import type { NotificationAlert } from "../../../features/notification/types/domain/notification";
+import { getLevelText, getTypeText } from "./utils";
 
 interface NotificationItemProps {
   notification: NotificationAlert;
@@ -12,28 +13,30 @@ export function NotificationItem({
   onDelete,
 }: NotificationItemProps) {
   const getLevelColor = () => {
-    switch (notification.level) {
-      case "긴급":
+    const level = notification.level.toUpperCase();
+    switch (level) {
+      case "CRITICAL":
         return "bg-red-100 border-red-500";
-      case "주의":
-        return "bg-yellow-100 border-yellow-500";
-      case "정상":
+      case "WARNING":
+        return "bg-orange-100 border-orange-500";
+      case "INFO":
         return "bg-green-100 border-green-500";
       default:
-        return "bg-gray-100 border-gray-500";
+        return "bg-blue-100 border-blue-500";
     }
   };
 
   const getLevelTextColor = () => {
-    switch (notification.level) {
-      case "긴급":
+    const level = notification.level.toUpperCase();
+    switch (level) {
+      case "CRITICAL":
         return "text-red-700";
-      case "주의":
-        return "text-yellow-700";
-      case "정상":
+      case "WARNING":
+        return "text-orange-700";
+      case "INFO":
         return "text-green-700";
       default:
-        return "text-gray-700";
+        return "text-blue-700";
     }
   };
 
@@ -50,10 +53,10 @@ export function NotificationItem({
             <span
               className={`text-xs font-semibold px-2 py-1 rounded ${getLevelTextColor()}`}
             >
-              {notification.level}
+              {getLevelText(notification.level)}
             </span>
             <span className="text-xs font-medium px-2 py-1 rounded bg-gray-200 text-gray-700">
-              {notification.type}
+              {getTypeText(notification.type)}
             </span>
           </div>
 
