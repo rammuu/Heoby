@@ -4,10 +4,17 @@
   flex-direction: column;
   gap: 1.5rem;
   padding-block: 2rem;
+  padding-bottom: calc(2rem + 5rem); /* 기본 padding + BottomNavBar 높이 (모바일) */
   min-height: calc(100vh - 12rem);
   height: calc(100vh - 12rem);
   max-height: calc(100vh - 12rem);
   overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .notification-page {
+    padding-bottom: 2rem; /* 데스크톱에서는 BottomNavBar 없음 */
+  }
 }
 
 /* Common vertical stack inside the page */
