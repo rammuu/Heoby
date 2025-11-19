@@ -6,6 +6,7 @@ export {
   ForbiddenError,
   isApiError,
   isNetworkError,
+  isForbiddenError,
   isTimeoutError,
   isUnauthorizedError,
   NetworkError,

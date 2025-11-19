@@ -18,7 +18,7 @@
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
     <application
-        android:label="heoby_mobile"
+        android:label="허비"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

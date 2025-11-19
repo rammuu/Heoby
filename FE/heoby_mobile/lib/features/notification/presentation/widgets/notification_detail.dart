@@ -42,6 +42,8 @@ class NotificationDetail extends StatelessWidget {
     final type = alert.type.toLowerCase();
     if (type.contains('boar') || type.contains('멧돼지')) {
       return '멧돼지 감지';
+    } else if (type.contains('deer') || type.contains('고라니')) {
+      return '고라니 감지';
     } else if (type.contains('animal') || type.contains('동물')) {
       return '동물 감지';
     } else if (type.contains('intruder') || type.contains('사람')) {
@@ -56,6 +58,8 @@ class NotificationDetail extends StatelessWidget {
     final type = alert.type.toLowerCase();
     if (type.contains('boar') || type.contains('멧돼지')) {
       return '🐗';
+    } else if (type.contains('deer') || type.contains('고라니')) {
+      return '🦌';
     } else if (type.contains('animal') || type.contains('동물')) {
       return '🐾';
     } else if (type.contains('person') || type.contains('사람')) {
@@ -127,36 +131,6 @@ class NotificationDetail extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      // Container(
-                      //   padding: const EdgeInsets.symmetric(
-                      //     horizontal: 10,
-                      //     vertical: 6,
-                      //   ),
-                      //   decoration: BoxDecoration(
-                      //     color: AppColors.surfaceAlt,
-                      //     borderRadius: AppSpacing.borderRadiusFull,
-                      //     border: Border.all(color: AppColors.borderLight),
-                      //   ),
-                      //   child: Row(
-                      //     children: [
-                      //       Icon(
-                      //         ReadIcon,
-                      //         size: 14,
-                      //         color: alert.isRead
-                      //             ? AppColors.textMuted
-                      //             : AppColors.danger,
-                      //       ),
-                      //       const SizedBox(width: 4),
-                      //       // Text(
-                      //       //   alert.isRead ? '읽음' : '읽지 않음',
-                      //       //   style: AppTypography.bodySmall.copyWith(
-                      //       //     color: AppColors.textMuted,
-                      //       //     fontWeight: FontWeight.w600,
-                      //       //   ),
-                      //       // ),
-                      //     ],
-                      //   ),
-                      // ),
                     ],
                   ),
                   AppSpacing.gapVerticalSm,

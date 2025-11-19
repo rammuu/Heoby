@@ -123,6 +123,15 @@ export function convertAxiosError(error: AxiosError): Error {
     };
     const message = data?.message || error.message;
 
+    // 백엔드가 500으로 내려줘도 사실상 권한 오류인 경우
+    if (
+      status >= 500 &&
+      typeof message === "string" &&
+      message.includes("Forbidden alert access")
+    ) {
+      return new ForbiddenError(message);
+    }
+
     switch (status) {
       case 400:
       case 422:
@@ -167,6 +176,10 @@ export function isUnauthorizedError(
   error: unknown
 ): error is UnauthorizedError {
   return error instanceof UnauthorizedError;
+}
+
+export function isForbiddenError(error: unknown): error is ForbiddenError {
+  return error instanceof ForbiddenError;
 }
 
 export function isNetworkError(error: unknown): error is NetworkError {

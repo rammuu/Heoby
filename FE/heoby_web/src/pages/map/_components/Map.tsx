@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import HeobyIcon from "../../../assets/icons/heoby.svg";
 import { useAutoSelectHeoby } from "../../../features/heoby/hooks/useHeoby";
 import { useHeobyStore } from "../../../features/heoby/store/heobyStore";
+import { getHeobyStatusStyle } from "../../../shared/utils/heobyStatus";
 
 interface MapProps {
   className?: string;
@@ -190,22 +191,12 @@ export default function Map({ className }: MapProps) {
   }, [selectedHeoby?.uuid]);
 
   const statusMeta = useMemo(() => {
-    const normalized = selectedHeoby?.status?.toLowerCase() ?? "";
-    if (normalized.includes("warning") || normalized.includes("경고")) {
-      return {
-        label: "주의",
-        bg: "#fff7ed",
-        color: "#c2410c",
-      };
-    }
-    if (normalized.includes("error") || normalized.includes("오류")) {
-      return {
-        label: "오류",
-        bg: "#fef2f2",
-        color: "#b91c1c",
-      };
-    }
-    return { label: selectedHeoby?.status ?? "", bg: "#ffffff", color: "#1f2937" };
+    const statusInfo = getHeobyStatusStyle(selectedHeoby?.status);
+    return {
+      label: statusInfo.label,
+      bg: statusInfo.bgColor,
+      color: statusInfo.textColor,
+    };
   }, [selectedHeoby?.status]);
 
   // 지도 초기화

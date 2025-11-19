@@ -2,6 +2,7 @@ import { useCctvStream } from "@/features/cctv";
 import { useHeobyList } from "@/features/heoby/hooks/useHeoby";
 import { useHeobyStore } from "@/features/heoby/store/heobyStore";
 import type { Heoby } from "@/features/heoby/type/domain/heoby.domain";
+import { getHeobyStatusStyle } from "@/shared/utils/heobyStatus";
 import { Camera } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BaseBox } from "../../shared/components/Box/BaseBox";
@@ -99,37 +100,38 @@ export function CctvPage() {
               contentPadding={16}
               scrollable={true}
             >
-              {allHeobys.map((heoby) => (
-                <button
-                  key={heoby.uuid}
-                  onClick={() => setSelectedHeoby(heoby)}
-                  className={`w-full p-3 text-left border rounded-[20px] transition ${
-                    selectedHeoby.uuid === heoby.uuid
-                      ? "border-blue-500 bg-blue-50"
-                      : "border-gray-300 hover:bg-gray-50"
-                  }`}
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="font-medium text-sm">{heoby.name}</div>
-                      <div className="text-xs text-gray-600 mt-1">
-                        주인: {heoby.owner_name}
+              {allHeobys.map((heoby) => {
+                const statusInfo = getHeobyStatusStyle(heoby.status);
+                return (
+                  <button
+                    key={heoby.uuid}
+                    onClick={() => setSelectedHeoby(heoby)}
+                    className={`w-full p-3 text-left border rounded-[20px] transition ${
+                      selectedHeoby.uuid === heoby.uuid
+                        ? "border-blue-500 bg-blue-50"
+                        : "border-gray-300 hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="font-medium text-sm">{heoby.name}</div>
+                        <div className="text-xs text-gray-600 mt-1">
+                          주인: {heoby.owner_name}
+                        </div>
                       </div>
+                      <span
+                        className="text-xs px-2 py-1 rounded-full"
+                        style={{
+                          backgroundColor: statusInfo.bgColor,
+                          color: statusInfo.textColor,
+                        }}
+                      >
+                        {statusInfo.label}
+                      </span>
                     </div>
-                    <span
-                      className={`text-xs px-2 py-1 rounded-full ${
-                        heoby.status.toLowerCase().includes("정상")
-                          ? "bg-green-100 text-green-700"
-                          : heoby.status.toLowerCase().includes("경고")
-                          ? "bg-yellow-100 text-yellow-700"
-                          : "bg-red-100 text-red-700"
-                      }`}
-                    >
-                      {heoby.status}
-                    </span>
-                  </div>
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </BaseBox>
           </div>
 
