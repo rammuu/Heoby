@@ -18,14 +18,15 @@ import com.heoby.global.common.entity.Sensor;
 import com.heoby.global.common.entity.User;
 import com.heoby.global.common.enums.AlertSeverity;
 import com.heoby.global.common.enums.ComponentStatus;
-import com.heoby.global.common.enums.FileCategory; // [추가]
-import com.heoby.s3.service.S3Service; // [추가]
+import com.heoby.global.common.enums.FileCategory;
+import com.heoby.s3.service.S3Service;
 import com.heoby.scarecrow.dto.Location;
 import com.heoby.scarecrow.repository.ScarecrowRepository;
 import com.heoby.sensor.repository.SensorRepository;
 import com.heoby.user.repository.UserRepository;
 import com.heoby.weather.KmaWeatherClient;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j; // [추가] 로그용
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class LeaderDashboardService {
@@ -44,7 +46,7 @@ public class LeaderDashboardService {
   private final AlertRepository alertRepository;
   private final UserRepository userRepository;
   private final KmaWeatherClient kmaWeatherClient;
-  private final S3Service s3Service; // [추가] S3 URL 생성을 위해 주입
+  private final S3Service s3Service;
 
   public WorkerResponse getWorkerCount(String userUuid) {
     User currentUser = userRepository.findByUserUuid(userUuid)
@@ -92,10 +94,13 @@ public class LeaderDashboardService {
       var loc = sensorLocMap.get(a.getCrowUuid());
       var det = (a.getDetectionId() != null) ? detectionMap.get(a.getDetectionId()) : null;
 
-      // [변경] DB값이 아닌 S3 Presigned URL 실시간 생성
       String snapshotUrl = null;
       if (det != null) {
-        snapshotUrl = s3Service.getPresignedUrl(FileCategory.IMAGES, det.getDetectionId(), 0);
+        try {
+          snapshotUrl = s3Service.getPresignedUrl(FileCategory.IMAGES, det.getDetectionId(), 0);
+        } catch (Exception e) {
+          log.warn("Failed to generate presigned URL for detectionId: {}", det.getDetectionId());
+        }
       }
 
       return new AlarmListResponse.AlertItem(
@@ -107,7 +112,7 @@ public class LeaderDashboardService {
           sc != null ? sc.getCrowName() : null,
           loc,
           a.getCreatedAt() != null ? a.getCreatedAt().toString() : null,
-          snapshotUrl, // 생성된 URL 전달
+          snapshotUrl,
           Boolean.TRUE.equals(a.getIsRead())
       );
     }).toList();
@@ -215,15 +220,19 @@ public class LeaderDashboardService {
 
     List<WildlifeItem> wildlife = detections.stream()
         .map(d -> {
-          // [변경] 상세 조회 시에도 S3 URL 실시간 생성
-          String url = s3Service.getPresignedUrl(FileCategory.IMAGES, d.getDetectionId(), 0);
+          String url = null;
+          try {
+            url = s3Service.getPresignedUrl(FileCategory.IMAGES, d.getDetectionId(), 0);
+          } catch (Exception e) {
+            log.warn("Failed to generate presigned URL for detectionId: {}", d.getDetectionId());
+          }
 
           return new WildlifeItem(
               String.valueOf(d.getDetectionId()),
               d.getType() != null ? d.getType().name() : null,
               d.getCount(),
               d.getCreatedAt() != null ? d.getCreatedAt().toString() : null,
-              url // 생성된 URL 전달
+              url
           );
         }).toList();
 
