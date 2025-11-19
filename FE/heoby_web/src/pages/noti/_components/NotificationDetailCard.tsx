@@ -9,7 +9,7 @@ import {
   MapPin,
   Navigation,
 } from "lucide-react";
-import { getLevelStyle, getLevelText, getTypeText, getTypeIcon } from "./utils";
+import { getLevelStyle, getLevelText, getTypeIcon, getTypeText } from "./utils";
 
 interface NotificationDetailProps {
   notification: NotificationAlert;
@@ -18,15 +18,6 @@ interface NotificationDetailProps {
 export function NotificationDetailCard({
   notification,
 }: NotificationDetailProps) {
-  // 디버깅: 실제 데이터 확인
-  console.log("🔍 Notification Detail:", {
-    level: notification.level,
-    type: notification.type,
-    levelText: getLevelText(notification.level),
-    typeText: getTypeText(notification.type),
-    typeIcon: getTypeIcon(notification.type),
-  });
-
   const levelStyle = getLevelStyle(notification.level);
   const isUnread = !notification.isRead;
   const ReadIcon = isUnread ? Mail : MailOpen;
