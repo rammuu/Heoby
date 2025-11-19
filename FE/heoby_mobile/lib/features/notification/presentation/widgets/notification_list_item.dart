@@ -107,27 +107,6 @@ class NotificationListItem extends ConsumerWidget {
                         ),
                       ),
                       const Spacer(),
-                      // Container(
-                      //   padding: const EdgeInsets.symmetric(
-                      //     horizontal: 10,
-                      //     vertical: 4,
-                      //   ),
-                      //   decoration: BoxDecoration(
-                      //     color: _getLevelBackgroundColor(),
-                      //     borderRadius: BorderRadius.circular(12),
-                      //     border: Border.all(
-                      //       color: _getLevelColor().withOpacity(0.4),
-                      //     ),
-                      //   ),
-                      //   child: Text(
-                      //     _getLevelText(),
-                      //     style: TextStyle(
-                      //       fontSize: 11,
-                      //       fontWeight: FontWeight.w600,
-                      //       color: _getLevelColor().withOpacity(0.9),
-                      //     ),
-                      //   ),
-                      // ),
                     ],
                   ),
                   const SizedBox(height: 8),

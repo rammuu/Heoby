@@ -57,7 +57,7 @@ class NotificationAlertModel {
   final String scarecrow_name;
   final Location location;
   final String occurred_at;
-  final String snapshot_url;
+  final String? snapshot_url;
   final bool read;
 
   NotificationAlertModel({
@@ -87,7 +87,7 @@ extension NotificationAlertModelX on NotificationAlertModel {
     heobyName: scarecrow_name,
     location: location,
     occurredAt: occurred_at,
-    snapshotUrl: snapshot_url,
+    snapshotUrl: snapshot_url ?? "",
     isRead: read,
   );
 }

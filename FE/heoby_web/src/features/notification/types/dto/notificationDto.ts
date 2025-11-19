@@ -21,7 +21,7 @@ export interface NotificationAlertDto {
   scarecrow_name: string;
   location: Location;
   occurred_at: string;
-  snapshot_url: string;
+  snapshot_url: string | null;
   read: boolean;
 }
 

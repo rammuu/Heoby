@@ -48,7 +48,7 @@ NotificationAlertModel _$NotificationAlertModelFromJson(
   scarecrow_name: json['scarecrow_name'] as String,
   location: Location.fromJson(json['location'] as Map<String, dynamic>),
   occurred_at: json['occurred_at'] as String,
-  snapshot_url: json['snapshot_url'] as String,
+  snapshot_url: json['snapshot_url'] as String?,
   read: json['read'] as bool,
 );
 
