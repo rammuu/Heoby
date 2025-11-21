@@ -227,46 +227,59 @@ _환경 변수 및 프로퍼티 설정은 `config/` 디렉토리의 환경별 �
 - **config/**: 환경별 설정 파일 (`.gitignore`에 포함)
 - `Jenkinsfile`: Jenkins CI/CD 파이프라인 스크립트
 
-## ✨ 주요 기능
+## 화면
+### <img src="assets/heoby.png" alt="로고" width=2%>  WEB 화면
+<div align="center">
+<img src="assets/web_front.gif" alt="웹화면" width="">
+</div>
 
-### 🎥 실시간 영상 스트리밍
+### <img src="assets/Phone_screen.png" alt="폰화면" width="20"> 폰화면
+<div align="center">
+<img src="assets/Phone_screen.gif" alt="웹화면" width="500">
+</div>
 
-<img src="assets/streaming.gif" alt="실시간 영상 스트리밍" width="80%">
+### <img src="assets/smart_watch.png" alt="워치 알림" width="30"> 갤럭시 와치 알림
+<div  style="display: flex; flex-direction: row; gap: 10px; align-items: center; justify-content: center;">
+  <img src="assets/Fall_down_watch.PNG" alt="워치 쓰러짐 감지">
+  <img src="assets/watch_warning_intrudor.png" alt="워치 침입자 감지">
+  <img src="assets/wilde_boar_watch.png" alt="워치 야생동물 감지">
+</div>
+# ✨ 주요 기능
+
+### 🎥 실시간 영상 스트리밍 🤖 AI 객체 감지 및 포즈 추정 🔔 실시간 알림 시스템
+<div  style="display: flex; flex-direction: row; gap: 10px; align-items: center; justify-content: center;">
+<img src="assets/fall_down_streaming+notification.gif" alt="실시간 영상 스트리밍" width="">
+<img src="assets/wild_boar_streaming+notification.gif" alt="실시간 영상 스트리밍" width="">
+</div>
 <br>
-MediaMTX 서버를 통한 RTSP 기반 실시간 영상 스트리밍을 제공합니다.
+
+
+-  MediaMTX 서버를 통한 RTSP 기반 실시간 영상 스트리밍을 제공합니다.
 웹과 모바일 앱에서 실시간으로 모니터링 영상을 확인할 수 있습니다.
 
+- YOLO v8을 활용한 실시간 객체 감지와 MediaPipe를 활용한 포즈 추정 기능을 제공합니다.
+SVM 분류기를 통해 앉기/서기/눕기 등의 자세를 분류하고 이상 행동을 탐지합니다.
+
+- MQTT 프로토콜을 통해 이벤트를 실시간으로 수신하고, Firebase Cloud Messaging(FCM)을 통해 모바일 디바이스로 즉각적인 알림을 전송합니다.
 ---
 
 ### 🤖 AI 객체 감지 및 포즈 추정
-
-<img src="assets/ai_detection.gif" alt="AI 객체 감지" width="80%">
-<br>
 YOLO v8을 활용한 실시간 객체 감지와 MediaPipe를 활용한 포즈 추정 기능을 제공합니다.
 SVM 분류기를 통해 앉기/서기/눕기 등의 자세를 분류하고 이상 행동을 탐지합니다.
 
 ---
 
-### 🔔 실시간 알림 시스템
-
-<img src="assets/notification.gif" alt="실시간 알림" width="80%">
-<br>
-MQTT 프로토콜을 통해 이벤트를 실시간으로 수신하고, Firebase Cloud Messaging(FCM)을 통해 모바일 디바이스로 즉각적인 알림을 전송합니다.
-
----
 
 ### 📊 모니터링 대시보드
-
-<img src="assets/dashboard.gif" alt="대시보드" width="80%">
+<div align="center">
+<img src="assets/web_front.gif" alt="대시보드" width="60%">
+</div>
 <br>
 실시간 모니터링 현황, 이벤트 히스토리, 통계 등을 한눈에 확인할 수 있는 웹 대시보드를 제공합니다.
 
 ---
 
 ### 🔐 인증 및 보안
-
-<img src="assets/auth.gif" alt="인증 및 보안" width="80%">
-<br>
 Spring Security와 JWT를 활용한 안전한 인증/인가 시스템을 제공합니다.
 Redis 기반의 Refresh Token 관리로 세션을 효율적으로 관리합니다.
 
