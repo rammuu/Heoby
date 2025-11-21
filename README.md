@@ -2,7 +2,7 @@
 
 # <img src="assets/heoby.png" alt="로고" width=8%> Heoby
 
-<img src="assets/heoby.gif" alt="로고" width=80%>
+<img src="assets/logo.png" alt="로고" width="100">
 
 ## AI 기반 실시간 모니터링 시스템
 
