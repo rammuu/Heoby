@@ -98,8 +98,9 @@
 ---
 
 ## **🌐** 시스템 구조도
-
-<img src="assets/architecture.png" alt="시스템 아키텍처" width=80%>
+<div align="center">
+<img src="assets/system_architecture.png" alt="시스템 아키텍처" width=60%>
+</div>
 
 ---
 
